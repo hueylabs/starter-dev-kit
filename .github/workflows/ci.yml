@@ -194,7 +194,7 @@ jobs:
             --lockfile=${{ needs.detect-scaffold.outputs.scaffold_dir }}/pnpm-lock.yaml
             --severity=HIGH,CRITICAL
 
-      - uses: actions/setup-python@8d9ed9ac5c53483de85588cdf95a591a75ab9f55 # v5.5.0
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
 
       - name: Install Socket CLI
         if: env.SOCKET_SECURITY_API_KEY != ''
