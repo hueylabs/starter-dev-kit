@@ -1,0 +1,18 @@
+version: 1
+profile: nextjs-neon-clerk-vercel
+snippets: docs/setup/stack/snippets/nextjs-neon-clerk-vercel.md
+framework_cli: "pnpm create next-app@latest . --typescript --eslint --app --src-dir --no-import-alias --use-pnpm --no-turbopack"
+skip_if_src_exists: true
+mkdir:
+  - src/lib/server
+  - tests/security
+dependencies:
+  - zod
+  - "@clerk/nextjs"
+  - drizzle-orm
+  - "@neondatabase/serverless"
+dev_dependencies:
+  - drizzle-kit
+post_bootstrap:
+  - "Wire Clerk middleware per snippets"
+  - "Add health route under app/api/health"

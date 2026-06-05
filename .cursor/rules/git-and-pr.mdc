@@ -1,0 +1,30 @@
+---
+description: Git conventions, PR size, and code review checklist
+globs: ["**/*"]
+alwaysApply: false
+---
+
+# Git & Pull Requests
+
+## Commits
+
+- Conventional Commits via commitlint (`commitlint.config.cjs` from profile scaffold).
+- Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `ci`, `security`.
+- One logical change per commit; never push directly to `main`.
+
+## Branches
+
+`feature/`, `fix/`, `chore/`, `security/`, `refactor/`, `docs/` + short description.
+
+## PRs
+
+- Target &lt;400 lines; use `.github/pull_request_template.md`.
+- PR must pass `pnpm check`, `pnpm lint`, `pnpm test`, `pnpm audit`; apps with `tests/a11y/` also pass `pnpm test:a11y` in CI (build job).
+
+## Review checklist
+
+- [ ] Tests for new logic (`testing.mdc`)
+- [ ] No `any`, no `console.log`, no secrets
+- [ ] Zod on inputs; auth + ownership on mutations
+- [ ] Threat model filed or N/A (see PR template); pentest report for pre-launch if applicable
+- [ ] A11y on new UI; migrations for schema changes

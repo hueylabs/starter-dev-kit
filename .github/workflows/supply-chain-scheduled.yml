@@ -1,0 +1,79 @@
+# Weekly supply-chain scan on main (audit + OSV). Socket optional to preserve free-tier quota.
+name: Supply Chain Scheduled
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: supply-chain-scheduled
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Weekly audit and OSV
+    runs-on: ubuntu-latest
+    env:
+      SOCKET_SECURITY_API_KEY: ${{ secrets.SOCKET_SECURITY_API_KEY }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - id: scaffold
+        shell: bash
+        run: |
+          if [ -f pnpm-lock.yaml ] && [ -f package.json ] && [ -d src ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Socket Firewall
+        if: steps.scaffold.outputs.dir != ''
+        uses: socketdev/action@937f824ec476dfd164d4a4d9995751427b0be143 # v1
+        with:
+          mode: firewall
+
+      - uses: pnpm/action-setup@7088e561eb65bb68695d245aa206f005ef30921d # v4.1.0
+        if: steps.scaffold.outputs.dir != ''
+        with:
+          version: 10.32.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.scaffold.outputs.dir != ''
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: ${{ steps.scaffold.outputs.dir }}/pnpm-lock.yaml
+
+      - name: Install dependencies (Socket Firewall)
+        if: steps.scaffold.outputs.dir != ''
+        working-directory: ${{ steps.scaffold.outputs.dir }}
+        run: sfw pnpm install --frozen-lockfile
+
+      - name: Security audit
+        if: steps.scaffold.outputs.dir != ''
+        working-directory: ${{ steps.scaffold.outputs.dir }}
+        run: pnpm audit --audit-level=high
+
+      - name: OSV-Scanner
+        if: steps.scaffold.outputs.dir != ''
+        uses: google/osv-scanner-action/osv-scanner-action@764c91816374ff2d8fc2095dab36eecd42d61638 # v1.9.2
+        with:
+          scan-args: |-
+            --lockfile=${{ steps.scaffold.outputs.dir }}/pnpm-lock.yaml
+            --severity=HIGH,CRITICAL
+
+      - uses: actions/setup-python@8d9ed9ac5c53483de85588cdf95a591a75ab9f55 # v5.5.0
+        if: env.SOCKET_SECURITY_API_KEY != ''
+
+      - name: Install Socket CLI
+        if: env.SOCKET_SECURITY_API_KEY != ''
+        run: pip install socketsecurity --upgrade
+
+      - name: Socket Security Scan
+        if: env.SOCKET_SECURITY_API_KEY != ''
+        env:
+          SOCKET_SECURITY_API_KEY: ${{ secrets.SOCKET_SECURITY_API_KEY }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: socketcli --target-path "$GITHUB_WORKSPACE/${{ steps.scaffold.outputs.dir }}" --scm github --pr-number 0

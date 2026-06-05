@@ -1,0 +1,31 @@
+---
+description: Governance-only profile — security-core + kickoff; no bundled app stack
+globs: []
+alwaysApply: false
+---
+
+# Stack profile: governance-only
+
+Active when [`docs/setup/artifacts/STACK.md`](../../../docs/setup/stack/STACK.md.example) `profile` is `governance-only`.
+
+Use while the project has **no app code yet**, or when the stack is declared at kickoff but the framework is bootstrapped separately. Universal MUSTs: `security-core.mdc`. Registry: `docs/setup/kickoff/guardrails.md`.
+
+When `STACK.md` gains a concrete framework profile, switch `profile` to that slug and add the matching `stacks/<profile>.mdc`.
+
+---
+
+## 1–15. Implementation
+
+Follow **`security-core.mdc`** only. No vendor-specific auth, ORM, or hosting patterns until a stack profile `.mdc` is active.
+
+| Area | Until app profile is set |
+|------|---------------------------|
+| Auth / DB / rate limits | Document in brief + threat models; implement after profile switch |
+| `$env` / secrets | Use [`_snippets.mdc`](../_snippets.mdc) patterns when scaffolding |
+| Agents | Generic: Route Scaffolder, Security Auditor, Threat Modeller |
+
+---
+
+## Agent routing
+
+Per `docs/setup/artifacts/STACK.md` `agents` — often empty until a concrete profile is chosen.

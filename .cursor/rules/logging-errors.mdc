@@ -1,0 +1,27 @@
+---
+description: Error handling and structured logging
+globs: ["src/**/*.ts", "src/lib/server/**"]
+alwaysApply: false
+---
+
+# Logging & Errors
+
+## Errors
+
+- Never swallow `catch` — rethrow, log, or return typed result.
+- User-facing messages generic; no stack traces or DB errors to clients.
+- SvelteKit: `error()` in server routes; `+error.svelte` for UI.
+- Log exceptions with **`serializeError()`** from `src/lib/server/observability/` — not raw `Error` or `{ err }`.
+
+## Logging
+
+- No `console.log` in app code — use Pino / structured logger.
+- Use **`requestLogger(event)`** so every line includes `requestId` when hooks ran.
+- Include `userId`, route, status, duration in context where useful.
+- Never log passwords, tokens, session cookies, raw IPs, raw emails, or free-text user fields (titles, message bodies).
+- Log auth events and security-relevant denials.
+- **Hooks** (scaffold `src/hooks.server.ts`): `requestId`, slow requests (>1s), 5xx, API 401/403/4xx (not 404), login success/failure, logout — IPs via `hashIp`.
+- **Response header** `X-Request-Id` — opaque correlation for support (see scaffold `src/hooks.server.ts`).
+
+Typed errors: `src/lib/server/errors.ts` in `_snippets.mdc`.
+Observability helpers: scaffold `src/lib/server/observability/` (profile pack from `STACK.md`).

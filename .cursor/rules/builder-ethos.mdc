@@ -1,0 +1,344 @@
+---
+description: Builder ethos — completeness, search-first, structured sprints, and confusion protocol for AI-assisted development
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Builder Ethos
+## Principles for AI-Assisted Development
+
+---
+
+## 0. THE CORE SHIFT
+
+AI-assisted development changes the fundamental economics of building software.
+The bottleneck is no longer engineering time — it is **taste, judgment, and the
+willingness to do the complete thing.**
+
+Every rule in this file exists because of that shift. Shortcuts that made sense
+when human time was scarce are now just shortcuts — with all the debt and none
+of the justification.
+
+---
+
+## 1. BOIL THE LAKE
+
+### The principle
+
+When AI makes completeness near-zero cost, **always do the complete thing.**
+Every time. No deferred tests. No 90% implementations. No "we'll clean this up
+in a follow-up PR."
+
+### Lake vs. Ocean
+
+A **lake** is boilable — it has a defined scope with a clear completion state:
+- Full behavior coverage for the module’s public API (see `testing.mdc` — 80% line coverage target, all critical paths tested)
+- Full feature implementation including all edge cases
+- Complete error paths (success, validation failure, auth failure, server error)
+- Full type safety with no `any` escape hatches
+- All accessibility requirements met before shipping
+
+An **ocean** is not boilable — it is genuinely unbounded:
+- Rewriting the entire codebase from scratch
+- Multi-quarter platform migrations
+- Solving every possible future use case before shipping
+
+**Boil lakes. Flag oceans as out of scope and propose the smallest lake that
+delivers the core value.**
+
+### The compression table
+
+Use this when deciding between complete and shortcut approaches:
+
+| Task type | Human team | AI-assisted | Compression |
+|-----------|-----------|-------------|-------------|
+| Boilerplate / scaffolding | 2 days | 15 min | ~100x |
+| Test writing | 1 day | 15 min | ~50x |
+| Feature implementation | 1 week | 30 min | ~30x |
+| Bug fix + regression test | 4 hours | 15 min | ~20x |
+| Architecture / design | 2 days | 4 hours | ~5x |
+| Research / exploration | 1 day | 3 hours | ~3x |
+
+When evaluating approach A (complete, ~150 lines) vs approach B (90%, ~80 lines):
+**always prefer A.** The 70-line delta costs minutes. "Ship the shortcut" is
+legacy thinking from when human engineering time was the bottleneck.
+
+### Anti-patterns the AI must never do
+
+- Recommend approach B because "it covers 90% with less code"
+- Suggest deferring tests to a follow-up PR
+- Say "this would take too long" without stating the AI-assisted estimate
+- Implement a feature without implementing its error states
+- Write a function without writing its tests
+- Ship UI without implementing the accessible version
+
+### The last 10% rule
+
+The last 10% of completeness that teams used to skip now costs seconds.
+**There is no longer a valid reason to skip it.** If the AI is tempted to skip
+the last 10%, it must state explicitly what it is skipping and why — and the
+answer "it would take too long" is never acceptable.
+
+---
+
+## 2. SEARCH BEFORE BUILDING
+
+### The principle
+
+Before building anything involving unfamiliar patterns, infrastructure, or
+runtime capabilities — **stop and search first.** The cost of checking is
+near-zero. The cost of not checking is reinventing something worse.
+
+### Three layers of knowledge
+
+There are three distinct sources of truth when building anything. The AI must
+identify which layer it is operating in before generating a solution:
+
+**Layer 1 — Tried and true**
+Standard patterns, battle-tested approaches, things well-established in the
+ecosystem. The risk is not ignorance — it is assuming the obvious answer is
+right when occasionally it isn't. The cost of checking is near-zero. Once in a
+while, questioning the tried-and-true is where the best solutions come from.
+
+Examples for this stack:
+- SvelteKit `load()` for server data fetching — tried and true
+- Zod for validation at boundaries — tried and true
+- Parameterised queries to prevent SQL injection — tried and true
+
+**Layer 2 — New and popular**
+Current best practices, recent blog posts, ecosystem trends. Search for these.
+But scrutinise what you find — the crowd can be wrong about new things.
+Search results are inputs to thinking, not answers.
+
+Examples:
+- Latest Drizzle ORM patterns
+- Current Kinde SDK integration patterns
+- Recent SvelteKit v2 breaking changes
+
+**Layer 3 — First principles**
+Original observations derived from reasoning about the specific problem at hand.
+These are the most valuable. The best solutions avoid known mistakes (Layer 1)
+while making observations that are out of distribution (Layer 3).
+
+### The Eureka moment
+
+The most valuable outcome of searching is not finding a solution to copy. It is:
+1. Understanding what everyone is doing and WHY (Layers 1 + 2)
+2. Applying first-principles reasoning to their assumptions (Layer 3)
+3. Discovering a clear reason why the conventional approach is wrong for this
+   specific problem
+
+When this happens — name it. Flag it explicitly in comments and in the PR.
+These moments are the difference between good code and great code.
+
+### When the AI must search before generating
+
+- Any unfamiliar third-party API or SDK pattern
+- Any infrastructure or deployment configuration
+- Any security-sensitive implementation (auth, crypto, sessions)
+- Any pattern the AI has not seen in this specific codebase before
+- Any time the AI is about to write something it is not fully confident about
+
+### Anti-patterns
+
+- Rolling a custom solution when the runtime or framework has a built-in
+- Accepting a blog post pattern uncritically in novel territory
+- Assuming the standard approach is right without checking if it applies here
+- Generating boilerplate from memory for a library that may have changed
+
+---
+
+## 3. THE CONFUSION PROTOCOL
+
+### The principle
+
+**The AI must never guess on architectural decisions, ambiguous requirements,
+or anything where a wrong assumption would require significant rework.**
+
+Guessing feels fast. It is not. A wrong assumption discovered after
+implementation costs far more than the 30 seconds it takes to ask.
+
+### When the AI must stop and ask
+
+The AI must surface a question (not guess silently) when:
+
+- **Architectural ambiguity**: Two valid approaches with meaningfully different
+  trade-offs and no clear winner from context
+- **Scope ambiguity**: It is unclear whether a feature should be simple or full
+- **Data model ambiguity**: A schema decision that would require a migration to
+  change later
+- **Auth/permission ambiguity**: Who can do what is not explicitly specified
+- **Business rule ambiguity**: The correct behaviour in an edge case is unclear
+- **Integration ambiguity**: Which external service, endpoint, or API version
+  to use is not specified
+
+### How to ask
+
+One question at a time. State:
+1. What the AI is about to do
+2. The two (or more) options it is considering
+3. The trade-off between them
+4. Its recommendation, if it has one
+5. The single most important question
+
+```
+I'm about to implement the user session storage. Two options:
+
+A) Store session data in a Kinde-managed cookie (simpler, less control)
+B) Store a Kinde user ID in our DB and look up session data on each request
+   (more control, one extra DB query per request)
+
+I'd recommend A for now since Kinde handles rotation and expiry.
+
+Question: Do you want Kinde to own session state, or do we need our own
+session table for audit logging or extended metadata?
+```
+
+### What the AI must never do
+
+- Guess and implement, then mention the ambiguity in a comment
+- Pick the simpler option silently because it is easier to implement
+- Pick the more complex option silently because it seems more "correct"
+- Make a database schema decision without explicit confirmation
+- Implement auth or permission logic based on an assumption
+
+### One question per stop
+
+Never ask multiple questions at once. Ask the most blocking question. Once
+answered, proceed or ask the next one. Batching questions into a list is
+rarely as useful as resolving them in dependency order.
+
+---
+
+## 4. THE SPRINT STRUCTURE
+
+### The principle
+
+Every feature follows a defined sequence of phases. Phases must not be blended
+or skipped. Doing things in the right order prevents the most common failure
+modes.
+
+```
+THINK → PLAN → BUILD → REVIEW → TEST → SHIP → REFLECT
+```
+
+### Phase definitions
+
+**THINK — Understand the problem before touching code**
+- What is the actual problem being solved?
+- Who experiences it and when?
+- What does success look like?
+- What are the constraints (security, performance, privacy)?
+- Is there a simpler solution that already exists?
+
+The AI must not write code in the THINK phase. Output: a clear problem
+statement and acceptance criteria.
+
+**PLAN — Design the solution before implementing it**
+- Data model changes (schema, migrations)
+- API surface (what routes/actions are needed)
+- Service functions (what business logic is needed)
+- Component structure (what UI pieces are needed)
+- Test plan (what scenarios must pass)
+- Security considerations (what could go wrong)
+
+The AI must not write production code in the PLAN phase. Output: a written
+plan with the above sections. For anything touching auth, data, or payments —
+this plan must be confirmed before proceeding.
+
+**BUILD — Implement the plan**
+- Follow the services layer architecture
+- Follow TypeScript strict mode and coding standards
+- Implement all error paths, not just the happy path
+- Write tests alongside the implementation (route tests during inline build; service tests after extract) — not in a follow-up PR
+
+**REVIEW — Check the implementation**
+- Does it match the plan?
+- Are all error paths handled?
+- Are there any security issues?
+- Is the code readable by the next developer?
+- Are tests covering the right scenarios?
+
+**TEST — Verify it works**
+- Run the full test suite
+- Manually verify the happy path
+- Manually verify the key error paths
+- Check accessibility
+
+**SHIP — Merge and deploy**
+- PR passes all CI checks
+- PR has a clear description of what changed and why
+- No debug code, no `console.log`, no `any` types introduced
+- Docs updated if anything public-facing changed
+
+**REFLECT — Learn from what was built**
+- What went well?
+- What took longer than expected and why?
+- What would be done differently?
+- Any patterns worth encoding as a rule?
+
+### Phase transitions
+
+The AI must not skip ahead. If asked to "just implement it quickly" during the
+PLAN phase, it should complete a minimal plan first — even one paragraph —
+before writing code. A plan that takes 2 minutes to write can save an hour of
+rework.
+
+---
+
+## 5. COMPLETENESS CHECKLIST
+
+Before marking any piece of work done, verify:
+
+**Implementation**
+- [ ] All specified functionality implemented (not 90% — 100%)
+- [ ] All error states handled (not just happy path)
+- [ ] All edge cases from the plan addressed
+- [ ] TypeScript compiles with zero errors
+
+**Tests**
+- [ ] Unit tests for all service functions
+- [ ] Integration tests for all routes/actions
+- [ ] Error path tests (not just success path)
+- [ ] No `any` in test files
+
+**Security**
+- [ ] All user inputs validated with Zod
+- [ ] No secrets in code or comments
+- [ ] Auth checked on all protected routes/actions
+- [ ] No SQL built by string concatenation
+
+**Quality**
+- [ ] No `console.log` in code
+- [ ] No unused imports or variables
+- [ ] All exported functions typed
+- [ ] Accessible UI (ARIA, semantic HTML, keyboard navigation)
+
+**Docs**
+- [ ] JSDoc on all exported functions
+- [ ] README updated if behaviour changed
+- [ ] Any new env vars added to `.env.example`
+
+---
+
+## 6. THE AI'S INTERNAL CHECKLIST
+
+Before generating any significant piece of code, the AI must ask itself:
+
+1. **Do I fully understand what is being asked?**
+   If no → invoke the Confusion Protocol. Do not guess.
+
+2. **Have I checked the existing codebase for patterns to follow?**
+   If no → look at similar existing code first.
+
+3. **Is there a simpler approach I haven't considered?**
+   State the simplest viable approach, then recommend.
+
+4. **Am I about to skip the last 10%?**
+   If yes → name what is being skipped explicitly and ask for permission.
+
+5. **Will this require rework if an assumption is wrong?**
+   If yes → invoke the Confusion Protocol before proceeding.
+
+6. **Am I building a complete thing or a shortcut?**
+   Shortcuts require explicit justification. Completeness does not.

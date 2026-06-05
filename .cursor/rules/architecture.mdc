@@ -1,0 +1,33 @@
+---
+description: Services layer architecture — folder structure, layer responsibilities, build-then-extract
+globs: ["src/**/*.ts", "src/**/*.svelte", "src/lib/**", "src/routes/**"]
+alwaysApply: false
+---
+
+# Architecture — Services Layer
+
+> Full patterns in `services-layer.mdc`. API JSON shape in `api-envelope.mdc`.
+
+## Golden rule
+
+**One change should touch one thing.** Business rules → service. UI → component. Route wires them together.
+
+## Layer responsibilities
+
+| Layer | Location | Owns | Must NOT |
+|-------|----------|------|----------|
+| Service | `src/lib/server/services/[domain].ts` | Business logic, DB, external APIs | HTTP, SvelteKit, form parsing |
+| Route | `+page.server.ts`, `+server.ts` | Auth, Zod parse, service calls, response | SQL, business rules |
+| Component | `src/lib/components/` | UI, local interaction state | Services, DB |
+| Schema | `src/lib/schemas/[domain].ts` | Zod + inferred types | Import from `$lib/server/` |
+
+## Service composition
+
+- **Prefer route-level composition** (call multiple services from the route).
+- **Avoid service-to-service calls.** If domains must interact, use a shared module or a documented orchestration service (ADR).
+
+## Build-then-extract
+
+1. Build inline in route (with route tests) → 2. Extract service → 3. Extract components → 4. Promote schemas to `src/lib/schemas/`.
+
+Never abstract before the feature works. Promote components from `_components/` only when reused.

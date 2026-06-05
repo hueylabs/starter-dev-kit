@@ -1,0 +1,16 @@
+# Copy to app project root alongside other template files
+
+.env
+.env.*
+!.env.example
+
+node_modules/
+.svelte-kit/
+build/
+dist/
+coverage/
+test-results/
+playwright-report/
+
+.DS_Store
+*.log

@@ -1,0 +1,198 @@
+---
+description: Security implementation — SvelteKit, Kinde, Neon/Drizzle, DigitalOcean, Upstash, pnpm
+globs:
+  - "src/**"
+  - "**/+page.server.ts"
+  - "**/+server.ts"
+  - "**/hooks.server.ts"
+alwaysApply: false
+---
+
+# Stack profile: sveltekit-neon-kinde-do
+
+Active when [`docs/setup/artifacts/STACK.md`](../../../docs/setup/stack/STACK.md.example) `profile` is `sveltekit-neon-kinde-do`.
+Universal MUSTs: `security-core.mdc`. **Canonical snippets:** `docs/setup/stack/snippets/sveltekit-neon-kinde-do.md`. **Scaffold:** `docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/`.
+
+---
+
+## 1. AUTHENTICATION — KINDE
+
+- Verify session server-side via **Kinde** on every protected route.
+- Identity from verified **Kinde token** only — not URL params, forms, or client-set cookies.
+- Auth checks in `+page.server.ts` `load()` or `+server.ts` — never `+page.svelte` `<script>`.
+- Implement `requireAuth(locals)` from scaffold `src/lib/server/auth.ts` — use consistently.
+- Post-logout: invalidate in Kinde and any server session store.
+- `@kinde-oss/kinde-auth-sveltekit` `handleAuth` validates OAuth `state` on `/api/auth/kinde_callback` — do not add custom callbacks without equivalent validation.
+
+---
+
+## 2. AUTHORISATION
+
+- Admin role from verified **Kinde token**, not DB or user input alone.
+- **NeonDB RLS** as defence-in-depth — not a substitute for app-level ownership checks.
+- Row Level Security agent for policy design and `SET` session context.
+
+---
+
+## 3. INPUT VALIDATION — ZOD
+
+- Form submissions → Zod in every `+page.server.ts` action
+- API bodies → Zod in every `+server.ts` handler
+- Env → Zod in `src/lib/server/env.ts` at startup (`_snippets.mdc`)
+- DB results typed by **Drizzle** schema
+
+```ts
+export const actions = {
+  submit: async ({ request }) => {
+    const data = Object.fromEntries(await request.formData());
+    const result = schema.safeParse(data);
+    if (!result.success) return fail(400, { errors: result.error.flatten() });
+    // proceed with result.data
+  }
+};
+```
+
+---
+
+## 4. DATABASE SECURITY — NEONDB
+
+- **Drizzle ORM** or parameterised raw SQL (`$1`, `$2`) only — no string interpolation.
+- Runtime user: `SELECT`, `INSERT`, `UPDATE`, `DELETE` on app tables only — no `CREATE`/`DROP`/`ALTER`/superuser in production.
+- Migrations only for schema changes.
+
+---
+
+## 5. SECRETS MANAGEMENT — SVELTEKIT `$env`
+
+| Type | Module | Accessible in |
+|------|--------|---------------|
+| API keys, DB passwords, private keys | `$env/static/private` | Server only |
+| Server-only config | `$env/dynamic/private` | Server only |
+| Public config | `$env/static/public` | Client + Server |
+
+- Never use `process.env` directly — use SvelteKit `$env` modules.
+- Never prefix secrets with `VITE_`.
+- Never import `$env/static/private` or `$env/dynamic/private` in `+page.svelte`, `+page.ts`, `+layout.ts`, or client-imported modules.
+- `PUBLIC_KINDE_CLIENT_ID` / `PUBLIC_KINDE_ISSUER_URL` are public; all other Kinde/DB/Upstash keys stay private.
+
+---
+
+## 6. HTTP SECURITY HEADERS
+
+Configure in `hooks.server.ts` — canonical: scaffold `src/hooks.server.ts`.
+
+---
+
+## 7. CROSS-SITE SCRIPTING (XSS)
+
+- Never `{@html}` unless sanitised server-side (DOMPurify) first.
+- Svelte `{value}` auto-escapes — use it.
+- Rich text: **Rich Text & Content** agent (Tiptap + sanitise save and render).
+
+---
+
+## 8. CSRF PROTECTION
+
+- Never set `csrfCheck: false` on SvelteKit form actions.
+- Cookie-authenticated `+server.ts` and actions: `assertSameOrigin(request)` (scaffold `src/lib/server/origin.ts`). Rejects bad `Origin`; missing `Origin` allowed for same-origin form posts — combine with SvelteKit CSRF and re-auth for destructive actions.
+
+---
+
+## 9. RATE LIMITING — UPSTASH (canonical table)
+
+Every public endpoint must be limited. Implement in `hooks.server.ts` and/or route handlers.
+Code: scaffold `src/lib/server/ratelimit.ts` — **must match this table**.
+
+| Endpoint type | Limit | Limiter |
+|--------------|-------|---------|
+| Auth (login, register, reset) | 5 / 15 min per IP | `authLimiter` |
+| Magic link / OTP send | 3 / hour per email | `magicLinkLimiter` |
+| API (authenticated) | 100 / min per user | `apiLimiter` |
+| API (unauthenticated) | 20 / min per IP | `publicLimiter` |
+| File uploads | 10 / hour per user | `uploadLimiter` |
+| Contact / email forms | 3 / hour per IP | `contactLimiter` |
+
+Apply early in `hooks.server.ts` or at route top. `429` + `Retry-After` per `security-core.mdc` §9.
+
+---
+
+## 10. FILE UPLOADS
+
+- Object storage: **DigitalOcean Spaces** + CDN — not same origin as the app.
+
+---
+
+## 11. DEPENDENCY SECURITY — PNPM TOOLCHAIN
+
+Zero-cost supply-chain stack (private repos, no GHAS required):
+
+**Layer 1 — CVEs (CI, every PR)**
+
+- `pnpm audit --audit-level=high`
+- OSV-Scanner on `pnpm-lock.yaml`
+- Weekly `.github/workflows/supply-chain-scheduled.yml` on `main`
+
+**Layer 2 — Alerts and process**
+
+- Dependabot `.github/dependabot.yml`
+- `pnpm approve-builds`; CI `scripts/ci/check-approve-builds-sync.sh` (label `skip-approve-builds-check` for lockfile-only bumps)
+- `minimumReleaseAge: 1440` in `pnpm-workspace.yaml`
+
+**Layer 0 — Install-time**
+
+- Socket Firewall Free (`sfw pnpm install` / `sfw pnpm add`); CI `socketdev/action` + `sfw pnpm install --frozen-lockfile` — [`docs/setup/guides/socket-firewall.md`](../../../docs/setup/guides/socket-firewall.md)
+
+**Layer 3 — Post-install**
+
+- Socket CLI: `SOCKET_SECURITY_API_KEY` in GitHub Actions (required for PRs/`main`)
+- Never global `ignore-scripts` — use `pnpm approve-builds`
+
+**CI hygiene**
+
+- Pin Actions to commit SHAs; `packageManager` in `package.json` (e.g. `pnpm@10.32.0`)
+
+---
+
+## 12. LOGGING & MONITORING
+
+- **Sentry** (`@sentry/sveltekit`) with scrubbing per `security-core.mdc` §12.
+- Request/auth logging patterns: scaffold `src/hooks.server.ts`, `src/lib/server/hooks-paths.ts`.
+
+---
+
+## 13. THREAT MODELLING — STACK EXAMPLES
+
+- **Spoofing**: Kinde JWT forgery → server-side signature verification
+- **Tampering**: SQL injection → Drizzle parameterised queries only
+- **Information disclosure**: secrets in client bundle → `$env/static/private`
+- **DoS**: unbounded queries → `LIMIT` + rate limits (§9)
+- **Elevation of privilege**: IDOR → ownership checks on every mutation
+
+---
+
+## 14. SECURITY TESTING — TEMPLATE CI
+
+### Every PR
+
+- `pnpm audit --audit-level=high`
+- ESLint `eslint-plugin-security`
+- TypeScript strict
+- GitHub Secret Scanning
+
+### Periodic
+
+- Quarterly: DigitalOcean IAM + NeonDB permissions
+
+---
+
+## 15. PRE-LAUNCH — STACK ITEMS
+
+Add to `security-core.mdc` §15 checklist:
+
+- [ ] Kinde callback `state` validated (SDK `handleAuth`)
+- [ ] No `{@html}` without DOMPurify
+- [ ] No `VITE_` on secrets
+- [ ] NeonDB least privilege; port 5432 not public
+- [ ] DigitalOcean firewall reviewed
+- [ ] Sentry PII scrubbing configured
+- [ ] Rate limits per §9 table wired for new public routes

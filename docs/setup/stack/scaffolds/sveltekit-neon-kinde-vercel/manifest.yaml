@@ -1,0 +1,22 @@
+version: 1
+profile: sveltekit-neon-kinde-vercel
+snippets: docs/setup/stack/snippets/sveltekit-neon-kinde-vercel.md
+framework_cli: "pnpm create svelte@latest . --template minimal --types ts --no-add-ons --no-install"
+skip_if_src_exists: true
+mkdir:
+  - src/lib/server
+  - tests/security
+  - scripts
+dependencies:
+  - zod
+  - "@kinde-oss/kinde-auth-sveltekit"
+  - drizzle-orm
+  - "@neondatabase/serverless"
+  - "@upstash/ratelimit"
+  - "@upstash/redis"
+dev_dependencies:
+  - drizzle-kit
+  - "@sveltejs/adapter-vercel"
+post_bootstrap:
+  - "Set adapter-vercel in svelte.config.js"
+  - "Copy patterns from snippets/sveltekit-neon-kinde-vercel.md or sveltekit-neon-kinde-do scaffold"

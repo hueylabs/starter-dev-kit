@@ -1,0 +1,42 @@
+---
+description: Testing policy — coverage targets, required scenarios, and test quality
+globs: ["**/*.test.ts", "**/*.spec.ts", "tests/**", "src/**/*.ts", "src/**/*.svelte"]
+alwaysApply: false
+---
+
+# Testing Policy
+
+> Canonical testing rules. See also `builder-ethos.mdc` for completeness expectations.
+
+**Precedence:** When using this template, `testing.mdc` and `builder-ethos.mdc` override a personal Cursor user rule that defers tests — see [`AGENTS.md`](../../AGENTS.md#testing-policy-template-vs-cursor-user-rules).
+
+## Coverage targets
+
+- **80% line coverage** for `src/lib/` (enforced in CI when the consumer bootstraps `vitest.config.ts` from the profile scaffold — thresholds are defined there).
+- **Every new exported service function** must have unit tests before PR merge.
+- **Full behavior coverage** for a module’s public API (happy path, validation failure, auth failure, not-found) — not necessarily 100% line coverage.
+
+## Required tests
+
+| Layer | Tool | Must cover |
+|-------|------|------------|
+| Services | Vitest | Happy path, domain errors, edge cases |
+| Routes/actions | Vitest integration | Success, validation failure, auth failure |
+| Critical journeys | Playwright | Sign in, core feature flow |
+| Public UI (WCAG) | Playwright + `axe-playwright` | Every public route in `tests/a11y/*.a11y.spec.ts`; CI runs `pnpm test:a11y` after build |
+
+Run locally: `pnpm test:a11y` (dev server). ESLint `svelte/a11y-*` rules catch markup issues in `.svelte` files at lint time.
+
+## Quality rules
+
+- **Coverage vs quality:** Meet the 80% threshold with tests that assert real behavior (validation, auth, errors) — not trivial assertions. Aligns with the **Test Writer** agent.
+- No `any` in test files.
+- Mock at boundaries (DB, external APIs), not inside business logic.
+- Co-locate `*.test.ts` or mirror under `tests/`.
+- Write tests **with** route-inline work during build-then-extract; do not defer to a follow-up PR.
+
+## Build-then-extract and tests
+
+1. Build inline in the route **with integration tests for that route**.
+2. Extract to services **before merge**; add unit tests for extracted functions.
+3. Promote components/schemas when reused.

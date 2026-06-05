@@ -1,0 +1,61 @@
+---
+description: LLM integrations — OpenAI, Anthropic, quotas, streaming, guards, cost control
+globs: ["src/lib/server/llm/**", "src/routes/api/v1/**", "src/lib/schemas/chat.ts"]
+alwaysApply: false
+---
+
+# LLM Security & Integration
+
+Applies when the app calls **OpenAI**, **Anthropic**, or other LLM APIs. Canonical code: scaffold `src/lib/server/llm/` and `src/routes/api/v1/chat/` (sveltekit-neon-kinde-do pack).
+
+## Architecture
+
+- **Single entry:** all provider calls go through `$lib/server/llm/chat.ts` (`runChat` / `runChatStream`).
+- **Never** call OpenAI/Anthropic SDKs from `+page.server.ts` or components directly.
+- **Never** expose provider API keys to the client.
+
+## Provider selection
+
+- Allowlisted models only (`llm/models.ts`). Pick provider per model at runtime.
+- Configure `OPENAI_API_KEY` and/or `ANTHROPIC_API_KEY` in private env.
+- Add new models only after cost and safety review.
+
+## Request modes
+
+| Mode | API | When |
+|------|-----|------|
+| Request/response | `POST /api/v1/chat` with `"stream": false` | Simple forms, batch |
+| Streaming | `POST /api/v1/chat` with `"stream": true` | Chat UI (SSE) |
+
+Client must send session cookie (Kinde). Respect `AbortSignal` on disconnect.
+
+## Controls (required)
+
+1. **Auth** — `requireAuth` on every LLM route.
+2. **HTTP rate limit** — `apiLimiter` per user (abuse).
+3. **Token quota** — `LLM_DAILY_TOKEN_CAP` per user per UTC day (Redis).
+4. **max_tokens** — clamped to `LLM_REQUEST_MAX_TOKENS` and model default.
+5. **Guard** — `scanPrompt` / `scanResponse` (basic + optional `LLM_GUARD_URL` sidecar for LLM Guard).
+6. **Kill switch** — `LLM_KILL_SWITCH=true` disables AI without deploy.
+7. **Logging** — log token counts and latency; **never** log full prompts in production.
+8. **Errors** — generic message to client; details in Pino/Sentry only.
+
+## Cost & billing
+
+- Set provider org budgets and alerts (OpenAI/Anthropic dashboards).
+- Track usage in Redis (`quotas.ts`); add Neon ledger table for billing analytics when needed.
+- Pre-flight quota uses `maxTokens` estimate; record actual usage after completion.
+
+## LLM Guard (recommended)
+
+Deploy [LLM Guard](https://github.com/protectai/llm-guard) as a sidecar; set `LLM_GUARD_URL` to its `/scan` endpoint. Do **not** use archived Rebuff.
+
+Use [Giskard](https://www.giskard.ai/) for red-team / eval before release — **manual gate** in this template (no Giskard workflow shipped); not a replacement for runtime guards.
+
+## Threat modelling
+
+Copy `docs/setup/artifacts/threat-models/example-llm-chat.md` for every AI feature. STRIDE must cover prompt injection, data exfiltration, and cost abuse.
+
+## Agent
+
+Use **LLM Security Specialist** (`.cursor/agents/llm-security.md`) when adding models, tools, RAG, or agents.

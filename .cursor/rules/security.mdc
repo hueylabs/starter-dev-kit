@@ -1,0 +1,23 @@
+---
+description: Security rules index — always apply security-core; resolve stack profile from docs/setup/artifacts/STACK.md
+globs: ["**/*.ts", "**/*.js", "**/*.svelte", "**/*.json", "**/*.yml", "**/*.yaml", "**/*.env*"]
+alwaysApply: true
+---
+
+# Security Rules (index)
+
+Security guidance is split for stack portability (v1.6+):
+
+| File | Apply | Role |
+|------|-------|------|
+| [`security-core.mdc`](security-core.mdc) | **Always** | Stack-agnostic MUSTs (§0–§15) |
+| [`stacks/<profile>.mdc`](stacks/) | Per `docs/setup/artifacts/STACK.md` `profile` | Vendor implementation patterns |
+| [`docs/setup/kickoff/guardrails.md`](../../docs/setup/kickoff/guardrails.md) | Kickoff + review | G-* registry, MVE checklist |
+
+**Read** `security-core.mdc` and the **active** stack profile from [`docs/setup/artifacts/STACK.md`](../../docs/setup/stack/STACK.md.example) (or `docs/setup/artifacts/kickoff-manifest.yaml` → `stack.path`) before security-sensitive work.
+
+If `STACK.md` is missing, use bundled profile only when user explicitly chose it; otherwise invoke stack-definition kickoff before BUILD.
+
+Legacy references to `security.mdc §N` mean **`security-core.mdc` §N** for universal rules; for rate limits, auth SDK, `$env`, and package manager supply chain, use the active **`stacks/<profile>.mdc`** (or your profile file).
+
+Install: [`docs/setup/README.md`](../../docs/setup/README.md).

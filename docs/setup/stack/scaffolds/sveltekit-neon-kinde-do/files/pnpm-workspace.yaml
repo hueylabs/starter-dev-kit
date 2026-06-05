@@ -1,0 +1,16 @@
+# Copy to app root. Run `pnpm approve-builds` after first install and commit allowBuilds updates with lockfile changes.
+
+packages:
+  - '.'
+
+# Minutes before a newly published version may be installed (1440 = 1 day)
+minimumReleaseAge: 1440
+
+# Urgent CVE bumps: allow specific packages before the age threshold (uncomment and tune)
+# minimumReleaseAgeExclude:
+#   - 'lodash'
+#   - '@your-org/*'
+
+# After `pnpm approve-builds`, pnpm writes allowed install scripts here, e.g.:
+# allowBuilds:
+#   esbuild: true

@@ -1,0 +1,25 @@
+---
+description: SvelteKit routes, load/actions, Svelte 5 components, and accessibility
+globs: ["src/**/*.svelte", "src/routes/**", "**/+page.server.ts", "**/+server.ts"]
+alwaysApply: false
+---
+
+# SvelteKit & Components
+
+## Routes
+
+- `+page.server.ts` `load()` for DB/auth data; type return values.
+- Mutations via `actions`; `fail()` for validation — don't throw for user errors.
+- Never import `$lib/server/` from client code.
+- API routes only for non-SvelteKit clients — see `api-envelope.mdc`.
+
+## Svelte 5
+
+- `$state`, `$derived`, `$props()` — not legacy `$:` in new code.
+- One component per file; ~150 line soft limit.
+- No business logic in `.svelte` — data from `load()`/props.
+
+## Accessibility (WCAG AA)
+
+- Semantic HTML; labels on all controls; `alt` on images.
+- Keyboard navigation without mouse; 4.5:1 contrast (normal text).

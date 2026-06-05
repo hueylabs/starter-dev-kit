@@ -1,0 +1,62 @@
+/** Shared Pino redact paths and Sentry sensitive field names. */
+export const REDACT_PATHS = [
+	'password',
+	'token',
+	'secret',
+	'apiKey',
+	'authorization',
+	'cookie',
+	'set-cookie',
+	'DATABASE_URL',
+	'IP_HASH_SECRET',
+	'email',
+	'*.email',
+	'phone',
+	'firstName',
+	'lastName',
+	'given_name',
+	'family_name',
+	'picture',
+	'avatar',
+	'content',
+	'message',
+	'messages',
+	'body',
+	'query',
+	'req.headers',
+	'creditCard',
+	'ssn',
+	'address',
+	'*.password',
+	'*.token',
+] as const;
+
+/** Top-level keys scrubbed from Sentry request bodies and breadcrumb data. */
+export const SENSITIVE_FIELD_NAMES = [
+	'password',
+	'token',
+	'secret',
+	'apiKey',
+	'creditCard',
+	'authorization',
+	'cookie',
+	'email',
+	'phone',
+	'ssn',
+	'address',
+	'content',
+	'message',
+	'body',
+] as const;
+
+/** Query-string parameter names redacted in Sentry events and breadcrumb URLs. */
+export const SENSITIVE_QUERY_PARAMS = [
+	'token',
+	'password',
+	'secret',
+	'apiKey',
+	'email',
+	'code',
+	'access_token',
+	'refresh_token',
+] as const;

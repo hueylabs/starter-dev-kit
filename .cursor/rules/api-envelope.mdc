@@ -1,0 +1,33 @@
+---
+description: API response envelope for /api/v1/* JSON endpoints
+globs: ["src/routes/api/**"]
+alwaysApply: false
+---
+
+# API Response Envelope
+
+## When to use
+
+- **`/api/v1/*` and external JSON endpoints** — always use this envelope.
+- **SvelteKit `load()` and `actions`** — may return plain shapes for pages.
+- **`/health`, webhooks, and other non-versioned `+server.ts`** — plain JSON shapes; do not force `{ data }` / `{ error }`.
+
+## Shape
+
+```ts
+// Success
+return json({ data: item });
+return json({ data: items, meta: { page, total } });
+
+// Error
+return json(
+  { error: { code: 'VALIDATION_ERROR', message: 'Invalid input', fields?: {...} } },
+  { status: 400 }
+);
+```
+
+## Rules
+
+- Never return raw domain objects from `/api/v1/*` (e.g. `return json(user)`).
+- Use typed error codes (`NOT_FOUND`, `FORBIDDEN`, `RATE_LIMITED`).
+- Version under `/api/v1/`; breaking changes → `/api/v2/`.

@@ -1,0 +1,34 @@
+---
+description: Profile-routed canonical snippets index — read active profile from STACK.md
+globs: ["src/**"]
+alwaysApply: false
+---
+
+# Canonical Snippets (index)
+
+**Do not duplicate implementations in rules.** Route agents to the active profile pack.
+
+## Resolution order
+
+1. Read **`docs/setup/artifacts/STACK.md`** (consumer: app-root `STACK.md` after kickoff).
+2. **`scaffold.snippets`** → `docs/setup/stack/snippets/<profile>.md` (patterns, paths, agents).
+3. **`scaffold.manifest`** → `docs/setup/stack/scaffolds/<profile>/files/` (shipped reference code).
+4. Stack rule: **`.cursor/rules/stacks/<profile>.mdc`**.
+
+## Default catalog profile
+
+| Artifact | Path |
+|----------|------|
+| Profile | `sveltekit-neon-kinde-do` |
+| Snippets | `docs/setup/stack/snippets/sveltekit-neon-kinde-do.md` |
+| Scaffold | `docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/` |
+
+## Custom profiles
+
+Kickoff **stack-definition** generates `scaffold.manifest`, `scaffold.snippets`, minimal `scaffolds/<slug>/`, and `stacks/<slug>.mdc` when no catalog match. Bootstrap with `pnpm bootstrap` or `bash scripts/bootstrap-app.sh`.
+
+## Universal fragments
+
+- Input validation: Zod `.safeParse()` at boundaries (`security-core.mdc` §3).
+- Auth identity from verified token/session only (`security-core.mdc` §1).
+- Rate limits: `429` + `Retry-After` — numeric limits in active stack `.mdc` §9.

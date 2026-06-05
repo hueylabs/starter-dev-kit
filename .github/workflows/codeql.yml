@@ -1,0 +1,74 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - id: scaffold
+        shell: bash
+        run: |
+          if [ -f pnpm-lock.yaml ] && [ -f package.json ] && [ -d src ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Socket Firewall
+        if: steps.scaffold.outputs.dir != ''
+        uses: socketdev/action@937f824ec476dfd164d4a4d9995751427b0be143 # v1
+        with:
+          mode: firewall
+
+      - uses: pnpm/action-setup@7088e561eb65bb68695d245aa206f005ef30921d # v4.1.0
+        if: steps.scaffold.outputs.dir != ''
+        with:
+          version: 10.32.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.scaffold.outputs.dir != ''
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: ${{ steps.scaffold.outputs.dir }}/pnpm-lock.yaml
+
+      - name: Install dependencies (Socket Firewall)
+        if: steps.scaffold.outputs.dir != ''
+        working-directory: ${{ steps.scaffold.outputs.dir }}
+        run: sfw pnpm install --frozen-lockfile
+        continue-on-error: true
+
+      - uses: github/codeql-action/init@018511a1aac61b6e92783189d8c0081eb8f69932 # v3.28.13
+        if: steps.scaffold.outputs.dir != ''
+        with:
+          languages: javascript-typescript
+          source-root: ${{ steps.scaffold.outputs.dir }}
+          queries: security-and-quality
+
+      - uses: github/codeql-action/autobuild@018511a1aac61b6e92783189d8c0081eb8f69932 # v3.28.13
+        if: steps.scaffold.outputs.dir != ''
+        continue-on-error: true
+
+      - uses: github/codeql-action/analyze@018511a1aac61b6e92783189d8c0081eb8f69932 # v3.28.13
+        if: steps.scaffold.outputs.dir != ''
+        with:
+          category: /language:javascript-typescript

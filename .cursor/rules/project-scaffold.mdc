@@ -1,0 +1,174 @@
+---
+description: Project scaffold — standard folder structure, required files, and bootstrap checklist for new projects
+globs: ["**/*"]
+alwaysApply: false
+---
+
+# Project Scaffold & Bootstrap
+## Reference structure when using the bundled `sveltekit-neon-kinde-do` profile
+
+**Two layouts:**
+
+| Context | `src/`, `tests/`, `scripts/` | Governance (`docs/`, `.cursor/`, `.github/`) |
+|---------|------------------------------|-----------------------------------------------|
+| **This kit repo** | Under `docs/setup/stack/scaffolds/<profile>/files/` (not deployable from root) | At repo root |
+| **Your app** | At app root after `pnpm bootstrap` | At app root after governance kit install |
+
+Stack is **user-defined** in `docs/setup/artifacts/STACK.md`. The tree below is the **reference app target** for `sveltekit-neon-kinde-do`. Items marked *scaffold pack* ship in `scaffolds/sveltekit-neon-kinde-do/files/`; *BUILD* rows are added during feature work.
+
+---
+
+## REQUIRED FOLDER STRUCTURE
+
+```
+project-root/
+├── .cursor/
+│   ├── agents/                         # 30 specialized agents (copy entire .cursor/ with governance kit)
+│   └── rules/                          # Cursor rules
+│       ├── builder-ethos.mdc
+│       ├── project-kickoff.mdc
+│       ├── coding-standards.mdc
+│       ├── security-core.mdc
+│       ├── security.mdc              # index → core + stacks/
+│       ├── stacks/
+│       │   ├── README.md
+│       │   └── sveltekit-neon-kinde-do.mdc
+│       ├── services-layer.mdc
+│       ├── staging-parity.mdc
+│       ├── release-checklist.mdc
+│       ├── project-scaffold.mdc
+│       ├── architecture.mdc
+│       ├── api-envelope.mdc
+│       ├── testing.mdc
+│       ├── _snippets.mdc
+│       ├── typescript.mdc
+│       ├── sveltekit-patterns.mdc
+│       ├── database.mdc
+│       ├── logging-errors.mdc
+│       ├── git-and-pr.mdc
+│       ├── llm.mdc
+│       └── performance-deps.mdc
+├── .github/
+│   ├── dependabot.yml                  # Automated security patch PRs
+│   ├── secret_scanning.yml             # GitHub secret scanning config
+│   └── workflows/
+│       ├── ci.yml                      # CI pipeline (includes Gitleaks secret-scan job)
+│       ├── codeql.yml                  # CodeQL analysis
+│       └── supply-chain-scheduled.yml  # Weekly audit / OSV
+├── .gitleaks.toml                      # Gitleaks allowlists + CI secret scan config
+├── src/
+│   ├── lib/
+│   │   ├── server/                     # Server-only — never imported client-side
+│   │   │   ├── services/               # BUILD — business logic (one file per domain)
+│   │   │   │   └── users.ts
+│   │   │   ├── db/                     # BUILD — Drizzle (DB Architect)
+│   │   │   │   ├── index.ts            # DB client singleton
+│   │   │   │   ├── schema.ts           # Drizzle schema
+│   │   │   │   └── migrations/         # Versioned SQL files
+│   │   │   ├── auth.ts                 # scaffold pack — requireAuth + Kinde helpers
+│   │   │   ├── app-version.ts          # scaffold pack — semver from package.json
+│   │   │   ├── env.ts                  # scaffold pack — validated env vars (Zod)
+│   │   │   ├── errors.ts               # scaffold pack
+│   │   │   ├── logger.ts               # scaffold pack — structured logger (Pino)
+│   │   │   ├── ratelimit.ts            # scaffold pack — Upstash rate limiters
+│   │   │   ├── hashIp.ts               # scaffold pack
+│   │   │   ├── origin.ts               # scaffold pack — assertSameOrigin
+│   │   │   └── llm/                    # scaffold pack — OpenAI + Anthropic (optional)
+│   │   │       ├── chat.ts
+│   │   │       ├── client.ts
+│   │   │       ├── models.ts
+│   │   │       ├── quotas.ts
+│   │   │       └── guard.ts
+│   │   ├── components/                 # BUILD — ui/, forms/, layout/
+│   │   ├── schemas/                    # scaffold pack — example + chat; add domain schemas in BUILD
+│   │   └── utils/                      # BUILD — pure utilities
+│   ├── routes/
+│   │   ├── api/
+│   │   │   └── v1/                     # External API endpoints only
+│   │   ├── health/
+│   │   │   └── +server.ts              # scaffold pack — liveness (DO + dev preflight)
+│   │   ├── (auth)/                     # BUILD or Kinde SDK routes — not in scaffold pack
+│   │   └── (app)/                      # scaffold pack — example golden path; add routes in BUILD
+│   ├── app.html
+│   ├── app.d.ts                        # App.Locals type definition
+│   └── hooks.server.ts                 # Security headers + auth middleware
+├── tests/
+│   ├── unit/                           # Vitest unit tests
+│   ├── security/                       # Dev preflight + security Vitest
+│   ├── integration/                    # Optional Vitest integration tests
+│   ├── a11y/                           # Playwright accessibility specs
+│   └── e2e/                            # Playwright E2E tests
+├── scripts/                            # scaffold pack — dev preflight, CI hints
+├── docs/
+│   ├── README.md                       # Documentation hub
+│   ├── setup/                          # Greenfield — kickoff, stack, artifacts, guides
+│   │   ├── kickoff/                    # Guardrails, skills, prompts
+│   │   ├── stack/                      # STACK.md.example, profiles
+│   │   ├── artifacts/                  # Living kickoff outputs
+│   │   │   ├── project-brief/project-brief.md
+│   │   │   ├── STACK.md
+│   │   │   ├── kickoff-manifest.yaml
+│   │   │   ├── rate-limits.yaml
+│   │   │   ├── threat-models/
+│   │   │   └── plans/
+│   │   └── guides/                     # Setup checklists (kickoff, GitHub, preflight)
+│   ├── operations/                     # Ongoing ops (PR gates, quarterly review, etc.)
+│   │   └── runbooks/
+│   │       ├── incident-response.md
+│   │       └── disaster-recovery.md
+│   ├── decisions/                      # ADRs (link from brief D-xxx rows)
+│   ├── api/                            # API endpoint documentation
+│   ├── pentest-reports/                # Pre-release pentest reports
+│   └── privacy/
+│       └── gdpr-lifecycle.md           # DPA checklist, data inventory
+├── .env.example                        # Placeholder env vars — NO real values
+├── .gitignore                          # From scaffold pack (must include .env)
+├── AGENTS.md                           # Agent index + pre-BUILD workflow
+├── SECURITY.md                         # Responsible disclosure policy
+├── CHANGELOG.md                        # Release history (optional in consumer apps)
+├── docs/setup/README.md                # New project setup guide (in docs/setup/)
+└── README.md                           # Package reference catalog
+```
+
+---
+
+## REQUIRED FILES CONTENT
+
+Copy canonical implementations from **`_snippets.mdc`**:
+
+| File | Snippet section |
+|------|-----------------|
+| `src/hooks.server.ts` | Auth, locals, rate limits, headers, optional Sentry |
+| `src/routes/health/+server.ts` | Liveness + dev/deploy health checks |
+| `scripts/dev-preflight.mjs` | Pre-start security audit (wired to `pnpm dev`) |
+| `scripts/ci/check-security-docs-hint.sh` | Optional PR warn/fail when routes/server change without threat-model doc |
+| `vite.config.ts` | Rename from `vite.config.example.ts`; include `securityPreflightPlugin()` from `scripts/vite-security-preflight.mjs` |
+| `src/app.html` | `%sveltekit.nonce%` for CSP; `%app.version%` for semver meta |
+| `src/lib/server/app-version.ts` | Semver from `package.json` (`major.minor.patch`) |
+| `src/lib/server/env.ts` | Private + `PUBLIC_KINDE_*` Zod validation |
+| `src/lib/server/auth.ts` | `requireAuth`, `requireAdmin`, `requireApiAuth`, `getOptionalUser` |
+| `src/lib/server/ratelimit.ts` | Upstash limiters |
+| `src/lib/server/logger.ts` | Pino logger |
+| `src/lib/server/errors.ts` | Typed error classes |
+| `src/lib/server/hashIp.ts` | IP hashing for logs |
+| `src/lib/server/origin.ts` | `assertSameOrigin` |
+
+Run `pnpm bootstrap` or copy from `docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/` (see [`scaffolds/README.md`](../../docs/setup/stack/scaffolds/README.md)).
+
+---
+
+## NEW PROJECT BOOTSTRAP CHECKLIST
+
+**Canonical runbook:** [`docs/setup/guides/project-kickoff.md`](../../docs/setup/guides/project-kickoff.md) — install (§3), kickoff (§2), GitHub (§5), vendors (§6), pre-launch (§10). Use this section for folder/file reference only.
+
+| Phase | Kickoff section |
+|-------|-----------------|
+| Install governance kit | [§3](../../docs/setup/guides/project-kickoff.md#3-install-governance-kit) |
+| Kickoff — brief + STACK + manifest | [§2](../../docs/setup/guides/project-kickoff.md#2-project-brief--think) |
+| App bootstrap | [§4](../../docs/setup/guides/project-kickoff.md#4-app-bootstrap-after-kickoff) · [profiles](../../docs/setup/stack/profiles/README.md) |
+| GitHub security | [§5](../../docs/setup/guides/project-kickoff.md#5-github-repository-security) |
+| Vendors per STACK.md | [§6](../../docs/setup/guides/project-kickoff.md#6-third-party-services) |
+| `pnpm dev` preflight | [§7](../../docs/setup/guides/project-kickoff.md#7-local-development-verification) |
+| Agents before BUILD | [§8](../../docs/setup/guides/project-kickoff.md#8-cursor-agents-and-feature-workflow) |
+| Staging + CI green | [§9](../../docs/setup/guides/project-kickoff.md#9-staging-deploy-and-ci-green) |
+| Before first user | [§10](../../docs/setup/guides/project-kickoff.md#10-before-first-user--public-launch) |

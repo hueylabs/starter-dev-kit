@@ -1,0 +1,67 @@
+{
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.32.0",
+  "pnpm": {
+    "overrides": {
+      "vite": "$vite",
+      "esbuild": ">=0.25.0",
+      "cookie": ">=0.7.0"
+    }
+  },
+  "scripts": {
+    "dev": "node scripts/dev-preflight.mjs && vite dev",
+    "dev:skip-preflight": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test tests/e2e",
+    "test:a11y": "PLAYWRIGHT_A11Y=1 playwright test tests/a11y",
+    "audit": "pnpm audit --audit-level=high",
+    "audit:osv": "osv-scanner scan --lockfile=pnpm-lock.yaml",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.0",
+    "@kinde-oss/kinde-auth-sveltekit": "^2.0.0",
+    "@sentry/sveltekit": "^8.0.0",
+    "@upstash/ratelimit": "^2.0.0",
+    "@upstash/redis": "^1.34.0",
+    "openai": "^4.77.0",
+    "pino": "^9.0.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.0.0",
+    "@commitlint/config-conventional": "^19.0.0",
+    "@eslint/js": "^9.0.0",
+    "@playwright/test": "^1.49.0",
+    "@sveltejs/kit": "^2.61.1",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "@vitest/coverage-v8": "^4.1.8",
+    "axe-playwright": "^2.2.2",
+    "eslint": "^9.0.0",
+    "eslint-plugin-security": "^3.0.0",
+    "eslint-plugin-svelte": "^2.0.0",
+    "globals": "^15.0.0",
+    "husky": "^9.0.0",
+    "lint-staged": "^15.0.0",
+    "pino-pretty": "^13.0.0",
+    "prettier": "^3.0.0",
+    "prettier-plugin-svelte": "^3.0.0",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.0.0",
+    "typescript": "^5.0.0",
+    "typescript-eslint": "^8.0.0",
+    "vite": "^6.4.2",
+    "vitest": "^4.1.8"
+  }
+}

@@ -1,0 +1,293 @@
+---
+description: Stack-agnostic security baseline — auth, validation, secrets, headers, STRIDE
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Security Core
+## Stack-agnostic baseline (implementation: `STACK.md` + `.cursor/rules/stacks/`)
+
+For vendor-specific patterns (auth provider, ORM, hosting, rate-limit store), read
+Living file: `docs/setup/artifacts/STACK.md` (template: [`STACK.md.example`](../../docs/setup/stack/STACK.md.example)) and the matching profile under `.cursor/rules/stacks/`. Guardrails: [`docs/setup/kickoff/guardrails.md`](../../docs/setup/kickoff/guardrails.md).
+
+---
+
+## 0. CORE PRINCIPLE
+
+**Security is not a feature. It is a baseline.**
+
+Every route, every component, every service, every deployment must satisfy these
+rules before it is considered complete. Security debt is not deferred — it is
+blocked. A PR that introduces a security regression does not merge.
+
+---
+
+## 1. AUTHENTICATION
+
+- Every protected route must verify the session **server-side** via the configured
+  auth provider. Never rely on client-side auth state alone.
+- User identity must always come from the **verified** auth token or session — never
+  from user-supplied input (URL params, form fields, cookies set by the client).
+- Auth checks belong in **server handlers** (middleware, server routes, server actions,
+  API route handlers) — never in client-only UI scripts.
+- Session tokens must never be logged, returned in API responses, or exposed
+  in error messages.
+- Use one canonical `requireAuth` (or equivalent) helper — do not inline auth checks
+  in every route.
+- Post-logout, invalidate the session at the provider and in any server-side
+  session store. Never rely on cookie expiry alone.
+- OAuth/OIDC callbacks: verify the **`state`** parameter to prevent CSRF on the auth flow.
+
+---
+
+## 2. AUTHORISATION
+
+- Authentication (who you are) is not authorisation (what you can do). Always
+  check both.
+- Every action that modifies data must verify the authenticated user has
+  permission to modify that specific resource — not just that they are logged in.
+- Never trust a resource ID in a URL or form field without verifying ownership:
+
+```ts
+// ❌ Bad — trusts the user-supplied ID
+const post = await getPostById(params.id);
+
+// ✅ Good — verifies the user owns it
+const post = await getPostById(params.id);
+if (post.userId !== user.id) error(403, 'Forbidden');
+```
+
+- Admin-only routes must check the admin role from the **verified** auth token,
+  never from the database or user input alone.
+- Use database Row Level Security (RLS) as defence-in-depth for multi-tenant data —
+  it is not a substitute for application-level checks.
+
+---
+
+## 3. INPUT VALIDATION — SCHEMA AT EVERY BOUNDARY
+
+Every piece of data entering the server must be validated before use (Zod or
+equivalent):
+
+- Form submissions and server actions
+- API request bodies and route handlers
+- URL query parameters and route params
+- Environment variables at startup (fail fast)
+- External API responses before passing to services
+- Database results typed by the schema/ORM
+
+Never use strict `.parse()` where you want to return a user-facing validation error —
+use `.safeParse()` (or equivalent) and return a 400-style response. Use `.parse()` only
+at startup for env vars (where throw-on-fail is correct).
+
+---
+
+## 4. DATABASE SECURITY
+
+- **Zero string interpolation into SQL.** Parameterised queries or ORM only.
+- The runtime DB user must have only the minimum privileges required on application
+  tables. Never superuser or broad DDL in production.
+- Connection strings are secrets — never in client code, logs, or error messages.
+- Enable RLS on tables with multi-user or multi-tenant data where the DB supports it.
+- Always use `LIMIT` on queries that could return large result sets.
+- Use transactions for operations that modify more than one table.
+- Schema changes only via migrations — never ad-hoc `ALTER` in production consoles.
+
+---
+
+## 5. SECRETS MANAGEMENT
+
+- Classify every config value as **public** (safe in client bundles) or **private**
+  (server only). When in doubt, private.
+- Never expose private secrets via framework “public env” prefixes or client bundles.
+- Never hardcode secrets in source, even temporarily.
+- Never commit `.env` — only `.env.example` with placeholders.
+- Rotate secrets immediately if exposed in logs, errors, or git.
+- Validate all env vars at startup with a schema.
+
+---
+
+## 6. HTTP SECURITY HEADERS
+
+Configure on the server entry (middleware / hooks):
+
+Required: CSP, HSTS (with preload where appropriate), `X-Frame-Options: DENY`,
+`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`.
+
+Verify on every deployment: https://securityheaders.com. Staging must match production
+header policy (see `staging-parity.mdc` when using this template’s infra rules).
+
+---
+
+## 7. CROSS-SITE SCRIPTING (XSS)
+
+- Never render unsanitised HTML from users (framework “raw HTML” escapes are forbidden
+  unless content was sanitised server-side first).
+- Never insert user-supplied data into `innerHTML`, `outerHTML`, or `eval()`.
+- Prefer framework auto-escaping for dynamic text.
+- Rich text: sanitise on **save** (server-side) **and** on render. Never trust
+  client-only sanitisation.
+
+---
+
+## 8. CSRF PROTECTION
+
+- Use the framework’s built-in CSRF protection for cookie-based form posts — do not
+  disable it without an explicit, reviewed alternative.
+- API endpoints for non-browser clients: prefer Bearer token auth instead of cookies.
+- Cookie-authenticated state-changing routes: validate **Origin** (or equivalent)
+  for cross-site requests; combine with framework CSRF and, for high-risk actions
+  (account deletion), typed confirmation or re-authentication.
+
+---
+
+## 9. RATE LIMITING
+
+Every public-facing endpoint must have rate limiting backed by a shared store
+(Redis or equivalent) when horizontally scaled.
+
+Return `429 Too Many Requests` with a `Retry-After` header when limits are hit.
+Never return `401` or `403` for a rate limit — that leaks information.
+
+**Numeric limits and limiter names** live in the active stack profile only
+(default: `stacks/sveltekit-neon-kinde-do.mdc` §9) — do not duplicate tables here.
+
+---
+
+## 10. FILE UPLOADS
+
+If the application accepts file uploads:
+
+- Validate file type server-side using magic bytes, not extension or `Content-Type` alone.
+- Enforce maximum size before reading the stream.
+- Serve uploads from a separate origin or object store with a CDN — not the app origin.
+- Never execute uploaded files; reject executable MIME types.
+- Scan for malware when risk warrants it.
+- Store with random UUID filenames — never the user-supplied name.
+
+---
+
+## 11. DEPENDENCY SECURITY
+
+Before adding a dependency, review:
+
+- Weekly download count (low = higher supply-chain risk)
+- Last publish date (abandoned packages accumulate vulnerabilities)
+- Transitive dependency count (bloat = attack surface)
+- Install scripts — use an explicit allowlist, not blanket `ignore-scripts`
+
+CI hygiene (adapt lockfile/tooling to your package manager):
+
+- Block merge on high/critical CVEs in CI
+- OSV or equivalent on the lockfile
+- Pin GitHub Actions to full commit SHAs; Dependabot for actions ecosystem
+- Reproducible installs (`packageManager` field or equivalent)
+
+**pnpm / Socket / approve-builds** — see active stack profile §11 when using the
+default template toolchain.
+
+---
+
+## 12. LOGGING & MONITORING
+
+- **Never log**: passwords, tokens, full PII, payment data, session cookies, secrets.
+- **Always log** (structured context, not ad-hoc `console.log`):
+  - Auth events (login, logout, failed attempts) with userId and IP (hashed where required)
+  - Security-relevant 4xx/5xx with request context
+  - Permission denied, rate limit hits
+- Error monitoring must scrub: `authorization` headers, password/token/secret fields,
+  DB connection strings in stack traces.
+- Define retention (e.g. 90 days) for error events.
+
+---
+
+## 13. THREAT MODELLING
+
+Threat models and pentest reports are **manual gates** (PR checkboxes, release checklist).
+Optional strict hint: [`docs/operations/pr-security-gates.md`](../../docs/operations/pr-security-gates.md).
+
+Produce a lightweight threat model before implementing:
+
+- Any new feature handling user data
+- Any new external integration
+- Any change to auth or authorisation logic
+
+Use STRIDE. Copy [`docs/setup/artifacts/threat-models/_template.md`](../../docs/setup/artifacts/threat-models/_template.md)
+to `docs/setup/artifacts/threat-models/<feature>.md`. Use the **Threat Modeller** agent.
+
+The STRIDE table must include **Category**, **Mitigation**, and **Residual risk**.
+
+Stack-specific threat examples: active profile §13.
+
+---
+
+## 14. SECURITY TESTING
+
+### Every PR (automated in CI where possible)
+
+- Dependency audit at high/critical severity
+- Static analysis / security lint rules
+- Strict typing (no unsafe implicit any)
+- Secret scanning in CI
+
+### Every release (manual gate)
+
+- **Penetration Tester** agent on staging; file `docs/pentest-reports/<scope>-YYYY-MM-DD.md`
+- OWASP ZAP baseline (or equivalent) against staging
+- Security headers check (securityheaders.com)
+- Review new env vars and third-party integrations
+
+### Periodic
+
+- Monthly: action high/critical dependency alerts
+- Quarterly: rotate secrets; review cloud IAM and DB permissions
+- Annually: third-party pentest for auth, API, and data access
+
+Tooling specifics (pnpm, ESLint plugin, host IAM): active stack profile §14.
+
+---
+
+## 15. PRE-LAUNCH SECURITY CHECKLIST
+
+Before any public launch or major release:
+
+**Authentication & Authorisation**
+
+- [ ] All protected routes have server-side auth checks
+- [ ] All mutations have ownership/permission checks
+- [ ] OAuth callback `state` validated
+- [ ] No client-side-only auth gates
+
+**Input & Output**
+
+- [ ] All mutations validated with a schema
+- [ ] No unsanitised raw HTML from users
+- [ ] No SQL string interpolation
+
+**Secrets & Config**
+
+- [ ] No secrets in source or git history
+- [ ] `.env` in `.gitignore`
+- [ ] Env validated at startup
+- [ ] No public-env prefix on secrets
+
+**HTTP & Transport**
+
+- [ ] HTTPS enforced (HSTS)
+- [ ] CSP configured and tested
+- [ ] `X-Frame-Options: DENY`
+- [ ] Rate limiting on public endpoints
+
+**Infrastructure**
+
+- [ ] DB user least privilege; no public DB port
+- [ ] Firewall / network rules reviewed
+- [ ] Staging and production use separate credentials
+
+**Monitoring**
+
+- [ ] Error monitoring with PII scrubbing
+- [ ] Auth events logged
+- [ ] Alerting active
+
+Stack-specific checklist items: active profile §15.

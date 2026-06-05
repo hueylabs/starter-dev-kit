@@ -1,0 +1,81 @@
+---
+description: Stack profile template — copy to <profile>.mdc and fill for your stack
+globs:
+  - "src/**"
+alwaysApply: false
+---
+
+# Stack profile: <profile-name>
+
+Active when `docs/setup/artifacts/STACK.md` `profile` is `<profile-name>`.
+Universal MUSTs: `security-core.mdc`. Registry: `docs/setup/kickoff/guardrails.md`.
+
+---
+
+## 1. AUTHENTICATION
+
+<!-- Vendor SDK, server entry path, requireAuth helper path, OAuth state validation -->
+
+---
+
+## 2. AUTHORISATION
+
+<!-- Admin role source, ownership checks, RLS if applicable -->
+
+---
+
+## 3. INPUT VALIDATION
+
+<!-- Framework boundary patterns (forms, API, env module path) -->
+
+---
+
+## 4. DATABASE SECURITY
+
+<!-- ORM/driver, migration tool, least-privilege runtime user -->
+
+---
+
+## 5. SECRETS MANAGEMENT
+
+<!-- Public vs private env convention for this framework -->
+
+---
+
+## 6. HTTP SECURITY HEADERS
+
+<!-- Where headers are configured (middleware, hooks, edge config) -->
+
+---
+
+## 7. CROSS-SITE SCRIPTING (XSS)
+
+<!-- Framework escaping; rich-text sanitisation if applicable -->
+
+---
+
+## 8. CSRF PROTECTION
+
+<!-- Framework CSRF; Origin validation for cookie-authenticated mutations -->
+
+---
+
+## 9. RATE LIMITING
+
+<!-- Store from STACK.md; implement tiers from docs/setup/artifacts/rate-limits.yaml -->
+
+---
+
+## 10–15. Align with security-core.mdc
+
+File uploads, supply chain (`packageManager` from STACK), logging, threat models, testing, pre-launch — reference `guardrails.md` G-* IDs.
+
+---
+
+## Agent routing (optional in STACK.md)
+
+| Capability | Agent file |
+|------------|------------|
+| auth | `.cursor/agents/<vendor>-auth.md` or generic patterns |
+| infra | `.cursor/agents/infra-*.md` |
+| conditional | row-level-security, llm-security when brief requires |

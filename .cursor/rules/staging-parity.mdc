@@ -1,0 +1,146 @@
+---
+description: Staging environment parity rules — ensures staging mirrors production security posture
+globs: ["**/*.yml", "**/*.yaml", "**/*.env*", ".do/**", "infra/**", ".github/workflows/**"]
+alwaysApply: false
+---
+
+# Staging Environment Parity Rules
+## Stack: SvelteKit · DigitalOcean App Platform · NeonDB · Kinde
+
+---
+
+## 0. CORE PRINCIPLE
+
+Staging must mirror production's **security posture** exactly. Bugs found in staging must be representative of bugs that would occur in production. A staging environment with weak security controls gives false confidence and defeats the purpose of pre-production testing.
+
+**If it's not safe for staging, it's not safe for production.**
+
+---
+
+## 1. WHAT MUST BE IDENTICAL BETWEEN STAGING AND PRODUCTION
+
+| Concern | Staging requirement |
+|---------|-------------------|
+| HTTP security headers | Identical CSP, HSTS, X-Frame-Options, Referrer-Policy |
+| Rate limiting | Same limits (can relax for internal IPs only, with documentation) |
+| Auth configuration | Same auth **profile** (flows, MFA, session lifetime) — dedicated staging Kinde **application**, not local-dev mode or prod credentials |
+| TLS / HTTPS | Must be enforced — no `http://` staging URLs |
+| CORS policy | Same allowed origins (staging domain, not `*`) |
+| Environment variable names | Identical keys — only values differ |
+| DB schema | Must match production via migrations — never manually alter staging DB |
+| Error handling | Same generic error responses — no stack traces exposed |
+| Logging | Same structured logging — never verbose/debug mode in staging |
+
+---
+
+## 2. WHAT IS PERMITTED TO DIFFER
+
+| Concern | Allowed difference |
+|---------|-------------------|
+| Domain | `staging.yourapp.com` vs `yourapp.com` |
+| Secret values | Different credentials (staging Kinde app, staging NeonDB branch) |
+| Neon branch | Use a Neon branch off main — not the production branch |
+| DigitalOcean resources | Smaller Droplet size, fewer replicas |
+| Email delivery | Use a test/sandbox email service (Mailtrap, Resend test mode) |
+| Payment processing | Stripe test mode |
+| External webhooks | Point to staging URL in provider dashboards |
+
+---
+
+## 3. ENVIRONMENT VARIABLES — PARITY RULES
+
+### Required: staging must have ALL production env vars
+
+Never comment out or omit an env var in staging. If a service isn't available in staging, use a sandbox/test account — not an empty string.
+
+```
+# ❌ Bad — empty value bypasses validation
+KINDE_CLIENT_SECRET=
+
+# ✅ Good — staging-specific value
+KINDE_CLIENT_SECRET=staging_secret_from_kinde_staging_app
+```
+
+### Validation at startup (enforce in code)
+
+The app must validate all required env vars on startup and refuse to boot if any are missing. This catches staging misconfiguration before users hit the error:
+
+Use the full startup schema from `_snippets.mdc` (`env.ts`) — includes `PUBLIC_KINDE_*`, `UPSTASH_*`, and all private secrets. Staging and production must use the same validation shape; only values differ per environment.
+
+### NODE_ENV values
+
+- `development` — local dev only, never deployed
+- `staging` — staging environment
+- `production` — production only
+
+Never use `NODE_ENV=development` on any deployed environment.
+
+---
+
+## 4. DATABASE — NEON BRANCH STRATEGY
+
+```
+main branch (production)
+└── staging branch (forked from main)
+    └── developer branches (short-lived, for feature development)
+```
+
+- Staging uses a **Neon branch** off main — it has a copy of the schema but isolated data.
+- **Never connect staging to the production Neon branch.**
+- Migrations are tested on the staging branch before being applied to production.
+- Staging DB may contain anonymised copies of production data for realistic testing — never real PII.
+
+---
+
+## 5. CI/CD — STAGING GATE
+
+Every deployment to production must pass through staging first:
+
+```
+PR merged to main
+  → Deploy to staging automatically
+  → Run full test suite against staging
+  → Run OWASP ZAP scan against staging
+  → Run security header check against staging
+  → Manual QA sign-off (or automated smoke tests)
+  → Deploy to production
+```
+
+### Required checks before production deploy (add to GitHub Actions)
+
+```yaml
+staging-security-check:
+  runs-on: ubuntu-latest
+  steps:
+    - name: Check security headers on staging
+      run: |
+        curl -sI https://staging.yourapp.com | grep -E "content-security-policy|strict-transport-security|x-frame-options|x-content-type-options"
+
+    - name: Run OWASP ZAP baseline scan
+      uses: zaproxy/action-baseline@af8174ad027a85de1123b7d804ad92bf3e07af02 # v0.14.0 — match .github/workflows/ci.yml
+      with:
+        target: 'https://staging.yourapp.com'
+        fail_action: true
+```
+
+---
+
+## 6. ACCESS CONTROL
+
+- Staging must **not** be publicly indexable — add `X-Robots-Tag: noindex` header.
+- Staging may be IP-restricted to your team's IPs if the app permits this (e.g. using DO Cloud Firewall).
+- If staging is public, it must require authentication to access any non-public routes (same as production).
+- Never share staging credentials publicly (README, issue comments, Slack public channels).
+
+---
+
+## 7. THINGS THAT MUST NEVER HAPPEN IN STAGING
+
+- `*` as CORS allowed origin
+- HTTP (non-TLS) access permitted
+- Debug endpoints or routes enabled (`/debug`, `/__debug`, `/admin` without auth)
+- Stack traces or detailed errors returned to the client
+- `NODE_ENV=development`
+- Direct DB access from the public internet (no exposed port 5432)
+- Real user PII in the staging database
+- Production secrets used in staging (even temporarily)

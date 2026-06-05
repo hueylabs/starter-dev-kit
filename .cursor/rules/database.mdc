@@ -1,0 +1,14 @@
+---
+description: NeonDB / Postgres — queries, migrations, transactions
+globs: ["src/lib/server/**", "src/lib/server/db/**", "**/schema.ts", "**/migrations/**"]
+alwaysApply: false
+---
+
+# Database (NeonDB / Postgres)
+
+- Parameterised queries only (Drizzle or `$1` placeholders) — never string concat.
+- Server-side only; transactions for multi-table writes.
+- Always `LIMIT` on unbounded selects; index FKs and frequent `WHERE` columns.
+- Migrations are append-only — never edit applied migration files.
+- Minimum DB privileges in production (no DDL from app user).
+- RLS for multi-tenant tables — defence in depth with app-level checks.

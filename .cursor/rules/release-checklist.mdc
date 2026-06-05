@@ -1,0 +1,183 @@
+---
+description: Pre-launch and release checklist — gates that must pass before shipping to production
+globs: ["**/*"]
+alwaysApply: false
+---
+
+# Pre-Launch & Release Checklist
+## Run this before every production deployment
+
+---
+
+## HOW TO USE
+
+This checklist has two modes:
+
+**Pre-launch** (first public release of the product or a major new feature):
+Run every section. Every item must be checked or explicitly accepted with a
+written justification before going live.
+
+**Standard release** (routine feature deployment):
+Run sections 1, 2, 5, 6, and 8. Skip sections 3, 4, and 7 unless the release
+touches auth, infrastructure, or a new third-party integration.
+
+---
+
+## 1. CODE QUALITY GATES
+
+All automated checks must pass with zero errors before this checklist begins.
+
+- [ ] `pnpm check` — TypeScript compiles with zero errors
+- [ ] `pnpm lint` — ESLint passes with zero errors (including security plugin)
+- [ ] `pnpm test` — full test suite passes
+- [ ] `pnpm audit --audit-level=high` — no high or critical vulnerabilities
+- [ ] No `console.log`, `console.warn`, or `console.error` in production code
+- [ ] No `any` types introduced in this release
+- [ ] No `// eslint-disable` comments added without a documented reason
+- [ ] No `TODO` or `FIXME` comments in code being shipped (create issues instead)
+- [ ] `package.json` `"version"` bumped (`major.minor.patch`) when shipping an app release — drives HTML `application-version` meta, `/health`, and log `version`
+
+---
+
+## 2. SECURITY CHECKS
+
+- [ ] Threat model filed at `docs/setup/artifacts/threat-models/<feature>.md` (or N/A with written justification in PR)
+- [ ] Required controls from the threat model implemented and checked off
+- [ ] Protected pages/actions use `requireAuth(locals)`; `/api/v1/*` uses `requireApiAuth` (see `_snippets.mdc`)
+- [ ] All new mutations have ownership/permission verification
+- [ ] All new form actions validated with Zod
+- [ ] All new API endpoints validated with Zod
+- [ ] No `{@html}` usage without server-side DOMPurify sanitisation
+- [ ] No SQL string interpolation (only Drizzle ORM or `$1`/`$2` parameterised queries)
+- [ ] No new secrets committed to source code or `.env` (Gitleaks CI + GitHub Secret Scanning)
+- [ ] All new env vars added to `.env.example` with descriptions
+- [ ] All new env vars validated in the startup Zod schema
+- [ ] No `VITE_` prefix on any secret variable
+- [ ] Rate limiting in place for all new public-facing endpoints
+- [ ] `pnpm audit` and OSV-Scanner clean in CI
+- [ ] CI installs use Socket Firewall (`sfw pnpm install`); local adds use `sfw pnpm add`
+- [ ] `SOCKET_SECURITY_API_KEY` set; Socket CLI scan clean on last PR to `main`
+- [ ] `pnpm approve-builds` run when lockfile changed; `allowBuilds` config committed
+- [ ] Weekly supply-chain workflow green on `main` (or failure investigated)
+- [ ] Security headers verified on staging: https://securityheaders.com
+- [ ] Penetration test report filed at `docs/pentest-reports/<scope>-YYYY-MM-DD.md` (pre-launch / major release) or N/A with written justification — **Penetration Tester** agent on staging (local `pnpm dev` preflight does not replace this)
+
+---
+
+## 3. AUTHENTICATION & AUTH FLOWS
+
+Run when this release touches auth, sessions, or user management.
+
+- [ ] Kinde callback `state` parameter validated (CSRF on auth flow)
+- [ ] Session invalidated on logout (Kinde + any server-side store)
+- [ ] No client-side-only auth gates — all gates also enforced server-side
+- [ ] Admin routes verify admin role from Kinde token, not DB
+- [ ] Password reset / magic link flows have rate limiting
+- [ ] Newly added RBAC roles tested for correct permission boundaries
+
+---
+
+## 4. INFRASTRUCTURE & ENVIRONMENT
+
+Run on first deployment to a new environment, or when infrastructure changes.
+
+- [ ] Production and staging use completely separate credentials
+- [ ] `NODE_ENV` matches environment (`staging` on staging, `production` on production) — never `development` on deployed hosts
+- [ ] NeonDB runtime user has only minimum required privileges (no CREATE/DROP)
+- [ ] No DB port 5432 exposed to the public internet
+- [ ] DigitalOcean Cloud Firewall rules reviewed — only necessary ports open
+- [ ] HTTPS enforced — HTTP redirects to HTTPS
+- [ ] HSTS header set (`Strict-Transport-Security: max-age=31536000; includeSubDomains`)
+- [ ] All environment variables set in DigitalOcean App Platform (not local `.env`)
+- [ ] Backup verified — NeonDB automated backup is active and tested
+
+---
+
+## 5. FUNCTIONAL VERIFICATION
+
+- [ ] Happy path tested on staging (manual walkthrough of the core user journey)
+- [ ] Key error paths tested (validation errors, auth errors, server errors)
+- [ ] Responsive layout verified (mobile, tablet, desktop)
+- [ ] Core Web Vitals acceptable on staging (LCP < 2.5s, CLS < 0.1, INP < 200ms)
+- [ ] All new UI components tested for keyboard navigation
+- [ ] All new images have `alt` text
+
+---
+
+## 6. DATA & MIGRATIONS
+
+- [ ] All new migrations tested on staging before production
+- [ ] Migration is reversible (rollback plan documented) or data risk accepted in writing
+- [ ] No destructive migration (DROP COLUMN, DROP TABLE) without a backup taken first
+- [ ] New columns with `NOT NULL` have a default value or migration populates existing rows
+- [ ] No manual schema changes in the production DB console (migrations only)
+- [ ] Data inventory updated if new personal data is being collected (see `docs/privacy/gdpr-lifecycle.md`)
+
+---
+
+## 7. THIRD-PARTY INTEGRATIONS
+
+Run when a new external service is added.
+
+- [ ] DPA signed or confirmed in place (see `docs/privacy/gdpr-lifecycle.md`)
+- [ ] Service credentials stored as secrets (not public env vars)
+- [ ] Webhook endpoints validate signatures before processing
+- [ ] Outbound data to the service reviewed — no unnecessary PII sent
+- [ ] Failure mode handled — what happens if the service is unavailable?
+- [ ] Rate limits of the external service understood and respected
+
+---
+
+## 8. MONITORING & OBSERVABILITY
+
+- [ ] Sentry configured and receiving events from this environment
+- [ ] Sentry PII scrubbing active (`sendDefaultPii: false`, `scrubSentryEvent`, `APP_RELEASE` in CI)
+- [ ] Request correlation verified (`X-Request-Id` header, `requestId` in logs, Sentry `request_id` tag)
+- [ ] Log / Sentry retention aligned with policy — see [`docs/operations/observability-retention.md`](../../docs/operations/observability-retention.md)
+- [ ] Auth events are being logged (login, logout, failed attempts, API 401 spikes)
+- [ ] Error alerting configured — someone will be notified if errors spike
+- [ ] Health check endpoint responding (`/health` or equivalent)
+- [ ] DigitalOcean monitoring alerts configured for CPU, memory, response time
+
+---
+
+## 9. DOCUMENTATION
+
+- [ ] README reflects current setup and any new env vars
+- [ ] `CHANGELOG.md` updated with this release's changes
+- [ ] Any new API endpoints documented in `docs/api/`
+- [ ] Any new runbooks or operational procedures added to `docs/operations/runbooks/`
+- [ ] `docs/privacy/gdpr-lifecycle.md` updated if data practices changed
+
+---
+
+## 10. RELEASE SIGN-OFF
+
+Before marking the release ready:
+
+| Check | Result | Notes |
+|-------|--------|-------|
+| All CI gates passing | ☐ Pass / ☐ Fail | |
+| Security section complete | ☐ Yes / ☐ Exceptions noted | |
+| Staging verified | ☐ Yes | |
+| Migrations tested | ☐ Yes / ☐ N/A | |
+| Monitoring active | ☐ Yes | |
+
+**Accepted exceptions** (items not completed with written justification):
+
+```
+[List any items not checked and why they were accepted]
+```
+
+**Release approved by**: _________________ **Date**: _________________
+
+---
+
+## ROLLBACK PLAN
+
+If a critical issue is discovered post-deployment:
+
+1. DigitalOcean App Platform → select previous deployment → redeploy
+2. If migration was destructive: restore from NeonDB point-in-time backup
+3. Notify affected users if personal data was impacted (see `docs/operations/runbooks/incident-response.md`)
+4. Open a P1 or P0 incident and follow the incident response runbook

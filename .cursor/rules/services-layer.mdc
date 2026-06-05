@@ -1,0 +1,406 @@
+---
+description: Services layer, API endpoints, and reusable component conventions — enforces discrete, testable, composable architecture
+globs: ["src/**/*.ts", "src/**/*.svelte", "src/lib/server/**", "src/routes/**"]
+alwaysApply: false
+---
+
+# Services Layer, API Endpoints & Reusable Components
+## Stack: SvelteKit · Node · TypeScript · NeonDB · Kinde Auth
+
+---
+
+## 0. CORE PRINCIPLE
+
+**One change should touch one thing.**
+
+- A UI change touches a component and nothing else
+- A business rule change touches a service and nothing else  
+- A data shape change touches a schema, a migration, and the service that owns it — nothing else
+- A route change wires things together but does not contain logic
+
+If a PR touches more than 2–3 layers simultaneously, the architecture is leaking. Extract.
+
+---
+
+## 1. FOLDER STRUCTURE — THE LAW
+
+```
+src/
+├── lib/
+│   ├── server/                    # Server-only code (never imported client-side)
+│   │   ├── services/              # ← BUSINESS LOGIC LIVES HERE
+│   │   │   ├── users.ts           # User domain service
+│   │   │   ├── billing.ts         # Billing domain service
+│   │   │   ├── email.ts           # Email service
+│   │   │   └── [domain].ts        # One file per domain
+│   │   ├── db/
+│   │   │   ├── index.ts           # DB client (single export)
+│   │   │   ├── schema.ts          # Drizzle schema definitions
+│   │   │   └── migrations/        # Versioned SQL migrations
+│   │   ├── auth.ts                # Kinde auth helpers
+│   │   ├── logger.ts              # Structured logger (single export)
+│   │   └── errors.ts              # Typed error classes
+│   ├── components/                # Reusable Svelte components
+│   │   ├── ui/                    # Primitive UI components (Button, Input, Modal)
+│   │   ├── forms/                 # Form components (with built-in validation UX)
+│   │   └── layout/                # Layout components (Page, Section, Container)
+│   ├── schemas/                   # Zod schemas shared between client and server
+│   │   └── [domain].ts            # e.g. users.ts, billing.ts
+│   └── utils/                     # Pure utility functions (no side effects, no DB)
+│       └── [concern].ts           # e.g. dates.ts, formatting.ts, currency.ts
+└── routes/
+    ├── api/                       # External-facing API endpoints (+server.ts only)
+    │   └── v1/
+    │       └── [resource]/
+    │           └── +server.ts
+    └── (app)/                     # App routes (pages + server load/actions)
+        └── [feature]/
+            ├── +page.svelte       # UI only — no business logic
+            ├── +page.server.ts    # Thin wiring layer — calls services, returns data
+            └── _components/       # Route-local components (not reusable yet)
+```
+
+---
+
+## 2. THE SERVICES LAYER — RULES
+
+### What a service is
+
+A service file (`src/lib/server/services/[domain].ts`) owns **all business logic for one domain**. It is the only place that:
+- Queries or mutates the database for that domain
+- Applies business rules (e.g. "a user can only have one active subscription")
+- Calls external APIs for that domain (e.g. Stripe for billing, Resend for email)
+- Enforces domain invariants
+
+### What a service is NOT
+
+- It does not parse HTTP requests
+- It does not return HTTP responses
+- It does not know about SvelteKit, cookies, or form data
+- Avoid calling other services — compose at the route level; use a shared module or documented orchestration service if domains must interact (see `architecture.mdc`)
+
+### Service function signature pattern
+
+```ts
+// src/lib/server/services/users.ts
+
+import { db } from '$lib/server/db';
+import { users } from '$lib/server/db/schema';
+import { eq } from 'drizzle-orm';
+import type { User, CreateUserInput, UpdateUserInput } from '$lib/schemas/users';
+
+// ✅ Typed input, typed output, throws typed errors
+export async function getUserById(id: string): Promise<User | null> {
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+
+  return result[0] ?? null;
+}
+
+export async function createUser(input: CreateUserInput): Promise<User> {
+  const [user] = await db
+    .insert(users)
+    .values(input)
+    .returning();
+
+  if (!user) throw new ServiceError('USER_CREATE_FAILED', 'Failed to create user');
+  return user;
+}
+
+export async function updateUser(id: string, input: UpdateUserInput): Promise<User> {
+  const [updated] = await db
+    .update(users)
+    .set({ ...input, updatedAt: new Date() })
+    .where(eq(users.id, id))
+    .returning();
+
+  if (!updated) throw new ServiceError('USER_NOT_FOUND', `User ${id} not found`);
+  return updated;
+}
+
+export async function deleteUser(id: string): Promise<void> {
+  await db.delete(users).where(eq(users.id, id));
+}
+```
+
+### Service error handling
+
+Services throw typed errors from `src/lib/server/errors.ts` (canonical: `_snippets.mdc`). Routes catch and map them to HTTP responses — use the API envelope for `/api/v1/*` (see below).
+
+---
+
+## 3. ROUTE FILES — THIN WIRING LAYER ONLY
+
+Routes (`+page.server.ts`, `+server.ts`) must be thin. They:
+1. Parse and validate input (Zod)
+2. Check auth/permissions
+3. Call one or more services
+4. Return data or redirect
+
+They do **not** contain SQL, business rules, or external API calls directly.
+
+```ts
+// ✅ Good — thin route, delegates to service
+// src/routes/(app)/profile/+page.server.ts
+import { getUserById, updateUser } from '$lib/server/services/users';
+import { updateUserSchema } from '$lib/schemas/users';
+import { requireAuth } from '$lib/server/auth';
+import { fail } from '@sveltejs/kit';
+
+export const load = async ({ locals }) => {
+  const user = await requireAuth(locals);
+  const profile = await getUserById(user.id);
+  return { profile };
+};
+
+export const actions = {
+  update: async ({ request, locals }) => {
+    const user = await requireAuth(locals);
+    const formData = await request.formData();
+
+    const result = updateUserSchema.safeParse(Object.fromEntries(formData));
+    if (!result.success) {
+      return fail(400, { errors: result.error.flatten() });
+    }
+
+    await updateUser(user.id, result.data);
+    return { success: true };
+  }
+};
+```
+
+```ts
+// ❌ Bad — business logic leaking into route
+export const actions = {
+  update: async ({ request, locals }) => {
+    const formData = await request.formData();
+    const email = formData.get('email') as string;
+
+    // ❌ SQL in route
+    const existing = await db.select().from(users).where(eq(users.email, email));
+    if (existing.length > 0) {
+      return fail(400, { error: 'Email already in use' });
+    }
+    // ❌ Business rule in route
+    if (!email.endsWith('@alloweddomain.com')) {
+      return fail(400, { error: 'Only company emails allowed' });
+    }
+    await db.update(users).set({ email }).where(eq(users.id, locals.user.id));
+  }
+};
+```
+
+---
+
+## 4. API ENDPOINTS — `+server.ts` CONVENTIONS
+
+Use `src/routes/api/v1/[resource]/+server.ts` for:
+- Endpoints consumed by non-SvelteKit clients (mobile apps, external services)
+- Webhook receivers
+- Endpoints requiring non-HTML responses (JSON, file downloads)
+
+**Never use API routes for standard SvelteKit page data** — use `load()` and `actions` instead.
+
+### API endpoint pattern
+
+```ts
+// src/routes/api/v1/users/[id]/+server.ts
+import { json } from '@sveltejs/kit';
+import { getUserById } from '$lib/server/services/users';
+import { requireApiAuth } from '$lib/server/auth';
+import { NotFoundError, ServiceError } from '$lib/server/errors';
+
+export const GET = async ({ params, request }) => {
+  await requireApiAuth(request); // 1. Auth gate
+
+  try {
+    const user = await getUserById(params.id); // 2. Service call
+    if (!user) throw new NotFoundError('User', params.id);
+    return json({ data: user }); // 3. Success envelope — api-envelope.mdc
+  } catch (err) {
+    if (err instanceof NotFoundError) {
+      return json(
+        { error: { code: err.code, message: err.message } },
+        { status: 404 }
+      );
+    }
+    if (err instanceof ServiceError) {
+      return json(
+        { error: { code: err.code, message: err.message } },
+        { status: 400 }
+      );
+    }
+    throw err; // Unexpected — SvelteKit + Sentry
+  }
+};
+```
+
+### API versioning
+
+- All API routes live under `/api/v1/`
+- Breaking changes get a new version (`/api/v2/`)
+- Never make breaking changes to an existing version
+- Document all endpoints in `docs/api/`
+
+### API response shape
+
+> Canonical envelope: `.cursor/rules/api-envelope.mdc`. SvelteKit `load()`/actions may return plain shapes for pages.
+
+---
+
+## 5. REUSABLE COMPONENTS — RULES
+
+### When to make a component reusable
+
+Extract a component to `src/lib/components/` when:
+- It is used in more than one route
+- It has meaningful internal state or logic worth encapsulating
+- It represents a design system primitive (Button, Input, Card, Modal)
+
+Keep it in `src/routes/[feature]/_components/` when:
+- It is only used within that single route
+- It is too early to know if it will be reused (build locally first, promote later)
+
+### Component contract
+
+Every reusable component must have:
+1. **Explicit, typed props** using Svelte 5 `$props()` rune
+2. **A clear single responsibility** — state it in a one-line comment at the top
+3. **No direct DB or service calls** — data comes via props
+4. **No hardcoded copy** — text comes via props or slots where it varies
+5. **Accessible by default** — ARIA attributes, keyboard interaction, semantic HTML
+
+```svelte
+<!-- src/lib/components/ui/Button.svelte -->
+<!-- Renders a styled action button with loading and disabled states -->
+<script lang="ts">
+  type Props = {
+    variant?: 'primary' | 'secondary' | 'danger';
+    size?: 'sm' | 'md' | 'lg';
+    loading?: boolean;
+    disabled?: boolean;
+    type?: 'button' | 'submit' | 'reset';
+    onclick?: () => void;
+  };
+
+  const {
+    variant = 'primary',
+    size = 'md',
+    loading = false,
+    disabled = false,
+    type = 'button',
+    onclick,
+  }: Props = $props();
+</script>
+
+<button
+  {type}
+  {onclick}
+  disabled={disabled || loading}
+  aria-busy={loading}
+  class="btn btn--{variant} btn--{size}"
+>
+  {#if loading}
+    <span aria-hidden="true" class="spinner" />
+    <span class="sr-only">Loading…</span>
+  {:else}
+    <slot />
+  {/if}
+</button>
+```
+
+### Component composition over configuration
+
+Prefer composing small components over one large component with many props:
+
+```svelte
+<!-- ❌ Bad — one component doing too much via props -->
+<DataTable
+  showSearch={true}
+  showPagination={true}
+  showExport={true}
+  showFilters={true}
+  filterConfig={...}
+  columns={...}
+/>
+
+<!-- ✅ Good — composed from discrete pieces -->
+<TableToolbar>
+  <SearchInput bind:value={search} />
+  <ExportButton {data} />
+</TableToolbar>
+<DataTable {columns} {rows} />
+<Pagination {page} {total} />
+```
+
+---
+
+## 6. SHARED ZOD SCHEMAS
+
+Schemas that are used on both the client (form validation feedback) and server (action validation) live in `src/lib/schemas/`:
+
+```ts
+// src/lib/schemas/users.ts
+import { z } from 'zod';
+
+export const createUserSchema = z.object({
+  email: z.string().email(),
+  name: z.string().min(2).max(100),
+});
+
+export const updateUserSchema = createUserSchema.partial();
+
+// Derive TypeScript types from schemas — single source of truth
+export type CreateUserInput = z.infer<typeof createUserSchema>;
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+
+// DB shape (includes server-generated fields) — not inferred from Zod
+export type User = {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+```
+
+**Rules:**
+- Zod schema is the single source of truth for validation rules
+- TypeScript types are inferred from schemas (`z.infer<>`) — never duplicated
+- DB output types (with `id`, `createdAt`) are defined separately from input schemas
+- Never import from `$lib/server/` in schema files — schemas are shared code
+
+---
+
+## 7. THE BUILD-THEN-EXTRACT WORKFLOW
+
+Follow this sequence to avoid premature abstraction:
+
+### Step 1 — Build inline
+Build the feature inside the route with **route-level integration tests**. Get it working. Validate it.
+
+### Step 2 — Extract the service
+Once it works, identify the DB queries and business logic. Move them to `src/lib/server/services/[domain].ts`. The route becomes a thin wiring layer.
+
+### Step 3 — Extract reusable components
+If the UI has parts used elsewhere, move them to `src/lib/components/`. If not, leave them in `_components/` for now.
+
+### Step 4 — Promote shared schemas
+If the Zod schema is needed client-side too, move it to `src/lib/schemas/`.
+
+**Never jump to Step 2–4 before Step 1 is done.** Abstractions designed before the problem is understood will be wrong.
+
+---
+
+## 8. WHAT THE AI SHOULD NEVER DO
+
+- **Never put SQL in a route file.** Always delegate to a service.
+- **Never put business rules in a `+page.svelte` script.** Components render; they don't decide.
+- **Avoid service-to-service calls.** Compose at the route level unless documented otherwise (`architecture.mdc`).
+- **Never create a barrel `index.ts`** for services or components unless it is a genuine public API boundary.
+- **Never duplicate a Zod schema.** One schema, one location, types inferred from it.
+- **Never skip the `_components/` stage.** Local first, then promote. Not the other way round.
+- **Never make an API route (`+server.ts`) for data that a `load()` function can provide** to a SvelteKit page.

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Bootstrap app structure from docs/setup/artifacts/STACK.md profile manifest.
+# Usage:
+#   bash scripts/bootstrap-app.sh [--dry-run] [--force] [--profile SLUG] [--app-root PATH]
+set -eu
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=scaffold/lib.sh
+source "$SCRIPT_DIR/scaffold/lib.sh"
+
+DRY_RUN=0
+FORCE=0
+PROFILE=""
+APP_ROOT=""
+SKIP_CLI=0
+SKIP_INSTALL=0
+SKIP_KICKOFF_GATE=0
+
+usage() {
+  cat <<'EOF'
+Usage: scripts/bootstrap-app.sh [options]
+
+  --dry-run              Print actions without executing
+  --force                Allow bootstrap when src/ already exists
+  --profile SLUG         Override profile (default: read from STACK.md)
+  --app-root DIR         Target app directory (default: repo root)
+  --skip-cli             Skip framework_cli from manifest
+  --skip-install         Skip pnpm add steps
+  --skip-kickoff-gate    Maintainer testing only — bypass MVE gate
+  -h, --help             Show this help
+
+Requires docs/setup/artifacts/STACK.md unless --profile is set.
+
+Kickoff gate (default): brief status active, kickoff-manifest.yaml build_ready,
+each P0 has a threat model. Same gate as BUILD — see docs/setup/README.md.
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run) DRY_RUN=1 ;;
+    --force) FORCE=1 ;;
+    --profile) PROFILE="${2:?}"; shift ;;
+    --app-root) APP_ROOT="${2:?}"; shift ;;
+    --skip-cli) SKIP_CLI=1 ;;
+    --skip-install) SKIP_INSTALL=1 ;;
+    --skip-kickoff-gate) SKIP_KICKOFF_GATE=1 ;;
+    -h | --help) usage; exit 0 ;;
+    *) die "unknown option: $1" ;;
+  esac
+  shift
+done
+
+[[ -z "$APP_ROOT" ]] && APP_ROOT="$(app_root_default)"
+
+if [[ -z "$PROFILE" ]]; then
+  PROFILE="$(resolve_profile_from_stack "$(default_stack_path)")"
+fi
+
+MANIFEST="$(manifest_path_for_profile "$PROFILE")"
+[[ -f "$MANIFEST" ]] || die "no scaffold manifest for profile '$PROFILE' at $MANIFEST"
+
+if [[ "$SKIP_KICKOFF_GATE" -eq 0 && "$PROFILE" != "governance-only" ]]; then
+  python3 "$SCRIPT_DIR/scaffold/check-kickoff-gate.py" \
+    --kit-root "$KIT_ROOT" \
+    --profile "$PROFILE" || die "kickoff gate failed (see above)"
+fi
+
+ARGS=(--kit-root "$KIT_ROOT" --app-root "$APP_ROOT" --profile "$PROFILE")
+[[ "$DRY_RUN" -eq 1 ]] && ARGS+=(--dry-run)
+[[ "$FORCE" -eq 1 ]] && ARGS+=(--force)
+[[ "$SKIP_CLI" -eq 1 ]] && ARGS+=(--skip-cli)
+[[ "$SKIP_INSTALL" -eq 1 ]] && ARGS+=(--skip-install)
+
+exec python3 "$SCRIPT_DIR/scaffold/apply-manifest.py" "${ARGS[@]}"

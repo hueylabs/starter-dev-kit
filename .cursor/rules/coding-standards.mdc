@@ -1,0 +1,38 @@
+---
+description: Coding standards index — philosophy and links to focused rules
+globs: ["**/*.ts", "**/*.js", "**/*.svelte", "**/*.json"]
+alwaysApply: false
+---
+
+# Coding Standards (Index)
+
+## Core philosophy
+
+- **Clarity over cleverness** — optimise for the next reader.
+- **Explicit over implicit** — types, errors, and contracts visible.
+- **Small, focused units** — one concern per function, component, file.
+- **Fail loudly in dev, gracefully in prod.**
+- **Minimise code** — prefer framework built-ins over dependencies.
+
+## Focused rules (read by topic)
+
+| Topic | Rule file |
+|-------|-----------|
+| TypeScript & functions | `typescript.mdc` |
+| SvelteKit & components | `sveltekit-patterns.mdc` |
+| Errors & logging | `logging-errors.mdc` |
+| Database | `database.mdc` |
+| Testing | `testing.mdc` |
+| Git & PRs | `git-and-pr.mdc` |
+| Performance & deps | `performance-deps.mdc` |
+| Architecture | `architecture.mdc` |
+| API JSON shape | `api-envelope.mdc` |
+| Copy-paste implementations | `_snippets.mdc` |
+
+## Validation
+
+Zod at every boundary — forms, API, env, external responses. See `security-core.mdc` and `input-validation` agent.
+
+## Imports
+
+`$lib/` / `$env/` aliases; no barrels; no circular imports — details in `performance-deps.mdc`.

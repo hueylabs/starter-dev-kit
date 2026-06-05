@@ -1,0 +1,183 @@
+#!/usr/bin/env bash
+# Install governance kit (optional), verify kickoff gate, bootstrap app skeleton.
+# Usage:
+#   From kit repo into a new app folder:
+#     pnpm buildproject -- --app /path/to/your-project
+#   From an installed project (kickoff complete):
+#     pnpm buildproject
+set -eu
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+KIT_REPO="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+APP_ROOT=""
+SKIP_INSTALL=0
+DRY_RUN=0
+SKIP_KICKOFF_GATE=0
+FORCE=0
+
+die() {
+  echo "buildproject: $*" >&2
+  exit 1
+}
+
+print_kickoff_next_steps() {
+  echo "" >&2
+  echo "Next steps before buildproject can run:" >&2
+  echo "  1. Kickoff — docs/setup/kickoff/skills/kickoff-orchestrator/SKILL.md" >&2
+  echo "     (or Cursor: docs/setup/kickoff/prompts/cursor-kickoff.md)" >&2
+  echo "  2. Set project-brief.md frontmatter status: active" >&2
+  echo "  3. Run guardrail-validator → kickoff-manifest.yaml status: build_ready" >&2
+  echo "  4. Threat model per P0 under docs/setup/artifacts/threat-models/" >&2
+  echo "  5. stack-definition → docs/setup/artifacts/STACK.md" >&2
+  echo "  Full checklist: docs/setup/README.md" >&2
+}
+
+usage() {
+  cat <<'EOF'
+Usage: pnpm buildproject [-- options]
+
+Install governance kit, verify kickoff is complete, then bootstrap the app.
+
+Options (pass after --):
+  --app PATH            Target project directory (required when installing from kit repo)
+  --skip-install        Skip copying kit files (project already has governance kit)
+  --dry-run             Preview bootstrap without writing app files
+  --force               Allow bootstrap when src/ already exists
+  --skip-kickoff-gate   Maintainer testing only — bypass MVE gate
+  -h, --help            Show this help
+
+Kickoff gate (default): brief status active, kickoff-manifest.yaml build_ready,
+each P0 has a threat model, STACK.md present. See docs/setup/README.md.
+
+Examples:
+  pnpm buildproject -- --app ~/projects/my-app
+  pnpm buildproject
+  pnpm buildproject -- --dry-run
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --) shift; continue ;;
+    --app) APP_ROOT="${2:?}"; shift ;;
+    --skip-install) SKIP_INSTALL=1 ;;
+    --dry-run) DRY_RUN=1 ;;
+    --force) FORCE=1 ;;
+    --skip-kickoff-gate) SKIP_KICKOFF_GATE=1 ;;
+    -h | --help) usage; exit 0 ;;
+    *) die "unknown option: $1 (use: pnpm buildproject -- --help)" ;;
+  esac
+  shift
+done
+
+if [[ -z "$APP_ROOT" ]]; then
+  APP_ROOT="$(pwd)"
+fi
+
+APP_ROOT="$(cd "$APP_ROOT" && pwd)"
+
+is_kit_repo() {
+  [[ -d "$1/docs/setup/stack/scaffolds" ]]
+}
+
+install_kit() {
+  local src="$1"
+  local dest="$2"
+  echo "Installing governance kit from $src → $dest"
+
+  local paths=(
+    .cursor
+    .github
+    docs
+    scripts
+    .env.example
+    .gitleaks.toml
+    SECURITY.md
+    AGENTS.md
+  )
+
+  mkdir -p "$dest"
+
+  for rel in "${paths[@]}"; do
+    if [[ ! -e "$src/$rel" ]]; then
+      die "kit source missing $src/$rel"
+    fi
+    echo "  copy $rel"
+    if [[ -d "$src/$rel" ]]; then
+      mkdir -p "$dest/$(dirname "$rel")"
+      cp -R "$src/$rel" "$dest/$rel"
+    else
+      cp "$src/$rel" "$dest/$rel"
+    fi
+  done
+
+  chmod +x "$dest/scripts/"*.sh 2>/dev/null || true
+  chmod +x "$dest/scripts/scaffold/"*.py 2>/dev/null || true
+  chmod +x "$dest/scripts/scaffold/"*.sh 2>/dev/null || true
+
+  if [[ ! -f "$dest/package.json" ]]; then
+    echo "  write package.json (minimal consumer scripts)"
+    cat >"$dest/package.json" <<'PKG'
+{
+  "name": "app",
+  "private": true,
+  "packageManager": "pnpm@10.32.0",
+  "scripts": {
+    "bootstrap": "bash scripts/bootstrap-app.sh",
+    "buildproject": "bash scripts/build-project.sh"
+  }
+}
+PKG
+  fi
+}
+
+# ── Install ───────────────────────────────────────────────────────────────────
+if [[ "$SKIP_INSTALL" -eq 0 ]]; then
+  if is_kit_repo "$APP_ROOT" && [[ -f "$APP_ROOT/docs/setup/artifacts/STACK.md" || -f "$APP_ROOT/docs/setup/artifacts/project-brief/project-brief.md" ]]; then
+    echo "Governance kit already present in $APP_ROOT (use --skip-install to silence)"
+  elif is_kit_repo "$KIT_REPO" && [[ "$APP_ROOT" != "$KIT_REPO" ]]; then
+    install_kit "$KIT_REPO" "$APP_ROOT"
+  elif is_kit_repo "$KIT_REPO" && [[ "$APP_ROOT" == "$KIT_REPO" ]]; then
+    echo "Using kit repo as project root (skip install)"
+  else
+    die "cannot install: run from starter-dev-kit with --app /path/to/project, or install kit manually (docs/setup/README.md §1)"
+  fi
+fi
+
+[[ -d "$APP_ROOT/docs/setup/stack/scaffolds" ]] || die "missing scaffolds in $APP_ROOT — install governance kit first"
+
+# ── Kickoff gate ──────────────────────────────────────────────────────────────
+STACK_FILE="$APP_ROOT/docs/setup/artifacts/STACK.md"
+if [[ ! -f "$STACK_FILE" ]]; then
+  echo "buildproject blocked — kickoff not complete:" >&2
+  echo "  - missing STACK.md: $STACK_FILE" >&2
+  print_kickoff_next_steps
+  die "complete kickoff in $APP_ROOT, then re-run pnpm buildproject"
+fi
+
+PROFILE="$(grep -E '^profile:' "$STACK_FILE" | head -1 | sed 's/^profile:[[:space:]]*//' | tr -d '"' | tr -d "'")"
+[[ -n "$PROFILE" ]] || die "no profile: in $STACK_FILE"
+
+if [[ "$PROFILE" == "governance-only" ]]; then
+  die "profile is governance-only — pick an app profile in STACK.md before buildproject"
+fi
+
+if [[ "$SKIP_KICKOFF_GATE" -eq 0 ]]; then
+  python3 "$APP_ROOT/scripts/scaffold/check-kickoff-gate.py" \
+    --kit-root "$APP_ROOT" \
+    --profile "$PROFILE" || {
+    print_kickoff_next_steps
+    die "kickoff incomplete — fix the items above, then re-run pnpm buildproject"
+  }
+fi
+
+# ── Bootstrap ─────────────────────────────────────────────────────────────────
+BOOTSTRAP_ARGS=(--app-root "$APP_ROOT" --skip-kickoff-gate)
+[[ "$DRY_RUN" -eq 1 ]] && BOOTSTRAP_ARGS+=(--dry-run)
+[[ "$FORCE" -eq 1 ]] && BOOTSTRAP_ARGS+=(--force)
+# Gate enforced above; bootstrap skips duplicate check unless maintainer used --skip-kickoff-gate here too
+
+echo ""
+echo "Kickoff gate passed — bootstrapping profile: $PROFILE"
+exec bash "$APP_ROOT/scripts/bootstrap-app.sh" "${BOOTSTRAP_ARGS[@]}"

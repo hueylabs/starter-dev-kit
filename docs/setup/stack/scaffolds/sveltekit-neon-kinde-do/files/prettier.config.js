@@ -1,0 +1,8 @@
+/** @type {import('prettier').Config} */
+export default {
+  plugins: ['prettier-plugin-svelte'],
+  overrides: [{ files: '*.svelte', options: { parser: 'svelte' } }],
+  singleQuote: true,
+  trailingComma: 'es5',
+  printWidth: 100,
+};

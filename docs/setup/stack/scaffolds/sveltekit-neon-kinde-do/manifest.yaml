@@ -1,0 +1,31 @@
+version: 1
+profile: sveltekit-neon-kinde-do
+snippets: docs/setup/stack/snippets/sveltekit-neon-kinde-do.md
+framework_cli: "pnpm create svelte@latest . --template minimal --types ts --no-add-ons --no-install"
+skip_if_src_exists: true
+mkdir:
+  - src/lib/server
+  - tests/unit
+  - tests/security
+  - tests/integration
+  - tests/e2e
+  - tests/a11y
+  - scripts
+dependencies:
+  - zod
+  - "@kinde-oss/kinde-auth-sveltekit"
+  - drizzle-orm
+  - "@neondatabase/serverless"
+  - "@upstash/ratelimit"
+  - "@upstash/redis"
+  - pino
+dev_dependencies:
+  - drizzle-kit
+  - vitest
+  - "@playwright/test"
+  - "@axe-core/playwright"
+post_bootstrap:
+  - "Copy .env.example to .env and fill Kinde, Neon, Upstash placeholders"
+  - "Run pnpm approve-builds after lockfile changes"
+  - "pnpm dev runs dev-security-preflight when vite plugin is wired"
+  - "Follow AGENTS.md steps 2-11 per P0"

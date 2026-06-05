@@ -1,0 +1,30 @@
+{
+  "name": "starter-dev-kit",
+  "version": "1.6.0",
+  "private": true,
+  "description": "Cursor rules, agents, docs, and profile-driven app scaffolds. Copy into your project — not a deployable app.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hueylabs/starter-dev-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hueylabs/starter-dev-kit/issues"
+  },
+  "homepage": "https://github.com/hueylabs/starter-dev-kit#readme",
+  "packageManager": "pnpm@10.32.0",
+  "scripts": {
+    "prepare": "bash scripts/prepare-husky.sh",
+    "audit:secrets": "bash scripts/run-gitleaks.sh detect",
+    "help": "printf '%s\\n' 'Governance kit — not deployable.' 'New app: docs/setup/README.md → kickoff → pnpm buildproject' 'Also: pnpm bootstrap (bootstrap only, same gate).'",
+    "buildproject": "bash scripts/build-project.sh",
+    "bootstrap": "bash scripts/bootstrap-app.sh",
+    "verify:github-security": "bash scripts/ci/verify-github-secret-scanning.sh"
+  },
+  "devDependencies": {
+    "husky": "^9.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,31 @@
+---
+description: TypeScript strict mode, types, functions, and async conventions
+globs: ["**/*.ts", "**/*.svelte"]
+alwaysApply: false
+---
+
+# TypeScript
+
+## Compiler options
+
+Merge `tsconfig.strict.json` from profile scaffold into `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`.
+
+## Type rules
+
+- Never `any` — use `unknown` and narrow.
+- Never `!` without an inline safety comment.
+- Prefer `type` over `interface` except for declaration merging.
+- Avoid `as` except after Zod parse.
+- Explicit return types on all exports.
+- Discriminated unions over boolean flag soup.
+
+## Functions
+
+- One responsibility; ~20–30 lines max; max 3 nesting levels.
+- Verbs for functions, nouns for data; `is`/`has`/`can` for booleans.
+- `async/await` only; `Promise.all` + `.map`, never `forEach` with async.
+- Return early on guard conditions.
+
+## Validation
+
+> Zod at boundaries: `input-validation` agent, `security-core.mdc`. Env: `_snippets.mdc` / stack profile §5.

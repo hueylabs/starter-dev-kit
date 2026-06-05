@@ -1,0 +1,36 @@
+# Gitleaks — CI secret scan (.github/workflows/ci.yml secret-scan job)
+# Complements GitHub Secret Scanning (.github/secret_scanning.yml).
+# Run locally: gitleaks detect --source . --config .gitleaks.toml
+
+title = "cursor-rules gitleaks config"
+
+[extend]
+useDefault = true
+
+# Known-safe placeholders in CI, tests, and docs — not production credentials.
+[[allowlists]]
+description = "CI env fallbacks use GitHub Secrets; inline values are documented placeholders only"
+paths = [
+  '''^\.github/workflows/ci\.yml$''',
+  '''^docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/tests/setup-env\.ts$''',
+]
+
+[[allowlists]]
+description = "Documentation and agent example secret names (not values)"
+stopwords = [
+  "your_client_secret",
+  "your_client_id",
+  "your_token_here",
+  "your_api_key",
+  "re_your_api_key",
+  "staging_secret_from_kinde_staging_app",
+]
+
+[[allowlists]]
+description = "Placeholder-only paths (aligned with secret_scanning.yml)"
+paths = [
+  '''^\.env\.example$''',
+  '''^docs/examples/''',
+  '''^tests/fixtures/''',
+  '''^docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/tests/fixtures/''',
+]

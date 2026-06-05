@@ -1,0 +1,28 @@
+---
+description: Performance, imports, dependencies, and comments
+globs: ["**/*.ts", "**/*.svelte", "package.json"]
+alwaysApply: false
+---
+
+# Performance, Dependencies & Hygiene
+
+## Performance
+
+- SSR + `load()` before client fetching; measure before optimising.
+- Lazy routes/components; `Cache-Control` on stable public pages.
+- Images: dimensions, WebP/AVIF, lazy below fold.
+
+## Imports
+
+- `$lib/` and `$env/` aliases; grouped import order.
+- No barrel `index.ts` unless public API; no circular imports.
+
+## Dependencies
+
+- Fewer is better; review supply chain before adding (**Dependency Reviewer** agent).
+- Pin majors; `pnpm audit` + OSV before release; `pnpm approve-builds`; see `stacks/sveltekit-neon-kinde-do.mdc` §11 (zero-cost pnpm stack).
+
+## Comments
+
+- Why, not what. `// TODO(TICKET-123):` is allowed on feature branches with a linked issue; remove before merge per `release-checklist.mdc`.
+- JSDoc on **all exported functions** in `src/lib/` and `src/lib/server/` (`builder-ethos.mdc` completeness checklist). Add extra detail when types alone do not document errors, side effects, or security constraints.
