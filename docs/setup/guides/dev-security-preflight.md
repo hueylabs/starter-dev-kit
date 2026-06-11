@@ -1,10 +1,13 @@
 # Dev security preflight
 
-**Who this is for:** Developers running the app on their computer. **`pnpm dev`** means “start the local preview of the website.”
+> **Who this is for:** Developers running the app locally (`pnpm dev`).  
+> **What:** Automatic checks before the dev server starts — static route audit, security tests, HTTP smoke on auth boundaries.  
+> **When:** **Every daily dev session** — not a substitute for staging pentest or pre-launch tri-audit.  
+> **Why:** Catches missing auth on routes and dangerous patterns early, when fixes are cheap.
+
+> **Reference profile:** `sveltekit-neon-kinde-do` (Vite plugin, `security-static-audit.mjs`). Adapt scripts per [`docs/setup/artifacts/STACK.md`](../artifacts/STACK.md).
 
 **New project context:** [docs/setup/README.md](../README.md) · [Project kick-off §7](project-kickoff.md#7-local-development-verification).
-
-**Preflight** = automatic safety checks that run before the preview starts. They are not a full security audit before launch (that happens on staging—see **Penetration Tester** agent).
 
 ## What runs
 

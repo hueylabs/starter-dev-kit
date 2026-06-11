@@ -2,6 +2,10 @@
 
 Canonical map of security principles to brief sections, agents, rules, and CI. Kickoff skills and Cursor prompt must reference these IDs.
 
+> **For humans:** Guardrails are the kit's **security rules** — what must never be skipped (server-side auth, validation at boundaries, no secrets in client code, etc.). Each rule has an ID like `G-AUTH-001` so you can trace it from the brief → agent → CI checklist. You rarely read this file end-to-end; open it when challenging a security decision, debugging a validator failure, or understanding why kickoff blocked `build_ready`.
+>
+> **When to read:** During kickoff if the AI flags a risky choice; before accepting a security trade-off in the brief §16 Risks registry.
+
 **Setup root:** `docs/setup/` · **Living brief:** `docs/setup/artifacts/project-brief/project-brief.md` · **Stack:** `docs/setup/artifacts/STACK.md` (template: [`STACK.md.example`](../stack/STACK.md.example))
 
 ---
@@ -38,7 +42,13 @@ Canonical map of security principles to brief sections, agents, rules, and CI. K
 | G-LOG-001 | No secrets in logs; auth events logged | §12, §14 Analytics | `security-core.mdc` §12 | Error Handler & Logger | — |
 | G-STRIDE-001 | STRIDE threat model per P0 before BUILD | §5 Scope | `security-core.mdc` §13 | Threat Modeller | PR template, `check-security-docs-hint.sh` |
 | G-TEST-001 | CI typecheck, lint, tests, audit | §4 Success metrics | `security-core.mdc` §14, `testing.mdc` | Test Writer | CI quality job |
-| G-SHIP-001 | Pre-launch checklist + staging pentest | §16 Risks | `security-core.mdc` §15, `release-checklist.mdc` | Penetration Tester | Release gates |
+| G-SHIP-001 | Pre-launch checklist + staging pentest | §16 Risks | `security-core.mdc` §15, `release-checklist.mdc` | Penetration Tester, Pre-Launch Tri-Audit | Release gates |
+| G-LEGAL-001 | Privacy policy + terms exist, linked, resolve before launch | §12 Security, §17 Related docs | `release-checklist.mdc` § Legal & product readiness | Legal & Compliance Auditor, Pre-Launch Tri-Audit | Release checklist |
+| G-LEGAL-002 | Age gate where audience may include minors | §3 Audience, §12 Security | `release-checklist.mdc` § Legal & product readiness | Legal & Compliance Auditor, Pre-Launch Tri-Audit | Release checklist; brief §16 if N/A |
+| G-UGC-001 | Report/block mechanism on any user-generated content | §7 FR, §12 Security | `release-checklist.mdc` § Legal & product readiness | Legal & Compliance Auditor, Rich Text (conditional) | Release checklist |
+| G-SCALE-001 | App tier stateless; shared state in external stores | §11 NFR | `scaling.mdc` §1 | Scaling Architect | PR checklist |
+| G-SCALE-002 | Pooled DB connections; pool budget documented | §11 NFR, §15 | `scaling.mdc` §2 | DB Architect, Scaling Architect | Release checklist §4 |
+| G-SCALE-003 | Load test before launch and stage transitions | §11 NFR | `scaling.mdc` §7 | Scaling Architect | Release checklist §4 |
 
 ---
 

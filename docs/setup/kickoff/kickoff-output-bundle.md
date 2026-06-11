@@ -39,9 +39,16 @@ Contract for Claude skills, Cursor kickoff prompt, and **Project Kickoff** agent
 | 7 | `.env.example` delta | New vendors / env vars |
 | 8 | App bootstrap run | `pnpm bootstrap` after gate passes (governance-only skips; deferred only with owner + date) |
 
-## Tier C — Parallel (not blocking local BUILD)
+## Tier C — After bootstrap, before BUILD
 
-GitHub security, vendor accounts, staging deploy, pentest, full ship checklist.
+| # | Task | When |
+|---|------|------|
+| 9 | GitHub repo security | [README Step 5b](../README.md#step-5b-secure-your-github-repo) — `pnpm setup:github-security` after push |
+| 10 | Vendor accounts | Per `project-kickoff.md` §6 |
+
+## Tier D — Parallel (not blocking local BUILD)
+
+Staging deploy, pentest, full ship checklist.
 
 ---
 

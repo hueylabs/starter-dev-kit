@@ -23,8 +23,9 @@ Stack is **user-defined** in `docs/setup/artifacts/STACK.md`. The tree below is 
 ```
 project-root/
 ├── .cursor/
-│   ├── agents/                         # 30 specialized agents (copy entire .cursor/ with governance kit)
+│   ├── agents/                         # 34 specialized agents (copy entire .cursor/ with governance kit)
 │   └── rules/                          # Cursor rules
+│       ├── README.md
 │       ├── builder-ethos.mdc
 │       ├── project-kickoff.mdc
 │       ├── coding-standards.mdc
@@ -32,9 +33,12 @@ project-root/
 │       ├── security.mdc              # index → core + stacks/
 │       ├── stacks/
 │       │   ├── README.md
+│       │   ├── _profile-template.mdc
+│       │   ├── governance-only.mdc
 │       │   └── sveltekit-neon-kinde-do.mdc
 │       ├── services-layer.mdc
 │       ├── staging-parity.mdc
+│       ├── scaling.mdc
 │       ├── release-checklist.mdc
 │       ├── project-scaffold.mdc
 │       ├── architecture.mdc

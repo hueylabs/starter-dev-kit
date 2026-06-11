@@ -20,13 +20,17 @@ alwaysApply: false
 |-------|-----------|
 | TypeScript & functions | `typescript.mdc` |
 | SvelteKit & components | `sveltekit-patterns.mdc` |
+| Services layer | `services-layer.mdc` |
 | Errors & logging | `logging-errors.mdc` |
 | Database | `database.mdc` |
 | Testing | `testing.mdc` |
 | Git & PRs | `git-and-pr.mdc` |
 | Performance & deps | `performance-deps.mdc` |
+| Scaling & capacity | `scaling.mdc` |
 | Architecture | `architecture.mdc` |
 | API JSON shape | `api-envelope.mdc` |
+| LLM features | `llm.mdc` |
+| Staging parity | `staging-parity.mdc` |
 | Copy-paste implementations | `_snippets.mdc` |
 
 ## Validation

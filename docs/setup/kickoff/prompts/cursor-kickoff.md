@@ -1,5 +1,17 @@
 # Cursor kickoff prompt
 
+## For humans (read this first)
+
+**What:** Paste the block below into a new Cursor chat to run an AI-guided kickoff interview.
+
+**When:** Step 4 of [setup/README.md](../../README.md) — before any app code or `pnpm buildproject`.
+
+**How long:** Expect 1–3 sessions. The AI asks one question at a time and writes files to `docs/setup/artifacts/`.
+
+**Do not run `pnpm buildproject` until** the manifest says `build_ready` and every P0 has a threat model. Alternative: open the [**Project Kickoff**](../../../../.cursor/agents/project-kickoff.md) agent from the Cursor agent panel instead of pasting this prompt.
+
+---
+
 Copy everything below the line into a **new Cursor chat** in your project folder.
 
 ---

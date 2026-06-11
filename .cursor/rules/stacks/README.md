@@ -12,6 +12,8 @@ matches a `profile` value in [`docs/setup/artifacts/STACK.md`](../../../docs/set
 
 **Full catalog:** [`docs/setup/stack/profiles/README.md`](../../../docs/setup/stack/profiles/README.md)
 
+**Cursor activation:** Profiles apply by `globs` in each `.mdc` file — Cursor does not read `STACK.md` to enable rules. Keep **one** app stack profile with overlapping `src/**` globs per project. At kickoff, generate or copy the matching `stacks/<profile>.mdc` and remove or disable other app profiles (e.g. rename `_profile-template.mdc` or leave `globs: []` until filled).
+
 ## Adding a profile
 
 1. Copy [`_profile-template.mdc`](_profile-template.mdc) or `sveltekit-neon-kinde-do.mdc` → `your-profile.mdc`.

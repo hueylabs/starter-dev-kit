@@ -135,12 +135,13 @@ def main() -> int:
                 shutil.copytree(src, dst, dirs_exist_ok=True)
 
     # Default kit copies
-    ci_src = kit / "scripts/ci"
-    ci_dst = app / "scripts/ci"
-    if ci_src.is_dir():
-        print(f"copy kit scripts/ci -> {ci_dst}")
-        if not args.dry_run:
-            shutil.copytree(ci_src, ci_dst, dirs_exist_ok=True)
+    for scripts_sub in ("ci", "setup"):
+        src = kit / "scripts" / scripts_sub
+        dst = app / "scripts" / scripts_sub
+        if src.is_dir():
+            print(f"copy kit scripts/{scripts_sub} -> {dst}")
+            if not args.dry_run:
+                shutil.copytree(src, dst, dirs_exist_ok=True)
 
     env_example = kit / ".env.example"
     env_dst = app / ".env.example"

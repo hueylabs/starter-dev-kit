@@ -196,3 +196,43 @@ Add to `security-core.mdc` §15 checklist:
 - [ ] DigitalOcean firewall reviewed
 - [ ] Sentry PII scrubbing configured
 - [ ] Rate limits per §9 table wired for new public routes
+
+---
+
+## 16. SCALING — DIGITALOCEAN + NEON + UPSTASH
+
+Universal MUSTs: `scaling.mdc`. Playbook: `docs/operations/scaling.md`.
+
+### Connection pooling (Neon)
+
+- Use Neon **pooler** connection string (`-pooler` hostname) in `DATABASE_URL` for all deployed envs.
+- Budget: `pool_size_per_instance × max_instances < neon_max_connections × 0.8`.
+- One Drizzle pool per Node process — configure in `src/lib/server/db/`.
+
+### App Platform horizontal scale
+
+- Set `instance_count` ≥ 2 before Stage 2; enable autoscaling or document CPU/latency triggers.
+- App spec: `professional-xs` → upgrade slug as CPU sustains high; see **DigitalOcean Infrastructure** agent.
+- Stateless: rate limits and cache via Upstash only — G-SCALE-001.
+
+### CDN and uploads
+
+- **DigitalOcean Spaces** + CDN for static uploads — not app origin (`§10`).
+- `Cache-Control` on public static assets from SvelteKit adapter or Spaces headers.
+
+### Cache and queue (Upstash)
+
+- Rate limits: existing `src/lib/server/ratelimit.ts`.
+- App cache: same Redis instance, distinct key prefix (`cache:` vs `rl:`).
+- Async work: **QStash** or pg-boss — **Background Jobs** agent; never block `load()` on email/webhooks.
+
+### Stage 3
+
+- Neon **read replica** for read-heavy routes; writes to primary only.
+- Load test on staging Neon branch before replica cutover — G-SCALE-003.
+
+### Monitoring
+
+- DO alerts: CPU, memory, response time.
+- Sentry performance + pool timeout errors.
+- Capacity worksheet: `docs/operations/scaling.md`.

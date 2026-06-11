@@ -1,10 +1,14 @@
 # Disaster Recovery Runbook
 
-**Who this is for:** On-call engineers restoring service after a major outage—not day-one setup. **Ops index:** [operations/README.md](../README.md) · **New project:** [setup/README.md](../../setup/README.md).
+> **Who this is for:** On-call engineers restoring service after a **catastrophic failure** (region outage, DB corruption, bad deploy).  
+> **What:** Recovery steps for database, app, auth, and DNS — with RTO/RPO targets.  
+> **When:** During total outage or data loss; proactively verify Neon PITR and restore tests **before launch**.  
+> **Why:** **RTO** = how fast you must restore; **RPO** = how much data loss is acceptable — define these before you need them.
 
-> **Purpose**: Restore service after catastrophic failure (region outage, data corruption, total deploy failure)  
-> **Owner**: Engineering lead  
-> **Review cadence**: Annually and after any DR exercise
+> **Reference profile:** Neon, DigitalOcean, Kinde steps below — substitute per [`docs/setup/artifacts/STACK.md`](../../setup/artifacts/STACK.md).  
+> **Breach vs outage?** Secret compromise → [incident-response.md](incident-response.md) §3a; region outage → this runbook.
+
+**Ops index:** [operations/README.md](../README.md) · **New project:** [setup/README.md](../../setup/README.md).
 
 ---
 

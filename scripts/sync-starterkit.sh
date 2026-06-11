@@ -18,10 +18,12 @@ SYNC_PAIRS="
 .cursor/agents/|.cursor/agents/
 .github/workflows/|.github/workflows/
 docs/operations/|docs/operations/
+docs/audits/|docs/audits/
 docs/setup/artifacts/threat-models/_template.md|docs/setup/artifacts/threat-models/_template.md
 docs/operations/runbooks/|docs/operations/runbooks/
 .gitleaks.toml|.gitleaks.toml
 scripts/ci/|scripts/ci/
+scripts/setup/|scripts/setup/
 scripts/sync-starterkit.sh|scripts/sync-starterkit.sh
 docs/setup/guides/starterkit-sync.md|docs/setup/guides/starterkit-sync.md
 "

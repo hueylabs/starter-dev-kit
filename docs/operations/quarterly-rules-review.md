@@ -1,10 +1,11 @@
 # Quarterly Rules & Security Review
 
-**Who this is for:** Engineering leads (periodic maintenance). **Ops index:** [operations/README.md](README.md) · **New project:** [setup/README.md](../setup/README.md).
+> **Who this is for:** Engineering leads (periodic maintenance).  
+> **What:** Checklist to keep rules, agents, CI, GDPR docs, and runbooks aligned with incidents, OWASP, and vendor drift.  
+> **When:** Every **quarter** (Jan, Apr, Jul, Oct) — ~2 hours.  
+> **Why:** Template governance decays without review; incidents and new integrations should update rules, not live only in Slack.
 
-> **Cadence**: Every quarter (Jan, Apr, Jul, Oct)  
-> **Owner**: Engineering lead  
-> **Duration**: ~2 hours
+**Ops index:** [operations/README.md](README.md) · **New project:** [setup/README.md](../setup/README.md).
 
 ---
 

@@ -1,17 +1,39 @@
 # Profile scaffolds
 
-Each catalog profile has a **`manifest.yaml`** and optional **`files/`** tree. [`scripts/bootstrap-app.sh`](../../../../scripts/bootstrap-app.sh) reads `docs/setup/artifacts/STACK.md` and applies the matching pack.
+> **What:** Bootstrap **packs** — a `manifest.yaml` plus optional `files/` tree that becomes your empty app (routes, auth stubs, tests, CI hooks).  
+> **Why:** `pnpm buildproject` copies governance kit **and** applies the scaffold matching your `STACK.md` profile — one command instead of manual setup.  
+> **When:** Step 5 (`pnpm buildproject`) after kickoff is `build_ready`. You do not run scaffolds directly unless re-bootstrapping.
 
-**Gate:** bootstrap is blocked until brief `status: active`, `kickoff-manifest.yaml` → `build_ready`, and each P0 has a threat model (`scripts/scaffold/check-kickoff-gate.py`). Same rule as BUILD in [`docs/setup/README.md`](../../README.md).
+```
+STACK.md (profile) → manifest.yaml → files copied to app root
+```
+
+[`scripts/bootstrap-app.sh`](../../../../scripts/bootstrap-app.sh) reads `docs/setup/artifacts/STACK.md` and applies the matching pack. **`buildproject`** calls bootstrap internally.
+
+**Gate:** blocked until brief `status: active`, manifest `build_ready`, and each P0 has a threat model (`scripts/scaffold/check-kickoff-gate.py`).
+
+---
+
+## Catalog packs
 
 | Profile | Pack |
 |---------|------|
 | `governance-only` | No-op (kit maintenance) |
-| `sveltekit-neon-kinde-do` | Full security baseline (migrated from legacy `templates/`) |
+| `sveltekit-neon-kinde-do` | Full security baseline |
 | Other catalog profiles | Framework CLI + folder tree + security stubs |
 
 **Custom profiles:** stack-definition generates `scaffolds/<slug>/` from [`_template/`](_template/) at kickoff.
 
-**Snippets:** [`../snippets/`](../snippets/) — canonical code patterns per profile (agents read via `STACK.md`).
+---
+
+## Snippets vs scaffolds
+
+| | Scaffolds | Snippets |
+|--|-----------|----------|
+| **Creates** | Files on disk (`src/`, `tests/`, etc.) | Reference patterns for agents |
+| **When** | Step 5 bootstrap | During BUILD feature work |
+| **Docs** | This folder | [`../snippets/README.md`](../snippets/README.md) |
+
+---
 
 See [`manifest.schema.yaml`](manifest.schema.yaml) and [`../profiles/README.md`](../profiles/README.md).

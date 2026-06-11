@@ -7,6 +7,8 @@ alwaysApply: false
 # Pre-Launch & Release Checklist
 ## Run this before every production deployment
 
+**Stack scope:** Sections 3–4 assume the default reference profile (`sveltekit-neon-kinde-do`). Adapt vendor names and infra checks per `docs/setup/artifacts/STACK.md` and the active stack profile.
+
 ---
 
 ## HOW TO USE
@@ -64,6 +66,20 @@ All automated checks must pass with zero errors before this checklist begins.
 
 ---
 
+## 2b. LEGAL & PRODUCT READINESS
+
+Run on **pre-launch** (first public release). Skip on standard releases unless the release adds UGC, marketing email, minors-facing features, or new legal pages.
+
+- [ ] Pre-launch tri-audit report filed at `docs/audits/pre-launch-YYYY-MM-DD.md` (or N/A with written justification) — **Pre-Launch Tri-Audit** agent (read-only recon; no destructive tests)
+- [ ] Privacy policy and terms of service routes exist, are linked from footer/signup, and resolve (not 404 or placeholder) — **G-LEGAL-001**
+- [ ] Age gate decision recorded: implemented, or adults-only documented in brief §16 with owner — **G-LEGAL-002**
+- [ ] User-generated content has report/flag and block/mute mechanisms, or UGC scope is N/A — **G-UGC-001**
+- [ ] Marketing email opt-in defaults off; unsubscribe link and preference centre work — **Email** / **Data Privacy & GDPR**
+- [ ] Non-essential cookies gated behind consent before analytics load
+- [ ] Top 5 **Competitor Critic** items remediated or explicitly accepted for launch
+
+---
+
 ## 3. AUTHENTICATION & AUTH FLOWS
 
 Run when this release touches auth, sessions, or user management.
@@ -90,6 +106,10 @@ Run on first deployment to a new environment, or when infrastructure changes.
 - [ ] HSTS header set (`Strict-Transport-Security: max-age=31536000; includeSubDomains`)
 - [ ] All environment variables set in DigitalOcean App Platform (not local `.env`)
 - [ ] Backup verified — NeonDB automated backup is active and tested
+- [ ] Pooled database connection string in use (`-pooler` or stack pooler); pool size × max instances within DB connection limit (G-SCALE-002)
+- [ ] Autoscaling configured, or manual scaling triggers documented in `docs/operations/scaling.md` capacity worksheet
+- [ ] Load test run against staging at target stage traffic; p95 within brief NFR target (G-SCALE-003)
+- [ ] Cache hit rate and queue depth visible in monitoring (or N/A with justification if Stage 1)
 
 ---
 

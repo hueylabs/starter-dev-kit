@@ -1,14 +1,54 @@
 # Architecture Decision Records (ADRs)
 
-**Who this is for:** Team leads and developers documenting big technical choices. **Docs index:** [docs/README.md](../README.md) · **New project:** [setup/README.md](../setup/README.md).
+> **What:** Immutable records of significant **technical** choices — why you picked an auth provider, database shape, or deployment pattern.  
+> **Why:** Future you (and the AI) need context beyond the brief's one-line `D-xxx` rows.  
+> **When:** Write an ADR when a choice is hard to reverse, affects security, or will confuse the next developer.
 
-Immutable records for significant technical choices. Link from **Decisions registry** (`D-xxx`) in the project brief (living file: `docs/setup/artifacts/project-brief/project-brief.md` in the consumer app; setup: [Step 4 — Kickoff](../setup/README.md#step-4-plan-your-app-kickoff), template: [`project-brief/_template.md`](../setup/artifacts/project-brief/_template.md)) via the **Links** column.
+**Relationship to the brief:** Brief **Decisions registry** (`D-xxx`) = product-level index. ADR = technical deep-dive linked from the **Links** column.
 
-## Format
+**Docs index:** [docs/README.md](../README.md) · **Kickoff:** [setup/README.md](../setup/README.md#step-4-plan-your-app-kickoff)
 
-Copy the ADR structure from the **Documentation Writer** agent ([`.cursor/agents/docs-writer.md`](../../.cursor/agents/docs-writer.md) §2).
+---
+
+## When to write an ADR
+
+- Choosing auth provider, tenancy model, or payment processor
+- Database schema shape that would need a migration to change
+- Replacing a core library (ORM, hosting, queue)
+- Security architecture (session storage, RLS strategy, API auth mode)
+- Anything you'd regret not documenting in six months
+
+Skip ADRs for routine feature work covered by threat models and PR descriptions.
+
+---
+
+## Minimal ADR skeleton
 
 File naming: `docs/decisions/NNN-short-title.md` (e.g. `001-kinde-auth.md`)
+
+```markdown
+# NNN. Title
+
+**Status:** Proposed | Accepted | Superseded  
+**Date:** YYYY-MM-DD  
+**Brief link:** D-xxx
+
+## Context
+
+What problem are we solving? What constraints exist?
+
+## Decision
+
+What we chose and why (including alternatives considered).
+
+## Consequences
+
+Positive, negative, and follow-up work.
+```
+
+Full template: **Documentation Writer** agent ([`.cursor/agents/docs-writer.md`](../../.cursor/agents/docs-writer.md) §3).
+
+---
 
 ## Status
 

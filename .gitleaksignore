@@ -1,0 +1,7 @@
+# Known false positives — documented dummy values, not real credentials.
+# Format: <commit>:<file>:<rule-id>:<line>
+
+# IP_HASH_SECRET test placeholder (0123...def x4) at its pre-rename path in the
+# initial commit. The current path is allowlisted in .gitleaks.toml; this
+# fingerprint covers the historical location for full-history scans.
+73b26cf99a04f0dac1f5f6a6915c0497cbe20437:templates/tests/setup-env.ts:generic-api-key:11

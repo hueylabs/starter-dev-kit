@@ -1,6 +1,11 @@
 # Keeping in sync with starter-dev-kit
 
-Your app repo (e.g. a consultancy project with the governance kit installed) can pull **governance, CI, and docs** from [hueylabs/starter-dev-kit](https://github.com/hueylabs/starter-dev-kit) without copying the whole kit again. App code, env, and product docs stay in your repo.
+> **Who this is for:** Teams with an existing app repo that want updated rules, agents, and CI from upstream.  
+> **What:** Pull governance files from [hueylabs/starter-dev-kit](https://github.com/hueylabs/starter-dev-kit) via `scripts/sync-starterkit.sh` — preview then `--apply`.  
+> **When:** **Skip until your app exists and you have shipped v1.** Then quarterly or when upstream releases security fixes.  
+> **Why:** Keeps kit improvements without re-scaffolding or losing your app code.
+
+Your app repo (e.g. a consultancy project with the governance kit installed) can pull **governance, CI, and docs** from upstream without copying the whole kit again. App code, env, and product docs stay in your repo.
 
 **Mechanism:** a `starterkit` git remote + [`scripts/sync-starterkit.sh`](../../../scripts/sync-starterkit.sh) (preview, then `--apply`). No submodules, no npm package.
 
@@ -14,10 +19,12 @@ Your app repo (e.g. a consultancy project with the governance kit installed) can
 | `.cursor/agents/` | `.cursor/agents/` |
 | `.github/workflows/` | `.github/workflows/` |
 | `docs/operations/` | `docs/operations/` |
+| `docs/audits/` | `docs/audits/` |
 | `docs/setup/artifacts/threat-models/_template.md` | `docs/setup/artifacts/threat-models/_template.md` |
 | `docs/operations/runbooks/` | `docs/operations/runbooks/` |
 | `.gitleaks.toml` | `.gitleaks.toml` |
 | `scripts/ci/` | `scripts/ci/` |
+| `scripts/setup/` | `scripts/setup/` |
 | `scripts/sync-starterkit.sh` | `scripts/sync-starterkit.sh` |
 | `docs/setup/guides/starterkit-sync.md` | `docs/setup/guides/starterkit-sync.md` |
 

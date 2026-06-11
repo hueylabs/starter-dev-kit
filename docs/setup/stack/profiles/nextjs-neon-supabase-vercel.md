@@ -75,3 +75,20 @@ Generate `stacks/nextjs-neon-supabase-vercel.mdc` during stack-definition.
 - Prefer RLS + server `auth.getUser()` — do not trust client session alone — G-AUTH-001
 - Service role bypasses RLS — use only in admin jobs, never in user request path — G-AUTHZ-001
 - Document data residency in brief §10 if EU users — Supabase region choice
+
+---
+
+## Scaling
+
+Universal: [`scaling.mdc`](../../../../.cursor/rules/scaling.mdc) · Playbook: [`docs/operations/scaling.md`](../../../operations/scaling.md)
+
+| Concern | Implementation |
+|---------|----------------|
+| **DB pooling** | Supabase **Supavisor** — transaction mode for serverless; session mode for long-lived Node |
+| **Connection budget** | Supabase plan connection limits ÷ max Vercel concurrent functions |
+| **Horizontal scale** | Vercel auto-scale; Fluid Compute for concurrent invocations |
+| **Stateless tier** | Upstash for rate limits (Supabase edge limits are not full G-RL-001 at scale) — G-SCALE-001 |
+| **CDN** | Vercel Edge + Supabase Storage CDN for user uploads |
+| **RLS at scale** | Index columns used in RLS policies; avoid per-row function calls in hot paths |
+| **Async work** | QStash or Supabase Edge Functions for heavy work off request path |
+| **Load testing** | k6 on staging; use Supabase branch or Neon-style isolated DB if self-hosting Postgres |

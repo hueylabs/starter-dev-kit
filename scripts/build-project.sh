@@ -15,6 +15,8 @@ SKIP_INSTALL=0
 DRY_RUN=0
 SKIP_KICKOFF_GATE=0
 FORCE=0
+SETUP_GITHUB_SECURITY=0
+SKIP_GITHUB_SECURITY=0
 
 die() {
   echo "buildproject: $*" >&2
@@ -45,6 +47,10 @@ Options (pass after --):
   --dry-run             Preview bootstrap without writing app files
   --force               Allow bootstrap when src/ already exists
   --skip-kickoff-gate   Maintainer testing only — bypass MVE gate
+  --setup-github-security
+                        Apply GitHub repo security when gh + remote are ready (Step 5b)
+  --skip-github-security
+                        Skip GitHub security auto-apply (instructions still print)
   -h, --help            Show this help
 
 Kickoff gate (default): brief status active, kickoff-manifest.yaml build_ready,
@@ -65,6 +71,8 @@ while [[ $# -gt 0 ]]; do
     --dry-run) DRY_RUN=1 ;;
     --force) FORCE=1 ;;
     --skip-kickoff-gate) SKIP_KICKOFF_GATE=1 ;;
+    --setup-github-security) SETUP_GITHUB_SECURITY=1 ;;
+    --skip-github-security) SKIP_GITHUB_SECURITY=1 ;;
     -h | --help) usage; exit 0 ;;
     *) die "unknown option: $1 (use: pnpm buildproject -- --help)" ;;
   esac
@@ -113,6 +121,8 @@ install_kit() {
   done
 
   chmod +x "$dest/scripts/"*.sh 2>/dev/null || true
+  chmod +x "$dest/scripts/setup/"*.sh 2>/dev/null || true
+  chmod +x "$dest/scripts/ci/"*.sh 2>/dev/null || true
   chmod +x "$dest/scripts/scaffold/"*.py 2>/dev/null || true
   chmod +x "$dest/scripts/scaffold/"*.sh 2>/dev/null || true
 
@@ -125,7 +135,9 @@ install_kit() {
   "packageManager": "pnpm@10.32.0",
   "scripts": {
     "bootstrap": "bash scripts/bootstrap-app.sh",
-    "buildproject": "bash scripts/build-project.sh"
+    "buildproject": "bash scripts/build-project.sh",
+    "setup:github-security": "bash scripts/setup/github-repo-security.sh",
+    "verify:github-security": "bash scripts/ci/verify-github-secret-scanning.sh"
   }
 }
 PKG
@@ -176,8 +188,10 @@ fi
 BOOTSTRAP_ARGS=(--app-root "$APP_ROOT" --skip-kickoff-gate)
 [[ "$DRY_RUN" -eq 1 ]] && BOOTSTRAP_ARGS+=(--dry-run)
 [[ "$FORCE" -eq 1 ]] && BOOTSTRAP_ARGS+=(--force)
+[[ "$SETUP_GITHUB_SECURITY" -eq 1 ]] && BOOTSTRAP_ARGS+=(--setup-github-security)
+[[ "$SKIP_GITHUB_SECURITY" -eq 1 ]] && BOOTSTRAP_ARGS+=(--skip-github-security)
 # Gate enforced above; bootstrap skips duplicate check unless maintainer used --skip-kickoff-gate here too
 
 echo ""
 echo "Kickoff gate passed — bootstrapping profile: $PROFILE"
-exec bash "$APP_ROOT/scripts/bootstrap-app.sh" "${BOOTSTRAP_ARGS[@]}"
+bash "$APP_ROOT/scripts/bootstrap-app.sh" "${BOOTSTRAP_ARGS[@]}"

@@ -15,6 +15,8 @@ APP_ROOT=""
 SKIP_CLI=0
 SKIP_INSTALL=0
 SKIP_KICKOFF_GATE=0
+SETUP_GITHUB_SECURITY=0
+SKIP_GITHUB_SECURITY=0
 
 usage() {
   cat <<'EOF'
@@ -27,6 +29,9 @@ Usage: scripts/bootstrap-app.sh [options]
   --skip-cli             Skip framework_cli from manifest
   --skip-install         Skip pnpm add steps
   --skip-kickoff-gate    Maintainer testing only — bypass MVE gate
+  --setup-github-security
+                         Apply GitHub repo security when gh + remote are ready
+  --skip-github-security Skip GitHub security auto-apply (Step 5b instructions still print)
   -h, --help             Show this help
 
 Requires docs/setup/artifacts/STACK.md unless --profile is set.
@@ -45,6 +50,8 @@ while [[ $# -gt 0 ]]; do
     --skip-cli) SKIP_CLI=1 ;;
     --skip-install) SKIP_INSTALL=1 ;;
     --skip-kickoff-gate) SKIP_KICKOFF_GATE=1 ;;
+    --setup-github-security) SETUP_GITHUB_SECURITY=1 ;;
+    --skip-github-security) SKIP_GITHUB_SECURITY=1 ;;
     -h | --help) usage; exit 0 ;;
     *) die "unknown option: $1" ;;
   esac
@@ -72,4 +79,11 @@ ARGS=(--kit-root "$KIT_ROOT" --app-root "$APP_ROOT" --profile "$PROFILE")
 [[ "$SKIP_CLI" -eq 1 ]] && ARGS+=(--skip-cli)
 [[ "$SKIP_INSTALL" -eq 1 ]] && ARGS+=(--skip-install)
 
-exec python3 "$SCRIPT_DIR/scaffold/apply-manifest.py" "${ARGS[@]}"
+python3 "$SCRIPT_DIR/scaffold/apply-manifest.py" "${ARGS[@]}"
+
+if [[ "$DRY_RUN" -eq 0 ]]; then
+  POST_ARGS=(--app-root "$APP_ROOT")
+  [[ "$SETUP_GITHUB_SECURITY" -eq 1 ]] && POST_ARGS+=(--setup-github-security)
+  [[ "$SKIP_GITHUB_SECURITY" -eq 1 ]] && POST_ARGS+=(--skip-github-security)
+  bash "$SCRIPT_DIR/setup/post-scaffold.sh" "${POST_ARGS[@]}"
+fi

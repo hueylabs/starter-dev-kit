@@ -13,6 +13,9 @@ Ongoing ops after greenfield setup. **New project setup** lives in [setup/README
 | [tabletop-exercise.md](tabletop-exercise.md) | Every 6 months — incident response drill |
 | [accessibility-testing.md](accessibility-testing.md) | Before release — a11y test strategy (axe, Playwright) |
 | [observability-retention.md](observability-retention.md) | Configure log/error retention and PII scrubbing |
+| [scaling.md](scaling.md) | Growth stages (1→1M+ users), capacity worksheet, load testing |
+| [../audits/_template.md](../audits/_template.md) | First public launch on staging — Pre-Launch Tri-Audit report |
+| [../pentest-reports/_template.md](../pentest-reports/_template.md) | Pre-release security-only — Penetration Tester report |
 
 ---
 
@@ -25,7 +28,7 @@ Production incident and recovery playbooks. Fill in contacts and service-specifi
 | [incident-response.md](runbooks/incident-response.md) | Security incidents — severity, containment, GDPR 72h, post-mortem |
 | [disaster-recovery.md](runbooks/disaster-recovery.md) | RTO/RPO, DB restore, platform rollback |
 
-**Related:** [privacy/gdpr-lifecycle.md](../privacy/gdpr-lifecycle.md) · [release-checklist.mdc](../../.cursor/rules/release-checklist.mdc) · [pentest-reports/_template.md](../pentest-reports/_template.md)
+**Related:** [privacy/gdpr-lifecycle.md](../privacy/gdpr-lifecycle.md) · [release-checklist.mdc](../../.cursor/rules/release-checklist.mdc) · [audits/_template.md](../audits/_template.md) · [pentest-reports/_template.md](../pentest-reports/_template.md)
 
 ---
 

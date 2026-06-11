@@ -5,6 +5,12 @@ All notable changes to this template package are documented here.
 ## [Unreleased]
 
 ### Added
+- **Pre-Launch Tri-Audit agents** — `pre-launch-tri-audit`, `legal-compliance-auditor`, `competitor-critic`; `docs/audits/_template.md`; default pre-launch gate in `AGENTS.md` and `release-checklist.mdc` §2b
+- **Scaling support** — `scaling-architect` agent, `.cursor/rules/scaling.mdc`, `docs/operations/scaling.md`; stack profile §16 extension
+- **`STARTER-KIT-COMMANDS.md`** — plain-English command reference for new builders
+- **`scripts/setup/`** — `github-repo-security.sh`, `post-scaffold.sh`; `pnpm setup:github-security` and `pnpm verify:github-security`
+- **`.gitleaksignore`** — historical fingerprint allowlist for full-history scans
+- **`.cursor/rules/README.md`** and **`docs/setup/artifacts/README.md`** — rules and kickoff artifact indexes
 - **`pnpm buildproject`** — one command to install governance kit (`--app`), verify kickoff gate, and bootstrap; blocked with remediation steps until brief `active`, manifest `build_ready`, and P0 threat models exist
 - **Bootstrap kickoff gate** — `scripts/scaffold/check-kickoff-gate.py` blocks `pnpm bootstrap` until brief `active`, manifest `build_ready`, and P0 threat models exist (same gate as BUILD); `--skip-kickoff-gate` for maintainer dry-runs only
 - **Profile-driven scaffolds** — `docs/setup/stack/scaffolds/` + `snippets/` per catalog profile; `scripts/bootstrap-app.sh` + `pnpm bootstrap`; `scaffolds/_template/` for custom profiles; `scripts/scaffold-init-profile.sh` for maintainers
@@ -12,6 +18,10 @@ All notable changes to this template package are documented here.
 - **Stack profiles catalog** — [`docs/setup/stack/profiles/`](docs/setup/stack/profiles/README.md) with lean `governance-only` plus SvelteKit, Next.js, and React (Router 7 / Vite SPA / Hono API) combos; bundled `governance-only.mdc`
 - **Guardrail-first kickoff** — `docs/setup/` hub with `guardrails.md`, `kickoff-output-bundle.md`, MVE manifest gate, six kickoff skills, and [`docs/setup/kickoff/prompts/cursor-kickoff.md`](docs/setup/kickoff/prompts/cursor-kickoff.md)
 - **Stack-agnostic framing** — living `docs/setup/artifacts/STACK.md`; `_profile-template.mdc`; Security Challenge Protocol across skills
+- [`docs/setup/README.md`](docs/setup/README.md) — greenfield setup guide with post-copy layout table (files that change path during install)
+- **Gitleaks CI secret scan** — `.gitleaks.toml` + `secret-scan` job in `.github/workflows/ci.yml`
+- **Project kickoff brief** — template, example, `project-kickoff.mdc`, **Project Kickoff** agent
+- [`docs/decisions/README.md`](docs/decisions/README.md) — ADR folder
 
 ### Changed
 - **Removed `templates/`** — SvelteKit reference app migrated to `scaffolds/sveltekit-neon-kinde-do/files/`; kit `package.json` no longer proxies `pnpm dev/test` to templates; CI quality gates skip when no app `src/` at root
@@ -33,14 +43,10 @@ All notable changes to this template package are documented here.
 - **README + project-scaffold** — package tree matches repo layout; scaffold documents template pack vs BUILD
 - **Plain-language setup instructions** — [`docs/setup/README.md`](docs/setup/README.md) and [`project-kickoff.md`](docs/setup/guides/project-kickoff.md) rewritten for fill-in/move/GUI-first flow; glossary and “Without Terminal” alternatives; entry points (`README`, `AGENTS`, kickoff agent/rules) and tier-3 doc headers aligned
 
-### Added
-
-- **npm publish** — `@hueylabs/starter-dev-kit` (`publishConfig.access: public`), `files` allowlist, `.npmignore`, `scripts/verify-npm-pack.sh`, `scripts/prepare-husky.sh`, `.github/workflows/publish-npm.yml`; maintainer runbook in `prompts/npm-publish.md` only
-- **Manual npm publish** — `workflow_dispatch` on Publish npm; `pnpm publish:npm` (`scripts/trigger-npm-publish.sh`) runs local `pack:check` then `gh workflow run`; tag `v*` unchanged for big releases
-- [`docs/setup/README.md`](docs/setup/README.md) — greenfield setup guide with post-copy layout table (files that change path during install)
-- **Gitleaks CI secret scan** — `.gitleaks.toml` + `secret-scan` job in `.github/workflows/ci.yml`
-- **Project kickoff brief** — template, example, `project-kickoff.mdc`, **Project Kickoff** agent
-- [`docs/decisions/README.md`](docs/decisions/README.md) — ADR folder
+- **Socket CLI CI docs** — README clarifies supply-chain job skips Socket CLI scan with a warning when `SOCKET_SECURITY_API_KEY` is unset (recommended, not blocking)
+- **Bootstrap/sync scripts** — `apply-manifest.py` copies `scripts/setup/`; `sync-starterkit.sh` syncs `docs/audits/` and `scripts/setup/`; `check-kickoff-gate.py` minimal YAML fallback without PyYAML
+- **Rules index** — 21 topic rules (added `scaling.mdc`); `_profile-template.mdc` `globs: []` so template does not auto-apply; stack profile activation note in `stacks/README.md`
+- **Pre-launch ship path** — Step 7 and `project-kickoff.md` §10 default to Pre-Launch Tri-Audit; `pr-security-gates.md` §2b gate added
 
 ## [1.6.0] — 2026-05-21
 

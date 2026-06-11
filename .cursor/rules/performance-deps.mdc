@@ -20,7 +20,7 @@ alwaysApply: false
 ## Dependencies
 
 - Fewer is better; review supply chain before adding (**Dependency Reviewer** agent).
-- Pin majors; `pnpm audit` + OSV before release; `pnpm approve-builds`; see `stacks/sveltekit-neon-kinde-do.mdc` §11 (zero-cost pnpm stack).
+- Pin majors; `pnpm audit` + OSV before release; `pnpm approve-builds`; see active stack profile (`docs/setup/artifacts/STACK.md` → `.cursor/rules/stacks/<profile>.mdc`) §11.
 
 ## Comments
 

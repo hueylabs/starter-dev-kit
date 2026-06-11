@@ -95,3 +95,22 @@ Runbook: [project-kickoff §6](../../guides/project-kickoff.md#6-third-party-ser
 | Auth | Kinde Auth Specialist |
 | Infra | DigitalOcean Infrastructure |
 | Multi-tenant DB | Row Level Security |
+| Scaling / capacity | Scaling Architect |
+
+---
+
+## Scaling
+
+Universal: [`scaling.mdc`](../../../../.cursor/rules/scaling.mdc) · Playbook: [`docs/operations/scaling.md`](../../../operations/scaling.md)
+
+| Concern | Implementation |
+|---------|----------------|
+| **DB pooling** | Neon `-pooler` hostname in `DATABASE_URL`; one Drizzle pool per process |
+| **Horizontal scale** | DO App Platform `instance_count`; autoscaling or documented CPU/latency triggers |
+| **Stateless tier** | Upstash for rate limits + app cache; no in-memory shared state — G-SCALE-001 |
+| **CDN / uploads** | DigitalOcean Spaces + CDN — off app origin |
+| **Async work** | QStash or pg-boss via **Background Jobs** agent |
+| **Stage 3 reads** | Neon read replica; writes to primary only |
+| **Load testing** | k6 on staging before launch and stage transitions — G-SCALE-003 |
+
+Bundled rule: `stacks/sveltekit-neon-kinde-do.mdc` §16.

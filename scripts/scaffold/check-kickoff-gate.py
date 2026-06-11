@@ -13,12 +13,55 @@ except ImportError:
     yaml = None  # type: ignore
 
 
+def parse_manifest_minimal(text: str) -> dict:
+    """Parse kickoff-manifest.yaml without PyYAML (status + p0_features only)."""
+    data: dict = {}
+    status_m = re.search(r"^status:\s*(\S+)", text, re.MULTILINE)
+    if status_m:
+        data["status"] = status_m.group(1).strip().strip('"').strip("'")
+
+    p0_features: list[dict] = []
+    in_p0 = False
+    current: dict = {}
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped == "p0_features:":
+            in_p0 = True
+            continue
+        if not in_p0:
+            continue
+        if stripped.startswith("- "):
+            if current:
+                p0_features.append(current)
+            current = {}
+            continue
+        if stripped and not line.startswith((" ", "\t")):
+            if current:
+                p0_features.append(current)
+                current = {}
+            in_p0 = False
+            continue
+        m = re.match(r"^\s+(slug|threat_model|threat_model_exists):\s*(.+)$", line)
+        if m:
+            key = m.group(1)
+            val = m.group(2).strip().strip('"').strip("'")
+            if key == "threat_model_exists":
+                current[key] = val.lower() == "true"
+            else:
+                current[key] = val
+    if current:
+        p0_features.append(current)
+    if p0_features:
+        data["p0_features"] = p0_features
+    return data
+
+
 def load_yaml(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
     if yaml is not None:
         data = yaml.safe_load(text)
         return data if isinstance(data, dict) else {}
-    return {}
+    return parse_manifest_minimal(text)
 
 
 def frontmatter_status(path: Path) -> str | None:

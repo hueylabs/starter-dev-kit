@@ -28,6 +28,7 @@ One question at a time — see `profile-questions.md`.
 
 - Server-side auth verification (no client-only gates) — G-AUTH-001
 - Shared rate-limit store when horizontally scaled — G-RL-001
+- Stateless app tier; pooled DB connections — G-SCALE-001, G-SCALE-002
 - Public vs private env convention documented — G-SEC-001
 - Add `D-xxx` in brief; set `stack_profile` to match `profile`
 

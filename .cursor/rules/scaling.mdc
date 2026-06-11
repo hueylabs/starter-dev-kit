@@ -1,0 +1,153 @@
+---
+description: Scaling baseline — statelessness, pooling, caching, growth stages, load testing
+globs:
+  - "src/**"
+  - "api/**"
+  - "app/**"
+  - "package.json"
+  - "**/*.yml"
+  - "**/*.yaml"
+  - ".do/**"
+  - "infra/**"
+  - "vercel.json"
+alwaysApply: false
+---
+
+# Scaling Core
+## Stack-agnostic baseline (implementation: `STACK.md` + `.cursor/rules/stacks/` + `docs/operations/scaling.md`)
+
+For vendor-specific patterns (connection pooler URLs, autoscaling, CDN, read replicas), read
+`docs/setup/artifacts/STACK.md` and the matching profile under `.cursor/rules/stacks/`.
+Growth-stage playbook: [`docs/operations/scaling.md`](../../docs/operations/scaling.md).
+Guardrails: [`docs/setup/kickoff/guardrails.md`](../../docs/setup/kickoff/guardrails.md) G-SCALE-*.
+
+---
+
+## 0. CORE PRINCIPLE
+
+**Design for horizontal scale from day one, but deploy the minimum that matches your stage.**
+
+Statelessness and pooled connections cost little at 100 users and prevent rewrites at 100,000.
+Read replicas, multi-region, and aggressive caching are stage-2/3 investments — not day-one
+requirements unless brief NFRs demand them.
+
+---
+
+## 1. STATELESS APPLICATION TIER
+
+- No in-process session store, rate-limit counters, or shared cache on the app instance.
+- Rate limits, app cache, and job queues use **external stores** (Redis/Upstash or equivalent).
+- Auth sessions: provider-managed cookies or tokens — not server RAM maps.
+- File uploads and static assets: object storage + CDN — not local disk on the app host.
+- Sticky sessions are a last resort; fix statelessness instead.
+
+Extends `security-core.mdc` §9 (G-RL-001): shared rate-limit store when horizontally scaled.
+
+---
+
+## 2. CONNECTION POOLING
+
+- Every deployed environment uses a **pooled** database connection string — never direct
+  per-instance connections to Postgres at scale.
+- Document pool budget: `max_connections_on_db ÷ max_app_instances × safety_margin`.
+- One pool per process/worker — do not open a new pool per request.
+- Validate `DATABASE_URL` (or stack-specific pooler URL) in the startup env schema.
+- On pool exhaustion (timeouts, `too many connections`): scale down burst traffic, increase
+  pooler capacity, or reduce per-instance pool size — never disable pooling.
+
+Vendor specifics: active stack profile §16 Scaling.
+
+---
+
+## 3. CACHING
+
+Layered strategy (fastest → slowest):
+
+1. **HTTP / CDN** — `Cache-Control` on stable public responses; immutable assets with hash filenames.
+2. **Application cache** — Redis for hot reads, computed aggregates, idempotency keys.
+3. **Database** — indexes and query shape; cache is not a substitute for bad queries.
+
+Rules:
+
+- Every cache key must include tenant/user scope when data is not global.
+- Never cache per-user privileged data under a shared key.
+- Every cache write has a documented invalidation path (TTL, event, or version bump).
+- Cache stampede: use single-flight or short TTL + background refresh for hot keys.
+
+---
+
+## 4. DATABASE UNDER LOAD
+
+- **Pagination mandatory** on all list endpoints — cursor-based preferred for large tables.
+- **No N+1** — batch or join in the service layer; use **DB Query Optimiser** agent.
+- **Evidence-based indexes** — `EXPLAIN ANALYZE` before adding; every index earns its write cost.
+- **`LIMIT`** on queries that could return unbounded rows (`security-core.mdc` §4).
+- Read replicas: route read-heavy, latency-tolerant queries only after stage-2 triggers
+  (see §6); writes always go to primary.
+- Long migrations: use concurrent index creation where supported; test on staging branch first.
+
+---
+
+## 5. ASYNC WORK
+
+Move off the request path when any of the following apply:
+
+- Expected work **> ~500 ms**
+- Third-party API call that can fail or slow down
+- Email, webhooks, exports, image processing, search indexing
+- Work that must survive process restarts
+
+Use **Background Jobs** agent — queue (QStash, pg-boss, or stack equivalent), retries with
+backoff, dead-letter handling, idempotency keys.
+
+Never block a user-facing response waiting on non-critical side effects.
+
+---
+
+## 6. GROWTH STAGES
+
+| Stage | Users (order of magnitude) | Mandatory | Defer |
+|-------|---------------------------|-----------|-------|
+| **1** | 1 – 1k | Stateless design, pooled DB, shared rate-limit store, pagination, monitoring baseline | Read replicas, multi-region, heavy caching |
+| **2** | 1k – 100k | Horizontal instances, autoscaling (or documented manual triggers), Redis app cache, job queue, CDN for static/uploads, load test before launch | Multi-region DB, table partitioning |
+| **3** | 100k – 1M+ | Read replicas (read path), cache-first hot reads, connection budget reviewed quarterly, load test at each stage transition, saturation alerting | Premature microservices split |
+
+Record current stage in brief §11 NFR or `docs/operations/scaling.md` capacity worksheet.
+Invoke **Scaling Architect** agent before stage transitions.
+
+---
+
+## 7. LOAD TESTING
+
+Required:
+
+- **Before first public launch** (pre-launch checklist)
+- **Before each growth-stage transition** (1→2, 2→3)
+- **After major architecture changes** (new queue, cache layer, read replica)
+
+Procedure:
+
+1. Run against **staging** (same security posture as production per `staging-parity.mdc`).
+2. Use k6 or equivalent — scripts in repo or `docs/operations/scaling.md`.
+3. Targets from brief NFRs (e.g. p95 latency, error rate < 0.1%).
+4. Document results: date, stage, peak RPS, p50/p95/p99, bottlenecks, actions taken.
+
+A passing load test on laptop `pnpm dev` does **not** satisfy this gate.
+
+---
+
+## 8. SCALING OBSERVABILITY
+
+Monitor saturation signals — alert before users notice:
+
+| Signal | Indicates |
+|--------|-----------|
+| CPU / memory sustained high | Need more instances or smaller work units |
+| p95/p99 latency rising | DB, cache miss, or downstream slowness |
+| DB connection wait / pool timeouts | Pool misconfiguration or too many instances |
+| Cache hit rate drop | Invalidation bug or hot key churn |
+| Queue depth growing | Worker capacity or downstream failure |
+| Error rate spike | Often precedes cascade failure — page on-call |
+
+Tie to **Monitoring & Observability** agent and `docs/operations/observability-retention.md`.
+Scaling incidents: [`docs/operations/runbooks/incident-response.md`](../../docs/operations/runbooks/incident-response.md).

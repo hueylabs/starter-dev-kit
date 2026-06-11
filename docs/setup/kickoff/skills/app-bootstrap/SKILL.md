@@ -66,10 +66,11 @@ pnpm buildproject -- --dry-run --skip-kickoff-gate --app /path/to/app
 
 ## Post-bootstrap handoff
 
-1. Copy `.env.example` → `.env` (placeholders only)
-2. `pnpm approve-builds` after lockfile changes
-3. Vendor accounts per `docs/setup/guides/project-kickoff.md`
-4. **AGENTS.md** steps 2–11 per P0 (not bootstrap — product features)
+1. **Step 5b** — GitHub repo security: push to GitHub, then `pnpm setup:github-security` and `pnpm verify:github-security` ([README Step 5b](../../../README.md#step-5b-secure-your-github-repo))
+2. Copy `.env.example` → `.env` (placeholders only)
+3. `pnpm approve-builds` after lockfile changes
+4. Vendor accounts per `docs/setup/guides/project-kickoff.md`
+5. **AGENTS.md** steps 2–11 per P0 (not bootstrap — product features)
 
 ## governance-only
 

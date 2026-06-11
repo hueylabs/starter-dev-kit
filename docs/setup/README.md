@@ -2,7 +2,9 @@
 
 Follow the steps below **in order**. Each step tells you what to do, how to do it, and how you know you are done.
 
-**Big picture:** get tools → get the kit → plan your app (kickoff) → run one command to scaffold → build features → ship.
+**Command reference:** When you need copy-paste terminal commands, use [STARTER-KIT-COMMANDS.md](../../STARTER-KIT-COMMANDS.md) alongside this guide.
+
+**Big picture:** get tools → get the kit → plan your app (kickoff) → scaffold → secure GitHub → build features → ship.
 
 ### What’s in the kit (you do not pick these by hand)
 
@@ -10,11 +12,11 @@ When you run `pnpm buildproject` (Step 5), the kit copies two folders into your 
 
 | What | Where | Plain meaning |
 |------|--------|----------------|
-| **30 agents** | `.cursor/agents/` | Specialists you **call when needed** — e.g. Route Scaffolder, Test Writer, Security Auditor |
-| **20 rules** | `.cursor/rules/` | Standards the AI **follows automatically** — security, TypeScript, testing, git, etc. |
+| **34 agents** | `.cursor/agents/` | Specialists you **call when needed** — e.g. Route Scaffolder, Test Writer, Security Auditor |
+| **21 rules** | `.cursor/rules/` | Standards the AI **follows automatically** — security, TypeScript, testing, git, etc. |
 | **Stack profile** | `.cursor/rules/stacks/` | Extra rules for *your* stack (from `STACK.md`) — auth SDK, rate limits, hosting |
 
-**You do not need to read all 30 agents or 20 rules on Day 1.** Step 4 uses **Project Kickoff**; Step 6 uses a short agent list per feature. Full catalogs: [AGENTS.md](../../AGENTS.md) · [Rules quick reference](../../README.md#cursor-rules--quick-reference).
+**You do not need to read all 34 agents or 21 rules on Day 1.** Step 4 uses **Project Kickoff**; Step 6 uses a short agent list per feature. Full catalogs: [AGENTS.md](../../AGENTS.md) · [Rules quick reference](../../README.md#cursor-rules--quick-reference).
 
 | Step | Task | You are done when… |
 |------|------|---------------------|
@@ -23,6 +25,7 @@ When you run `pnpm buildproject` (Step 5), the kit copies two folders into your 
 | [3](#step-3-open-the-folder-in-cursor) | Open the folder in Cursor | You see the project files in the sidebar |
 | [4](#step-4-plan-your-app-kickoff) | Plan your app (kickoff) | Kickoff checklist passes (see Step 4) |
 | [5](#step-5-create-your-app-skeleton) | Create your app skeleton | `pnpm buildproject` finishes without errors |
+| [5b](#step-5b-secure-your-github-repo) | Secure your GitHub repo | `pnpm verify:github-security` passes |
 | [6](#step-6-build-your-features) | Build your features | P0 features work locally |
 | [7](#step-7-ship-when-ready) | Ship when ready | Pre-launch checklist complete |
 
@@ -131,7 +134,7 @@ You now have a folder named **`starter-dev-kit`**. That folder *is* the kit — 
 
 ## Step 4: Plan your app (kickoff)
 
-**Goal:** Answer *what* you are building before any app code exists. Kickoff saves planning files under **`docs/setup/artifacts/`**.
+**Goal:** Answer *what* you are building before any app code exists. Kickoff saves planning files under **`docs/setup/artifacts/`** — see [artifacts/README.md](artifacts/README.md) for what each file does and when to edit it.
 
 ### What to do
 
@@ -177,6 +180,8 @@ You do not write these from scratch — kickoff generates them; you review and a
 
 **Goal:** Run **one command** that copies the governance kit (rules, agents, docs) and creates your empty app structure — **only if Step 4 is complete**.
 
+**Command details:** [STARTER-KIT-COMMANDS.md — Phase 3](../../STARTER-KIT-COMMANDS.md#phase-3--create-your-app-skeleton)
+
 ### What to do
 
 In Cursor’s terminal (**View → Terminal**), from the kit folder:
@@ -199,7 +204,7 @@ Then **File → Open Folder…** → open **my-saas** for Step 6.
 
 ### What this command does
 
-1. Copies **`.cursor/`** (30 agents + 20 rules), **`.github/`**, **`docs/`**, **`scripts/`**, and other governance files
+1. Copies **`.cursor/`** (34 agents + 21 rules), **`.github/`**, **`docs/`**, **`scripts/`**, and other governance files
 2. Checks kickoff is complete — **stops with a to-do list if not**
 3. Creates your app skeleton from the profile in `STACK.md`
 
@@ -212,6 +217,62 @@ After this, Cursor’s AI in your project already follows the rules; you invoke 
 It lists what is missing from Step 4. Go back to kickoff, fix the gap, run `pnpm buildproject` again.
 
 **Done with Step 5 when:** The command finishes successfully and you see app folders (e.g. `src/`) in your project.
+
+`buildproject` prints **Step 5b** instructions when bootstrap completes.
+
+---
+
+## Step 5b: Secure your GitHub repo
+
+**Goal:** Connect your project to GitHub and protect `main` before you start building features (Step 6).
+
+### What to do
+
+1. **Create a GitHub repo** for your app (empty — no README if you already have local commits).
+2. **Link and push** from your app folder:
+
+```bash
+git remote add origin https://github.com/<you>/<your-app>.git
+git push -u origin main
+```
+
+3. **Authenticate** GitHub CLI (one-time):
+
+```bash
+brew install gh    # if needed
+gh auth login
+```
+
+4. **Apply repo security** (auto-detects **app** profile when `src/` exists):
+
+```bash
+pnpm setup:github-security
+pnpm verify:github-security
+```
+
+**Auto-apply during Step 5** (when remote + `gh` are already ready):
+
+```bash
+pnpm buildproject -- --setup-github-security
+```
+
+5. **After the first green CI run** on `main` or a PR, run setup again if verify reports missing checks (`Quality Gates`, `Supply Chain`, `Build`):
+
+```bash
+pnpm setup:github-security
+pnpm verify:github-security
+```
+
+### What this configures
+
+- Dependabot alerts and security updates
+- Secret scanning and push protection (when your GitHub plan allows)
+- Branch protection on `main` — PR required, admin bypass off, CI checks enforced
+- **App profile** checks: `Secret Scan (Gitleaks)`, `Analyze`, `Quality Gates`, `Supply Chain`, `Build`
+
+Full guide: [guides/github-repo-security-setup.md](guides/github-repo-security-setup.md)
+
+**Done with Step 5b when:** `pnpm verify:github-security` passes. Then go to Step 6.
 
 ---
 
@@ -240,11 +301,10 @@ It lists what is missing from Step 4. Go back to kickoff, fix the gap, run `pnpm
 
 **How:** Open an agent from Cursor’s agent picker, name the P0 feature, and point it at your brief and threat model paths.
 
-Step 6 uses **11 agents per feature** (the security-first path). The kit has **30 agents** total — use others when needed (e.g. **Component Library Builder** for UI, **Penetration Tester** before launch). Full list: [AGENTS.md](../../AGENTS.md) · [`.cursor/agents/README.md`](../../.cursor/agents/README.md) · Guardrails: [kickoff/guardrails.md](kickoff/guardrails.md)
+Step 6 uses **11 agents per feature** (the security-first path). The kit has **34 agents** total — use others when needed (e.g. **Component Library Builder** for UI, **Penetration Tester** before launch). Full list: [AGENTS.md](../../AGENTS.md) · [`.cursor/agents/README.md`](../../.cursor/agents/README.md) · Guardrails: [kickoff/guardrails.md](kickoff/guardrails.md)
 
 ### Also do in parallel (does not block Step 6)
 
-- [GitHub repo + security](guides/github-repo-security-setup.md) — create *your* repo and push (you do not need to fork the starter kit)
 - [Vendor accounts](guides/project-kickoff.md#6-third-party-services) — Neon, Kinde, Vercel, etc. per `STACK.md`
 - [Dev preflight](guides/dev-security-preflight.md) — local security checks once code exists
 
@@ -256,9 +316,9 @@ Step 6 uses **11 agents per feature** (the security-first path). The kit has **3
 
 **Goal:** Pass security and launch checks before real users.
 
-Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--public-launch) in the full runbook.
+Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--public-launch) in the full runbook. **Default:** run [**Pre-Launch Tri-Audit**](../../.cursor/agents/pre-launch-tri-audit.md) on staging and file `docs/audits/pre-launch-YYYY-MM-DD.md` ([template](../audits/_template.md)). Use [**Penetration Tester**](../../.cursor/agents/penetration-tester.md) alone only when you need security-only review.
 
-**Done with Step 7 when:** Staging is deployed, security review is complete, and you are ready for production.
+**Done with Step 7 when:** Staging is deployed, tri-audit (or pentest) is complete, and you are ready for production.
 
 ---
 
@@ -266,7 +326,7 @@ Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--p
 
 ### Rules vs agents (when to care)
 
-| | **Rules** (20 files) | **Agents** (30 specialists) |
+| | **Rules** (21 files) | **Agents** (34 specialists) |
 |--|----------------------|------------------------------|
 | **What** | Coding standards baked into every chat | Task-focused helpers you open on purpose |
 | **Where** | `.cursor/rules/` | `.cursor/agents/` |
@@ -283,13 +343,27 @@ Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--p
 | **Governance kit** | Rules, agents, and docs that steer AI-assisted development safely |
 | **Kickoff** | Planning chat before app code — Step 4 |
 | **Artifacts** | Files kickoff generates under `artifacts/` |
-| **Profile / stack** | Preset combo of framework + database + auth + hosting |
-| **Scaffold** | Empty starter app created by Step 5 — not your features yet |
+| **Profile / stack** | Preset combo of framework + database + auth + hosting (e.g. SvelteKit + Neon + Kinde). Picks scaffold pack, env vars, and stack-specific rules. |
+| **Scaffold** | Empty starter app created by Step 5 (`pnpm buildproject`) — not your features yet |
+| **Snippet** | Copy-paste security patterns for your stack; agents use them when scaffolding routes |
+| **Step 5b** | GitHub repo security — `pnpm setup:github-security` after push |
 | **P0 / P1 / P2** | Feature priority — P0 = MVP must-haves |
-| **Manifest** | `kickoff-manifest.yaml` — must say `build_ready` before Step 5 |
-| **Threat model** | Security doc per major feature |
-| **Agent** | Specialized Cursor AI helper (Route Scaffolder, Test Writer, etc.) |
-| **BUILD** | Step 6 — implementing real features (capital B = phase name) |
+| **`active` (brief)** | Brief is reviewed and binding — decisions in the registry are locked unless you explicitly change them |
+| **`build_ready` (manifest)** | All planning gates passed — safe to run `pnpm buildproject`. Order: brief **active** → threat models per P0 → manifest **build_ready** |
+| **Manifest** | `kickoff-manifest.yaml` — tracks kickoff progress and must say `build_ready` before Step 5 |
+| **MVE** | Minimum Viable Evidence — checklist that must pass before manifest can be `build_ready` |
+| **Threat model** | Security doc per major feature (STRIDE analysis) |
+| **STRIDE** | Threat categories: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure, **D**enial of service, **E**levation of privilege |
+| **Agent** | Specialized Cursor AI helper you open on purpose (Route Scaffolder, Test Writer, etc.) |
+| **BUILD** | Step 6 — implementing real features (capital B = phase name). Not the same as bootstrap/scaffold. |
+| **Bootstrap** | Creates empty app files from your stack profile. Usually runs inside `pnpm buildproject`. |
+| **`D-xxx`** | Decision ID in the brief — a binding choice (e.g. D-003: use Kinde for auth) |
+| **`Q-xxx`** | Open question — unresolved; if `Blocks: yes`, must resolve before BUILD on that scope |
+| **`A-xxx`** | Assumption — believed true but not verified |
+| **`G-xxx`** | Guardrail ID — security rule the kit enforces (see [guardrails.md](kickoff/guardrails.md)) |
+| **Guardrails** | Security rules referenced by ID; traceable across brief, agents, and CI |
+| **IDOR** | Insecure Direct Object Reference — accessing someone else's data by guessing an ID without an ownership check |
+| **RTO / RPO** | Recovery Time Objective (how fast to restore) / Recovery Point Objective (how much data loss is acceptable) |
 
 ### Folder layout
 

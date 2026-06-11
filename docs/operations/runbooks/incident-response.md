@@ -1,11 +1,13 @@
 # Incident Response Runbook
 
-**Who this is for:** On-call engineers during a security incident—not day-one setup. **Ops index:** [operations/README.md](../README.md) · **New project:** [setup/README.md](../../setup/README.md).
+> **Who this is for:** On-call engineers during an **active security incident** — not day-one setup.  
+> **What:** Step-by-step playbook — detect, contain, eradicate, recover, GDPR notification, post-mortem.  
+> **When:** Open when an incident is confirmed; review annually and after every real incident.  
+> **Why:** First 30 minutes matter — predefined steps reduce panic and missed containment.
 
-> **Purpose**: Step-by-step guide for responding to a security incident  
-> **Owner**: Engineering lead  
-> **Review cadence**: Annually and after any incident  
-> **Last tested**: [DATE] — run [tabletop exercise](../tabletop-exercise.md) every 6 months
+> **Reference profile:** Kinde, Neon, DigitalOcean, Upstash names below — substitute per [`docs/setup/artifacts/STACK.md`](../../setup/artifacts/STACK.md). **Fill §7 contacts before launch.**
+
+**Ops index:** [operations/README.md](../README.md) · **New project:** [setup/README.md](../../setup/README.md).
 
 ---
 

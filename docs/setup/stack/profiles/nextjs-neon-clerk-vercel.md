@@ -79,3 +79,20 @@ Generate `stacks/nextjs-neon-clerk-vercel.mdc` during stack-definition (never pu
 - Clerk session verified server-side in Server Components, actions, and route handlers — G-AUTH-001
 - No SQL string interpolation — Drizzle only — G-DB-001
 - CSRF: Next.js Server Actions + Origin checks on cookie mutations — G-CSRF-001
+
+---
+
+## Scaling
+
+Universal: [`scaling.mdc`](../../../../.cursor/rules/scaling.mdc) · Playbook: [`docs/operations/scaling.md`](../../../operations/scaling.md)
+
+| Concern | Implementation |
+|---------|----------------|
+| **DB pooling** | Neon `-pooler` connection string; Drizzle with `@neondatabase/serverless` |
+| **Horizontal scale** | Vercel serverless auto-scale; enable Fluid Compute; tune function `maxDuration` only where needed |
+| **Stateless tier** | Upstash for rate limits + app cache in middleware/route handlers — G-SCALE-001 |
+| **CDN / ISR** | Vercel Edge Network; `revalidate` / ISR for stable public pages |
+| **Runtime cache** | Vercel Runtime Cache for hot server reads (invalidate explicitly) |
+| **Async work** | QStash or Vercel Cron + queue — **Background Jobs** agent |
+| **Stage 3 reads** | Neon read replica; separate `DATABASE_URL_READ` for read-only Server Components |
+| **Load testing** | k6 on staging deployment — G-SCALE-003 |

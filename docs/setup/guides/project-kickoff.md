@@ -2,8 +2,10 @@
 
 Full checklist for starting a new app with this kit. **Plain-language quick start:** [docs/setup/README.md](../README.md).
 
-1. **Install** — Copy governance kit ([§3](#3-install-governance-kit)).
-2. **Kickoff** — Cursor prompt or skills → files under `docs/setup/artifacts/` ([§2](#2-project-brief--think)).
+**Recommended path (matches README Steps 1–7):** kickoff first in the kit folder (or app folder with kit present) → `pnpm buildproject` → GitHub security → BUILD features → ship. **If you followed [README Steps 1–4](../README.md#step-4-plan-your-app-kickoff), skip [§3](#3-install-governance-kit)** — `pnpm buildproject` (Step 5) copies the governance kit for you.
+
+1. **Kickoff** — Cursor prompt or skills → files under `docs/setup/artifacts/` ([§2](#2-project-brief--think)).
+2. **Scaffold** — `pnpm buildproject` copies kit + app skeleton ([§4](#4-app-bootstrap-after-kickoff); README Step 5).
 3. **BUILD** — AGENTS.md steps 2–11 per P0 ([§8](#8-cursor-agents-and-feature-workflow)).
 4. **Ship** — GitHub, vendors (parallel), launch gates ([§5](#5-github-repository-security)–[§10](#10-before-first-user--public-launch)).
 
@@ -65,13 +67,14 @@ Use the [**Project Kickoff**](../../../.cursor/agents/project-kickoff.md) agent 
 
 ```mermaid
 flowchart TD
-  start[Start] --> install[Install governance kit]
-  install --> kickoff[Cursor prompt or skills]
-  kickoff --> ready[manifest build_ready]
-  ready --> build[AGENTS.md BUILD]
-  install --> parallel[GitHub + vendors parallel]
+  start[Start] --> kickoff[Cursor prompt or skills]
+  kickoff --> active[brief active + threat models]
+  active --> ready[manifest build_ready]
+  ready --> buildproject[pnpm buildproject]
+  buildproject --> build[AGENTS.md BUILD]
+  kickoff --> parallel[GitHub + vendors parallel]
   parallel --> build
-  build --> ship[Pre-launch + pentest]
+  build --> ship[Pre-Launch Tri-Audit or pentest-only]
 ```
 
 **Order:** Kickoff can overlap vendor setup. **Do not bootstrap or BUILD** until brief is `active`, manifest `build_ready`, and per-P0 threat models exist (`pnpm bootstrap` enforces the same gate).
@@ -139,6 +142,8 @@ Use `@docs/setup/artifacts/project-brief/project-brief.md` in Cursor or ask *“
 
 ## 3. Install governance kit
 
+> **Skip this section** if you followed [README Steps 1–4](../README.md#step-4-plan-your-app-kickoff) and will run `pnpm buildproject` (Step 5) — that command copies the kit automatically. Use the manual copy below only when you cannot use `buildproject` (legacy workflow or partial install).
+
 Copy into your **project folder** — see [README Step 5](../README.md#step-5-create-your-app-skeleton).
 
 ```bash
@@ -160,7 +165,7 @@ Then complete [§2](#2-project-brief--think) kickoff.
 
 ## 4. App bootstrap (after kickoff)
 
-Pick your stack from [`stack/profiles/`](../stack/profiles/README.md) and follow that doc’s **App bootstrap** section (framework CLI + `_snippets.mdc`).
+Pick your stack from [`stack/profiles/`](../stack/profiles/README.md) and follow that doc’s **App bootstrap** section (framework CLI + `_snippets.mdc`). Then complete [README Step 5b](../README.md#step-5b-secure-your-github-repo) before BUILD.
 
 - [ ] `docs/setup/artifacts/STACK.md` `profile` matches profile doc slug
 - [ ] `sfw pnpm install` + `pnpm approve-builds` when `package.json` exists — [socket-firewall.md](socket-firewall.md)
@@ -172,9 +177,15 @@ Lean default: [`governance-only.md`](../stack/profiles/governance-only.md) for k
 
 ## 5. GitHub repository security
 
-**What this is for:** Turn on GitHub safety features (secret scanning, protected `main` branch). Use the website UI; CLI is optional. Ask your repo admin if you lack access.
+**What this is for:** Turn on GitHub safety features (secret scanning, protected `main` branch). Prefer `pnpm setup:github-security` after the first push; website UI is the fallback. Ask your repo admin if you lack access.
 
 Detailed checklist: [github-repo-security-setup.md](github-repo-security-setup.md).
+
+```bash
+gh auth login
+pnpm setup:github-security
+pnpm verify:github-security
+```
 
 ### Repository settings
 
@@ -313,6 +324,8 @@ Skip if not in P0 scope.
 
 **What this is for:** Confirm the app runs on your computer before shipping. **Developer.** Detail: [dev-security-preflight.md](dev-security-preflight.md).
 
+> **Reference profile:** Smoke checks below assume `sveltekit-neon-kinde-do` (Kinde sign-in, `/api/v1/chat`). Substitute routes and auth flows per [`docs/setup/artifacts/STACK.md`](../artifacts/STACK.md).
+
 1. [ ] Copy `.env.example` to `.env` and fill values from your password manager — never commit `.env`
 2. [ ] Run `pnpm dev` (starts local preview + automatic security checks)
 3. [ ] Smoke checks:
@@ -383,10 +396,11 @@ Link out to checklists — do not skip items.
 | Gate | Document |
 |------|----------|
 | Pre-launch / release | [`release-checklist.mdc`](../../../.cursor/rules/release-checklist.mdc) |
+| **Pre-Launch Tri-Audit (default)** | [**Pre-Launch Tri-Audit**](../../../.cursor/agents/pre-launch-tri-audit.md) + [`audits/_template.md`](../../audits/_template.md) — RED-TEAM + LAWYER + COMPETITOR on staging |
+| Security-only alternative | [**Penetration Tester**](../../../.cursor/agents/penetration-tester.md) + [`pentest-reports/_template.md`](../../pentest-reports/_template.md) |
 | GDPR / DPAs / privacy policy | [`gdpr-lifecycle.md`](../../privacy/gdpr-lifecycle.md) |
 | Incident contacts | [`incident-response.md`](../../operations/runbooks/incident-response.md) — Section 7 |
 | Disclosure email | [`SECURITY.md`](../../../SECURITY.md) |
-| Staging pentest | [**Penetration Tester**](../../../.cursor/agents/penetration-tester.md) + [`pentest-reports/_template.md`](../../pentest-reports/_template.md) |
 | Security headers | [securityheaders.com](https://securityheaders.com) |
 
 ### Typical launch checklist (summary)
@@ -395,7 +409,7 @@ Link out to checklists — do not skip items.
 - [ ] DPAs signed (Kinde, Neon, Sentry, DO, Upstash; LLM vendors if used)
 - [ ] Privacy policy published; data inventory complete
 - [ ] Rate limiting verified on staging
-- [ ] Pentest report filed; Critical/High findings fixed or accepted in writing
+- [ ] Pre-Launch Tri-Audit report filed (`docs/audits/pre-launch-YYYY-MM-DD.md`) **or** pentest report for security-only scope; Critical/High findings fixed or accepted in writing
 
 ---
 
