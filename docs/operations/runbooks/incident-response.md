@@ -7,6 +7,8 @@
 
 > **Reference profile:** Kinde, Neon, DigitalOcean, Upstash names below — substitute per [`docs/setup/artifacts/STACK.md`](../../setup/artifacts/STACK.md). **Fill §7 contacts before launch.**
 
+> **Cursor assist:** During an active incident, open **Incident Responder** agent or type `/incident` — it drives this runbook step-by-step without skipping evidence capture.
+
 **Ops index:** [operations/README.md](../README.md) · **New project:** [setup/README.md](../../setup/README.md).
 
 ---

@@ -7,3 +7,5 @@
 | DB | Drizzle + Neon server modules |
 
 Stack rule: `.cursor/rules/stacks/react-router-neon-clerk-vercel.mdc`
+
+Agents: **Clerk Auth Specialist**, **Route Scaffolder**, **Row Level Security** (if multi-tenant).

@@ -23,6 +23,11 @@ All agents live in `.cursor/agents/`. They operate within rules in `.cursor/rule
 | Embarrassing UX / competitor dunk review | **Competitor Critic** | Performance & Accessibility (technical a11y, not product roast) |
 | Slow DB query | **DB Query Optimiser** | DB Architect (schema design) |
 | Capacity / load tests | **Scaling Architect** | Monitoring & Observability (alerting setup) |
+| Stripe / billing / webhooks | **Payments & Billing Specialist** | Route Scaffolder alone (misses PCI, idempotency) |
+| Active security incident | **Incident Responder** | Penetration Tester (assessment, not live response) |
+| Auth provider setup | **Kinde**, **Clerk**, or **Supabase** auth agent per `STACK.md` | Generic Route Scaffolder |
+
+**Slash commands:** `/new-feature`, `/kickoff`, `/pre-launch-audit`, `/release-check`, `/sync-kit`, `/incident`, `/retro` — see [`.cursor/commands/`](../commands/).
 
 **Glossary:** STRIDE, BUILD, `build_ready`, `D-xxx`, `sfw`, RLS, IDOR — [setup README — Glossary](../../docs/setup/README.md#glossary).
 
@@ -35,7 +40,7 @@ In Cursor, open the agent panel and select by name, or reference in a prompt:
 
 ---
 
-## Security Agents (10)
+## Security Agents (11)
 
 | Agent | File | Invoke when… |
 |-------|------|-------------|
@@ -49,13 +54,16 @@ In Cursor, open the agent panel and select by name, or reference in a prompt:
 | **Input Validation Enforcer** | `input-validation.md` | Generating Zod schemas, validated form actions, parameterised queries |
 | **Dependency Reviewer** | `dependency-reviewer.md` | Evaluating a new npm package; use `sfw pnpm add`; CI: audit, OSV, Firewall, Socket CLI, approve-builds |
 | **Rate Limiter** | `rate-limiter.md` | Adding rate limiting, brute-force protection, abuse prevention |
+| **Payments & Billing Specialist** | `payments-billing.md` | Stripe checkout, subscriptions, webhooks — PCI boundary, idempotency, server-side pricing |
 
-## Development Agents (12)
+## Development Agents (14)
 
 | Agent | File | Invoke when… |
 |-------|------|-------------|
 | **Route Scaffolder** | `route-scaffolder.md` | Creating a new page, form action, or API endpoint |
-| **Kinde Auth Specialist** | `kinde-auth.md` | Auth per `STACK.md` — routes, RBAC, sessions, callbacks (Kinde profile) |
+| **Kinde Auth Specialist** | `kinde-auth.md` | Kinde profiles — routes, RBAC, sessions, callbacks |
+| **Clerk Auth Specialist** | `clerk-auth.md` | Clerk profiles (Next.js, React Router, Vite SPA) |
+| **Supabase Auth Specialist** | `supabase-auth.md` | Supabase Auth profiles — SSR cookies, RLS-aware auth |
 | **DB Architect** | `db-architect.md` | Designing a schema, writing a migration, setting up RLS |
 | **Row Level Security** | `row-level-security.md` | RLS policies, Kinde→Postgres context, multi-tenancy, admin bypass, testing |
 | **Component Library Builder** | `component-library.md` | Building reusable Svelte 5 UI components |
@@ -67,7 +75,7 @@ In Cursor, open the agent panel and select by name, or reference in a prompt:
 | **Refactorer** | `refactorer.md` | Svelte 4→5 migration, service extraction, removing duplication |
 | **Debugger** | `debugger.md` | Something is broken — systematic root cause diagnosis |
 
-## Operations Agents (10)
+## Operations Agents (11)
 
 | Agent | File | Invoke when… |
 |-------|------|-------------|
@@ -81,6 +89,7 @@ In Cursor, open the agent panel and select by name, or reference in a prompt:
 | **Performance & Accessibility** | `perf-a11y.md` | Core Web Vitals, WCAG 2.1 AA compliance, bundle size |
 | **Scaling Architect** | `scaling-architect.md` | Capacity planning, statelessness audit, caching/pooling, growth stages, load tests |
 | **Documentation Writer** | `docs-writer.md` | API docs, runbooks, ADRs, onboarding guides |
+| **Incident Responder** | `incident-responder.md` | Active security incident or outage — drives runbooks step-by-step |
 
 ## Workflow Agents (2)
 
@@ -91,7 +100,7 @@ In Cursor, open the agent panel and select by name, or reference in a prompt:
 
 ---
 
-**Total: 34 agents · 21 rules · 3 CI workflows (`ci.yml`, `codeql.yml`, `supply-chain-scheduled.yml`) · GitHub templates · profile scaffolds (`docs/setup/stack/scaffolds/`)**
+**Total: 38 agents · 24 rules · 7 slash commands · 3 CI workflows (`ci.yml`, `codeql.yml`, `supply-chain-scheduled.yml`) · GitHub templates · profile scaffolds (`docs/setup/stack/scaffolds/`)**
 
 ---
 
@@ -113,7 +122,7 @@ Steps **0–11** match [AGENTS.md](../../AGENTS.md) (canonical pre-BUILD order).
 | 3 | **Secrets & Environment Guardian** | `.env.example`, env validation |
 | 4 | **Route Scaffolder** | Hardened routes/actions/APIs |
 | 5 | **LLM Security Specialist** | LLM guards/quotas (if applicable) |
-| 6 | **Auth specialist** (per `STACK.md`, e.g. Kinde Auth Specialist) | Auth middleware, protected routes |
+| 6 | **Auth specialist** (per `STACK.md`: Kinde, Clerk, or Supabase) | Auth middleware, protected routes |
 | 7 | **Rate Limiter** | Rate limits on public endpoints |
 | 8 | **Input Validation Enforcer** | Zod schemas |
 | 9 | **Row Level Security** | RLS policies (if multi-tenant) |
@@ -134,7 +143,10 @@ Steps **0–11** match [AGENTS.md](../../AGENTS.md) (canonical pre-BUILD order).
 
 | Task | Agent |
 |------|--------|
-| Auth / RBAC | Per `STACK.md` — often Kinde Auth Specialist |
+| Auth / RBAC | Per `STACK.md` — **Kinde**, **Clerk**, or **Supabase** auth specialist |
+| Payments / billing / Stripe webhooks | Payments & Billing Specialist |
+| Active incident / outage | Incident Responder (or `/incident`) |
+| Retro / kit improvements | `/retro` → [retro-and-rules-feedback.md](../../docs/operations/retro-and-rules-feedback.md) |
 | Security review | Security Auditor |
 | Pentest | Penetration Tester |
 | Tests | Test Writer |
@@ -168,6 +180,9 @@ Steps **0–11** match [AGENTS.md](../../AGENTS.md) (canonical pre-BUILD order).
 | `git-and-pr.mdc` | All | Commits, PR checklist |
 | `performance-deps.mdc` | TS/Svelte | Perf, imports, deps |
 | `scaling.mdc` | Server, infra | Statelessness, pooling, caching, growth stages |
+| `webhooks.mdc` | Webhook routes | Signature verify, idempotency, replay protection |
+| `privacy.mdc` | `src/**`, schema | PII classification, logging, export/delete |
+| `docs-style.mdc` | Docs, agents, commands | Plain-English what/why/when headers |
 | `services-layer.mdc` | `src/**` | Services, routes, components |
 | `architecture.mdc` | `src/**` | Layers, build-then-extract |
 | `api-envelope.mdc` | `api/**` | JSON envelope |

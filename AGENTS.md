@@ -6,7 +6,7 @@
 
 **Prerequisites:** Active brief — see [docs/setup/README.md Step 4](docs/setup/README.md#step-4-plan-your-app-kickoff). Glossary: [setup README — Glossary](docs/setup/README.md#glossary).
 
-This template includes **34 Cursor agents** in [`.cursor/agents/`](.cursor/agents/README.md).
+This template includes **38 Cursor agents** in [`.cursor/agents/`](.cursor/agents/README.md).
 
 ## New project / greenfield
 
@@ -28,7 +28,7 @@ Requires **active** brief, **`build_ready`** manifest (when present), and per-fe
 | 3 | **Secrets & Environment Guardian** — env vars, secrets discipline | `.env.example` updates, validated env module |
 | 4 | **Route Scaffolder** — hardened routes (Zod, auth, rate limits) | Route/action/API files with auth + validation |
 | 5 | **LLM Security Specialist** — if using OpenAI/Anthropic | Quota/guard patterns in LLM module |
-| 6 | **Auth specialist** — per `docs/setup/artifacts/STACK.md` (e.g. Kinde Auth Specialist) | Auth middleware, protected routes, RBAC |
+| 6 | **Auth specialist** — per `STACK.md`: **Kinde**, **Clerk**, or **Supabase** auth agent | Auth middleware, protected routes, RBAC |
 | 7 | **Rate Limiter** — per `docs/setup/artifacts/rate-limits.yaml` | Limiter wiring on public endpoints |
 | 8 | **Input Validation Enforcer** — Zod at every boundary | Zod schemas at each boundary |
 | 9 | **Row Level Security** — multi-tenant tables | RLS policies + tests |
@@ -48,7 +48,10 @@ Extended workflow: [`.cursor/agents/README.md` — Recommended workflow](.cursor
 
 | Task | Agent |
 |------|--------|
-| Auth / RBAC | Per STACK.md — often Kinde Auth Specialist |
+| Auth / RBAC | Per STACK.md — **Kinde**, **Clerk**, or **Supabase** auth specialist |
+| Payments / billing / webhooks | Payments & Billing Specialist |
+| Active incident / outage | Incident Responder (or `/incident` command) |
+| Retro / REFLECT / kit improvements | `/retro` — [retro-and-rules-feedback.md](docs/operations/retro-and-rules-feedback.md) |
 | Security review | Security Auditor |
 | Pentest | Penetration Tester |
 | Tests | Test Writer |

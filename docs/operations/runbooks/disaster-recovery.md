@@ -8,6 +8,8 @@
 > **Reference profile:** Neon, DigitalOcean, Kinde steps below — substitute per [`docs/setup/artifacts/STACK.md`](../../setup/artifacts/STACK.md).  
 > **Breach vs outage?** Secret compromise → [incident-response.md](incident-response.md) §3a; region outage → this runbook.
 
+> **Cursor assist:** Open **Incident Responder** agent or `/incident` — it routes between incident-response and this runbook based on severity.
+
 **Ops index:** [operations/README.md](../README.md) · **New project:** [setup/README.md](../../setup/README.md).
 
 ---

@@ -25,9 +25,9 @@ Canonical map of security principles to brief sections, agents, rules, and CI. K
 | ID | Principle | Brief section | Rule | Agent(s) | CI / PR |
 |----|-----------|---------------|------|----------|---------|
 | G-AUTH-001 | Server-side session verification on protected routes | §8 Roles, §7 FR auth | `security-core.mdc` §1 | Route Scaffolder, Security Auditor | PR checklist |
-| G-AUTH-002 | Identity from verified token only — never user-supplied IDs alone | §8, §9 Data model | `security-core.mdc` §1–2 | Kinde Auth (conditional), Security Auditor | E2E when auth vendor configured |
+| G-AUTH-002 | Identity from verified token only — never user-supplied IDs alone | §8, §9 Data model | `security-core.mdc` §1–2 | Kinde / Clerk / Supabase auth agents (conditional), Security Auditor | E2E when auth vendor configured |
 | G-AUTHZ-001 | Ownership check on every mutation | §8 Permissions matrix | `security-core.mdc` §2 | Route Scaffolder, Security Auditor | PR checklist |
-| G-AUTHZ-002 | Admin role from verified token | §8 | `security-core.mdc` §2 | Kinde Auth (conditional) | — |
+| G-AUTHZ-002 | Admin role from verified token | §8 | `security-core.mdc` §2 | Auth specialist per STACK.md (conditional) | — |
 | G-VAL-001 | Schema validation at every boundary | §7 FR, §6 Journeys | `security-core.mdc` §3 | Input Validation Enforcer | `pnpm check`, lint |
 | G-DB-001 | Parameterised queries / ORM only | §9 Data model | `security-core.mdc` §4, `database.mdc` | DB Architect | — |
 | G-DB-002 | Least-privilege DB user; migrations only | §9, §15 Environments | `security-core.mdc` §4 | DB Architect | Release checklist |
@@ -49,6 +49,12 @@ Canonical map of security principles to brief sections, agents, rules, and CI. K
 | G-SCALE-001 | App tier stateless; shared state in external stores | §11 NFR | `scaling.mdc` §1 | Scaling Architect | PR checklist |
 | G-SCALE-002 | Pooled DB connections; pool budget documented | §11 NFR, §15 | `scaling.mdc` §2 | DB Architect, Scaling Architect | Release checklist §4 |
 | G-SCALE-003 | Load test before launch and stage transitions | §11 NFR | `scaling.mdc` §7 | Scaling Architect | Release checklist §4 |
+| G-PRIV-001 | Classify PII at schema design; no PII in logs | §9 Data model, §12 Security | `privacy.mdc` §1–2 | Data Privacy & GDPR | PR checklist |
+| G-PRIV-002 | Export and deletion paths for new PII stores | §9, §12 | `privacy.mdc` §4 | Data Privacy & GDPR | Release checklist |
+| G-WEBHOOK-001 | Verify webhook signature before parsing body | §7 FR integrations | `webhooks.mdc` §1 | Route Scaffolder, Payments & Billing | PR checklist |
+| G-WEBHOOK-002 | Idempotent webhook handlers; return 2xx on duplicate | §7 FR | `webhooks.mdc` §2–4 | Payments & Billing | Tests |
+| G-PAY-001 | Server-side price validation; never trust client amounts | §7 FR billing | `webhooks.mdc`, Payments agent | Payments & Billing | Threat model |
+| G-PAY-002 | PCI boundary — no card data in app; Stripe Checkout/Elements only | §7 FR, §12 | Payments agent | Payments & Billing | Release checklist |
 
 ---
 

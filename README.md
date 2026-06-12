@@ -22,7 +22,7 @@ Security-first dev kit for **any stack**.
 
 ```
 .cursor/rules/          ← AI coding rules (20 rule files + stack profiles)
-.cursor/agents/         ← 34 specialized agents
+.cursor/agents/         ← 38 specialized agents
 .github/                ← CI, CodeQL, Dependabot, issue + PR templates
 docs/setup/stack/
   scaffolds/            ← Per-profile manifest + files/ (bootstrap source)
@@ -77,6 +77,9 @@ Automated kickoff: [`docs/setup/kickoff/skills/`](docs/setup/kickoff/skills/READ
 | **Git & PRs** | `git-and-pr.mdc` | All | Conventional commits, review checklist |
 | **Performance** | `performance-deps.mdc` | TS/Svelte | Perf, imports, dependencies |
 | **Scaling** | `scaling.mdc` | Server, infra | Statelessness, pooling, caching, growth stages |
+| **Webhooks** | `webhooks.mdc` | Webhook routes | Signature verify, idempotency, replay protection |
+| **Privacy** | `privacy.mdc` | `src/**`, schema | PII classification, retention, export/delete |
+| **Docs style** | `docs-style.mdc` | Docs, agents, commands | Plain-English what/why/when headers |
 | **Services Layer** | `services-layer.mdc` | `src/**` | Routes, services, components, schemas |
 | **Architecture** | `architecture.mdc` | `src/**` | Layer table, build-then-extract |
 | **API Envelope** | `api-envelope.mdc` | `api/**` | `{ data }` / `{ error }` for `/api/v1/*` |
@@ -376,7 +379,7 @@ When publishing or updating this template:
 
 ## Agents
 
-**34 agents** in `.cursor/agents/`. Quick index: [AGENTS.md](AGENTS.md) · full catalog: [.cursor/agents/README.md](.cursor/agents/README.md).
+**38 agents** in `.cursor/agents/`. Quick index: [AGENTS.md](AGENTS.md) · full catalog: [.cursor/agents/README.md](.cursor/agents/README.md) · slash commands: [STARTER-KIT-COMMANDS.md](STARTER-KIT-COMMANDS.md#slash-commands-cursor-chat).
 
 **New project:** [docs/setup/README.md](docs/setup/README.md) → [full setup guide](docs/setup/guides/project-kickoff.md).
 

@@ -110,10 +110,23 @@ Any of:
 - Brief NFR targets documented (p95 latency, max error rate)
 - Optional: Neon branch for isolated load test data
 
-### k6 example (adjust URL and scenarios)
+### k6 smoke test (bundled in reference scaffold)
+
+The reference SvelteKit scaffold ships `scripts/load/smoke.js`. After bootstrap, run from your app folder:
+
+```bash
+# Install k6: https://k6.io/docs/get-started/installation/
+k6 run scripts/load/smoke.js
+# Or override URL:
+BASE_URL=https://staging.yourapp.com k6 run scripts/load/smoke.js
+```
+
+Source: [`docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/scripts/load/smoke.js`](../setup/stack/scaffolds/sveltekit-neon-kinde-do/files/scripts/load/smoke.js)
+
+<details>
+<summary>Inline example (if not using bundled scaffold)</summary>
 
 ```javascript
-// scripts/load/smoke.js — example; copy to consumer app
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
@@ -135,6 +148,8 @@ export default function () {
   sleep(1);
 }
 ```
+
+</details>
 
 ```bash
 # Install k6: https://k6.io/docs/get-started/installation/

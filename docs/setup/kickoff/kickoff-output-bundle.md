@@ -79,6 +79,8 @@ Before `status: active` on the brief:
 
 See also [`guardrails.md`](guardrails.md) MVE summary.
 
+**Example manifest:** [`../stack/kickoff-manifest.yaml.example`](../stack/kickoff-manifest.yaml.example) — copy to `docs/setup/artifacts/kickoff-manifest.yaml` in your project.
+
 ---
 
 ## Manifest schema (`kickoff-manifest.yaml`)

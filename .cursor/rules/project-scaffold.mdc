@@ -23,7 +23,7 @@ Stack is **user-defined** in `docs/setup/artifacts/STACK.md`. The tree below is 
 ```
 project-root/
 ├── .cursor/
-│   ├── agents/                         # 34 specialized agents (copy entire .cursor/ with governance kit)
+│   ├── agents/                         # 38 specialized agents (copy entire .cursor/ with governance kit)
 │   └── rules/                          # Cursor rules
 │       ├── README.md
 │       ├── builder-ethos.mdc

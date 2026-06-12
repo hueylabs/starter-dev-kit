@@ -358,7 +358,7 @@ Include **`project-kickoff.mdc`**, `builder-ethos`, `security-core`, `security` 
 | 3 | **Secrets & Environment Guardian** |
 | 4 | **Route Scaffolder** |
 | 5 | **LLM Security Specialist** — if LLM in scope |
-| 6 | **Kinde Auth Specialist** — if auth/RBAC changes |
+| 6 | **Auth specialist** (per `STACK.md`: Kinde, Clerk, or Supabase) — if auth/RBAC changes |
 | 7 | **Rate Limiter** |
 | 8 | **Input Validation Enforcer** |
 | 9 | **Row Level Security** — multi-tenant data |
@@ -371,7 +371,7 @@ Full table: [AGENTS.md](../../../AGENTS.md). Extended UI/async steps: [.cursor/a
 
 - Do not contradict **Decisions registry** (`D-xxx`) without explicit user approval.
 - Do not BUILD features outside brief P0 scope without scope change in the brief.
-- Sprint phases: [`builder-ethos.mdc`](../../../.cursor/rules/builder-ethos.mdc) — THINK → PLAN → BUILD → REVIEW → TEST → SHIP → REFLECT.
+- Sprint phases: [`builder-ethos.mdc`](../../../.cursor/rules/builder-ethos.mdc) — THINK → PLAN → BUILD → REVIEW → TEST → SHIP → REFLECT. After REFLECT, run [retro-and-rules-feedback.md](../../operations/retro-and-rules-feedback.md) or `/retro`.
 
 ---
 

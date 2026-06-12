@@ -79,6 +79,7 @@ Generate `stacks/react-vite-clerk-vercel.mdc` during stack-definition (split cli
 ## Security notes
 
 - **Never** authorize from client `useAuth()` alone — API must re-verify — G-AUTH-001
+- Auth agent: [**Clerk Auth Specialist**](../../../../.cursor/agents/clerk-auth.md)
 - Bearer/session verification on every `api/*` route — G-AUTHZ-001
 - Rate limit public `api/*` POST routes — G-RL-001
 

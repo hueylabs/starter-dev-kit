@@ -12,11 +12,12 @@ When you run `pnpm buildproject` (Step 5), the kit copies two folders into your 
 
 | What | Where | Plain meaning |
 |------|--------|----------------|
-| **34 agents** | `.cursor/agents/` | Specialists you **call when needed** — e.g. Route Scaffolder, Test Writer, Security Auditor |
-| **21 rules** | `.cursor/rules/` | Standards the AI **follows automatically** — security, TypeScript, testing, git, etc. |
+| **38 agents** | `.cursor/agents/` | Specialists you **call when needed** — e.g. Route Scaffolder, Test Writer, Security Auditor |
+| **24 rules** | `.cursor/rules/` | Standards the AI **follows automatically** — security, TypeScript, testing, git, etc. |
+| **7 slash commands** | `.cursor/commands/` | One-keystroke workflows — `/kickoff`, `/new-feature`, `/pre-launch-audit`, etc. |
 | **Stack profile** | `.cursor/rules/stacks/` | Extra rules for *your* stack (from `STACK.md`) — auth SDK, rate limits, hosting |
 
-**You do not need to read all 34 agents or 21 rules on Day 1.** Step 4 uses **Project Kickoff**; Step 6 uses a short agent list per feature. Full catalogs: [AGENTS.md](../../AGENTS.md) · [Rules quick reference](../../README.md#cursor-rules--quick-reference).
+**You do not need to read all 38 agents or 24 rules on Day 1.** Step 4 uses **Project Kickoff**; Step 6 uses a short agent list per feature. Full catalogs: [AGENTS.md](../../AGENTS.md) · [Rules quick reference](../../README.md#cursor-rules--quick-reference) · [Slash commands](../../STARTER-KIT-COMMANDS.md#slash-commands-cursor-chat).
 
 | Step | Task | You are done when… |
 |------|------|---------------------|
@@ -204,7 +205,7 @@ Then **File → Open Folder…** → open **my-saas** for Step 6.
 
 ### What this command does
 
-1. Copies **`.cursor/`** (34 agents + 21 rules), **`.github/`**, **`docs/`**, **`scripts/`**, and other governance files
+1. Copies **`.cursor/`** (38 agents + 24 rules + 7 commands), **`.github/`**, **`docs/`**, **`scripts/`**, and other governance files
 2. Checks kickoff is complete — **stops with a to-do list if not**
 3. Creates your app skeleton from the profile in `STACK.md`
 
@@ -301,7 +302,7 @@ Full guide: [guides/github-repo-security-setup.md](guides/github-repo-security-s
 
 **How:** Open an agent from Cursor’s agent picker, name the P0 feature, and point it at your brief and threat model paths.
 
-Step 6 uses **11 agents per feature** (the security-first path). The kit has **34 agents** total — use others when needed (e.g. **Component Library Builder** for UI, **Penetration Tester** before launch). Full list: [AGENTS.md](../../AGENTS.md) · [`.cursor/agents/README.md`](../../.cursor/agents/README.md) · Guardrails: [kickoff/guardrails.md](kickoff/guardrails.md)
+Step 6 uses **11 agents per feature** (the security-first path). The kit has **38 agents** total — use others when needed (e.g. **Component Library Builder** for UI, **Penetration Tester** before launch). Full list: [AGENTS.md](../../AGENTS.md) · [`.cursor/agents/README.md`](../../.cursor/agents/README.md) · Guardrails: [kickoff/guardrails.md](kickoff/guardrails.md)
 
 ### Also do in parallel (does not block Step 6)
 
@@ -326,7 +327,7 @@ Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--p
 
 ### Rules vs agents (when to care)
 
-| | **Rules** (21 files) | **Agents** (34 specialists) |
+| | **Rules** (24 topic files) | **Agents** (38 specialists) |
 |--|----------------------|------------------------------|
 | **What** | Coding standards baked into every chat | Task-focused helpers you open on purpose |
 | **Where** | `.cursor/rules/` | `.cursor/agents/` |
@@ -364,6 +365,10 @@ Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--p
 | **Guardrails** | Security rules referenced by ID; traceable across brief, agents, and CI |
 | **IDOR** | Insecure Direct Object Reference — accessing someone else's data by guessing an ID without an ownership check |
 | **RTO / RPO** | Recovery Time Objective (how fast to restore) / Recovery Point Objective (how much data loss is acceptable) |
+| **Slash command** | One-keystroke Cursor workflow in `.cursor/commands/` — type `/` in chat (e.g. `/kickoff`, `/new-feature`) |
+| **Idempotency** | Safe to run twice — duplicate webhook or retry must not double-charge or duplicate side effects |
+| **Post-mortem** | Blameless incident review — timeline, root cause, action items (within 48h of resolution) |
+| **PCI** | Payment Card Industry rules — never store card numbers in your app; use Stripe Checkout/Elements |
 
 ### Folder layout
 

@@ -277,6 +277,8 @@ this plan must be confirmed before proceeding.
 - What would be done differently?
 - Any patterns worth encoding as a rule?
 
+Follow the lightweight process in [`docs/operations/retro-and-rules-feedback.md`](../../docs/operations/retro-and-rules-feedback.md) or invoke `/retro` in Cursor chat.
+
 ### Phase transitions
 
 The AI must not skip ahead. If asked to "just implement it quickly" during the

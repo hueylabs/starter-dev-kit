@@ -385,9 +385,52 @@ Guide: [starterkit-sync.md](docs/setup/guides/starterkit-sync.md).
 
 ---
 
+## Slash commands (Cursor chat)
+
+**What:** One-keystroke workflows in `.cursor/commands/` — type `/` in Cursor chat to pick a command.
+
+**When:** Anytime you would otherwise hunt through docs for the right agent sequence.
+
+**Why:** Documented workflows only help if they are one keystroke away.
+
+| Command | What it does | When to use |
+|---------|--------------|-------------|
+| `/kickoff` | Project kickoff interview → living artifacts | Before first `pnpm buildproject` |
+| `/new-feature` | AGENTS.md steps 0–11 security-first BUILD | Each P0 feature after `build_ready` |
+| `/pre-launch-audit` | Pre-Launch Tri-Audit on staging | Before first public launch |
+| `/release-check` | Release checklist + PR security gates | Before production merge |
+| `/sync-kit` | Pull upstream kit governance | After app is shipped; kit updates |
+| `/incident` | Incident Responder → runbooks | Active security incident or outage |
+| `/retro` | REFLECT phase → kit improvements | After feature ships or sprint ends |
+
+Files: [`.cursor/commands/`](.cursor/commands/)
+
+---
+
+## Cursor hooks (secret-leak guard)
+
+**What:** `.cursor/hooks.json` runs Gitleaks on `git commit`, `git push`, and `git add` shell commands from the agent — blocks commits if staged secrets are detected.
+
+**When:** Automatically when the AI runs git commands in Cursor. Complements Husky pre-commit (if installed).
+
+**Why:** Husky is optional after bootstrap; this hook catches secrets even when Husky is not set up.
+
+| Item | Detail |
+|------|--------|
+| Config | [`.cursor/hooks.json`](.cursor/hooks.json) |
+| Script | [`.cursor/hooks/secret-leak-guard.sh`](.cursor/hooks/secret-leak-guard.sh) |
+| Requires | `gitleaks` on PATH (`brew install gitleaks`) |
+| Disable | Remove or edit `.cursor/hooks.json` in your project |
+
+If Gitleaks is not installed, the hook asks for approval instead of blocking silently.
+
+---
+
 ## Pre-launch audit (before real users)
 
 **When:** Staging is deployed and you are close to first public launch.
+
+**Quick path:** Type `/pre-launch-audit` in Cursor chat, or open **Pre-Launch Tri-Audit** agent directly.
 
 **Where:** Cursor for the audit; terminal for report files and quick checks.
 

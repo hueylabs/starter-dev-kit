@@ -118,6 +118,6 @@ Install governance kit → kickoff → bootstrap (`pnpm bootstrap`) → BUILD pe
 | Doc | Purpose |
 |-----|---------|
 | [README.md](../README.md) | Kit overview, rules catalog, supply chain |
-| [AGENTS.md](../AGENTS.md) | 34 agents, security-first feature workflow |
+| [AGENTS.md](../AGENTS.md) | 38 agents, security-first feature workflow, slash commands |
 | [SECURITY.md](../SECURITY.md) | Responsible disclosure |
 | [CHANGELOG.md](../CHANGELOG.md) | Template release history |

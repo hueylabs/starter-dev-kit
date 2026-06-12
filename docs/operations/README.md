@@ -9,6 +9,7 @@ Ongoing ops after greenfield setup. **New project setup** lives in [setup/README
 | Doc | When to use |
 |-----|-------------|
 | [pr-security-gates.md](pr-security-gates.md) | Every PR and release — what CI automates vs manual checkboxes |
+| [retro-and-rules-feedback.md](retro-and-rules-feedback.md) | After each feature/sprint — REFLECT phase; feed kit improvements |
 | [quarterly-rules-review.md](quarterly-rules-review.md) | Quarterly — review `.cursor/rules/`, agents, and security docs |
 | [tabletop-exercise.md](tabletop-exercise.md) | Every 6 months — incident response drill |
 | [accessibility-testing.md](accessibility-testing.md) | Before release — a11y test strategy (axe, Playwright) |
@@ -27,6 +28,8 @@ Production incident and recovery playbooks. Fill in contacts and service-specifi
 |---------|---------|
 | [incident-response.md](runbooks/incident-response.md) | Security incidents — severity, containment, GDPR 72h, post-mortem |
 | [disaster-recovery.md](runbooks/disaster-recovery.md) | RTO/RPO, DB restore, platform rollback |
+
+**During an active incident:** Open **Incident Responder** agent or `/incident` in Cursor chat — it walks these runbooks step-by-step.
 
 **Related:** [privacy/gdpr-lifecycle.md](../privacy/gdpr-lifecycle.md) · [release-checklist.mdc](../../.cursor/rules/release-checklist.mdc) · [audits/_template.md](../audits/_template.md) · [pentest-reports/_template.md](../pentest-reports/_template.md)
 

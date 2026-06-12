@@ -50,6 +50,9 @@
 | [`git-and-pr.mdc`](git-and-pr.mdc) | All | Conventional commits, PR checklist |
 | [`performance-deps.mdc`](performance-deps.mdc) | TS/Svelte | Perf, dependencies |
 | [`scaling.mdc`](scaling.mdc) | Server, infra | Statelessness, pooling, load tests |
+| [`webhooks.mdc`](webhooks.mdc) | Webhook routes | Signature verify, idempotency |
+| [`privacy.mdc`](privacy.mdc) | `src/**`, schema | PII, retention, export/delete |
+| [`docs-style.mdc`](docs-style.mdc) | Docs, agents, commands | Plain-English what/why/when |
 | [`llm.mdc`](llm.mdc) | LLM paths | Quotas, guards, streaming |
 | [`staging-parity.mdc`](staging-parity.mdc) | CI/infra | Staging = prod security posture |
 | [`coding-standards.mdc`](coding-standards.mdc) | TS/Svelte | Index → topic rules above |
@@ -70,7 +73,7 @@
 
 Vendor-specific implementation of security-core (auth SDK, rate limits, `$env`, hosting). See [`stacks/README.md`](stacks/README.md).
 
-**Count:** 21 topic rules + stack profiles (not 21 total files — profiles are additional).
+**Count:** 24 topic rules + stack profiles (not 24 total files — profiles are additional).
 
 ---
 

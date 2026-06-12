@@ -48,6 +48,8 @@ Positive, negative, and follow-up work.
 
 Full template: **Documentation Writer** agent ([`.cursor/agents/docs-writer.md`](../../.cursor/agents/docs-writer.md) §3).
 
+**Worked example:** [`001-kinde-auth.md`](001-kinde-auth.md) (reference profile `sveltekit-neon-kinde-do`).
+
 ---
 
 ## Status

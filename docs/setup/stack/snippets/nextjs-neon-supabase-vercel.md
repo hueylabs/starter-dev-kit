@@ -7,3 +7,5 @@
 | RLS | Supabase policies — **Row Level Security** agent |
 
 Stack rule: `.cursor/rules/stacks/nextjs-neon-supabase-vercel.mdc`
+
+Agents: **Supabase Auth Specialist**, **Row Level Security** (RLS policies).

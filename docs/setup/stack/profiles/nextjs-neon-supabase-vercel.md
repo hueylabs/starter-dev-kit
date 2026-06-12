@@ -73,6 +73,7 @@ Generate `stacks/nextjs-neon-supabase-vercel.mdc` during stack-definition.
 ## Security notes
 
 - Prefer RLS + server `auth.getUser()` — do not trust client session alone — G-AUTH-001
+- Auth agent: [**Supabase Auth Specialist**](../../../../.cursor/agents/supabase-auth.md)
 - Service role bypasses RLS — use only in admin jobs, never in user request path — G-AUTHZ-001
 - Document data residency in brief §10 if EU users — Supabase region choice
 

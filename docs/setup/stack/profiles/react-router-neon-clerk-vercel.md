@@ -81,6 +81,7 @@ Validate with Zod in `env.server.ts` — fail fast at startup.
 ## Security notes
 
 - Auth in **loaders and actions**, not only in components — G-AUTH-001
+- Auth agent: [**Clerk Auth Specialist**](../../../../.cursor/agents/clerk-auth.md)
 - CSRF on cookie-authenticated POST actions — validate Origin — G-CSRF-001
 - Parameterised DB access only — G-DB-001
 

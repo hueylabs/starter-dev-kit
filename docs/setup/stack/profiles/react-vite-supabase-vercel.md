@@ -76,6 +76,7 @@ Generate `stacks/react-vite-supabase-vercel.mdc` during stack-definition.
 
 - RLS is defence-in-depth, not a substitute for app-level checks on complex mutations
 - Session refresh handled by Supabase client; still validate user id server-side on Edge paths — G-AUTH-001
+- Auth agent: [**Supabase Auth Specialist**](../../../../.cursor/agents/supabase-auth.md)
 
 ---
 

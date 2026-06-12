@@ -23,6 +23,7 @@
 - [ ] Agent descriptions match Cursor agent picker format
 - [ ] No contradictory patterns vs rules
 - [ ] New recurring tasks → new agent or update existing
+- [ ] Roll up [retro-and-rules-feedback.md](retro-and-rules-feedback.md) themes from the quarter — file kit PRs for top friction points
 
 ## 3. CI / GitHub
 

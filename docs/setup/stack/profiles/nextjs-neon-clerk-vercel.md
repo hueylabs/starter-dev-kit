@@ -77,6 +77,7 @@ Generate `stacks/nextjs-neon-clerk-vercel.mdc` during stack-definition (never pu
 ## Security notes
 
 - Clerk session verified server-side in Server Components, actions, and route handlers — G-AUTH-001
+- Auth agent: [**Clerk Auth Specialist**](../../../../.cursor/agents/clerk-auth.md)
 - No SQL string interpolation — Drizzle only — G-DB-001
 - CSRF: Next.js Server Actions + Origin checks on cookie mutations — G-CSRF-001
 

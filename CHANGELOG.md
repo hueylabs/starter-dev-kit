@@ -5,6 +5,14 @@ All notable changes to this template package are documented here.
 ## [Unreleased]
 
 ### Added
+- **Cursor slash commands** — `.cursor/commands/` (`/kickoff`, `/new-feature`, `/pre-launch-audit`, `/release-check`, `/sync-kit`, `/incident`, `/retro`); documented in `STARTER-KIT-COMMANDS.md`
+- **Auth specialist agents** — `clerk-auth.md`, `supabase-auth.md` (alongside Kinde); AGENTS.md step 6 routes per `STACK.md`
+- **Payments & Billing Specialist** — Stripe checkout, subscriptions, webhooks; guardrails G-PAY-*
+- **Incident Responder** — drives incident-response and disaster-recovery runbooks; `/incident` command
+- **Rules:** `webhooks.mdc` (G-WEBHOOK-*), `privacy.mdc` (G-PRIV-*), `docs-style.mdc` (plain-English what/why/when)
+- **REFLECT process** — `docs/operations/retro-and-rules-feedback.md`; linked from `builder-ethos.mdc`
+- **Example artifacts** — `docs/decisions/001-kinde-auth.md`, `docs/setup/stack/kickoff-manifest.yaml.example`, bundled `scripts/load/smoke.js` (k6)
+- **Cursor hooks** — `.cursor/hooks.json` secret-leak guard (Gitleaks on git commit/push/add)
 - **Pre-Launch Tri-Audit agents** — `pre-launch-tri-audit`, `legal-compliance-auditor`, `competitor-critic`; `docs/audits/_template.md`; default pre-launch gate in `AGENTS.md` and `release-checklist.mdc` §2b
 - **Scaling support** — `scaling-architect` agent, `.cursor/rules/scaling.mdc`, `docs/operations/scaling.md`; stack profile §16 extension
 - **`STARTER-KIT-COMMANDS.md`** — plain-English command reference for new builders
@@ -45,7 +53,8 @@ All notable changes to this template package are documented here.
 
 - **Socket CLI CI docs** — README clarifies supply-chain job skips Socket CLI scan with a warning when `SOCKET_SECURITY_API_KEY` is unset (recommended, not blocking)
 - **Bootstrap/sync scripts** — `apply-manifest.py` copies `scripts/setup/`; `sync-starterkit.sh` syncs `docs/audits/` and `scripts/setup/`; `check-kickoff-gate.py` minimal YAML fallback without PyYAML
-- **Rules index** — 21 topic rules (added `scaling.mdc`); `_profile-template.mdc` `globs: []` so template does not auto-apply; stack profile activation note in `stacks/README.md`
+- **Rules index** — 24 topic rules (added `webhooks.mdc`, `privacy.mdc`, `docs-style.mdc`); `_profile-template.mdc` `globs: []` so template does not auto-apply; stack profile activation note in `stacks/README.md`
+- **Agent catalog** — 38 agents (added Clerk/Supabase auth, Payments & Billing, Incident Responder)
 - **Pre-launch ship path** — Step 7 and `project-kickoff.md` §10 default to Pre-Launch Tri-Audit; `pr-security-gates.md` §2b gate added
 
 ## [1.6.0] — 2026-05-21

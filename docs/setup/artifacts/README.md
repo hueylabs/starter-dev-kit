@@ -25,7 +25,7 @@ These paths are **created at kickoff** in your app repo. In the kit repo they do
 |-------------|---------------------|
 | `project-brief/project-brief.md` | [`project-brief/_template.md`](project-brief/_template.md) |
 | `STACK.md` | [`../stack/STACK.md.example`](../stack/STACK.md.example) |
-| `kickoff-manifest.yaml` | Schema in [`kickoff-output-bundle.md`](../kickoff/kickoff-output-bundle.md#manifest-schema-kickoff-manifestyaml) |
+| `kickoff-manifest.yaml` | Schema in [`kickoff-output-bundle.md`](../kickoff/kickoff-output-bundle.md#manifest-schema-kickoff-manifestyaml) · example: [`../stack/kickoff-manifest.yaml.example`](../stack/kickoff-manifest.yaml.example) |
 | `rate-limits.yaml` | Example in [`kickoff-output-bundle.md`](../kickoff/kickoff-output-bundle.md) |
 | `threat-models/<feature>.md` | [`threat-models/_template.md`](threat-models/_template.md) |
 | `plans/<project>-build-plan.md` | [`plans/_template.md`](plans/_template.md) |
@@ -56,4 +56,4 @@ Commit artifacts to your app repo. They are the source of truth for agents, CI g
 
 - [setup/README.md](../README.md) — Steps 1–7 walkthrough
 - [kickoff/kickoff-output-bundle.md](../kickoff/kickoff-output-bundle.md) — full artifact contract
-- [decisions/](../../decisions/README.md) — ADRs linked from brief `D-xxx` rows
+- [decisions/](../../decisions/README.md) — ADRs linked from brief `D-xxx` rows (example: [`001-kinde-auth.md`](../../decisions/001-kinde-auth.md))

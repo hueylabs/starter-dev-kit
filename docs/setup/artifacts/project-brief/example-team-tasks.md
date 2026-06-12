@@ -440,7 +440,7 @@ Feature STRIDE: `docs/setup/artifacts/threat-models/` per board, members, cards 
 | Stack profile | `STACK.md` | Active (example) |
 | Project brief | `docs/setup/artifacts/project-brief/project-brief.md` | This example |
 | Threat models | `docs/setup/artifacts/threat-models/boards.md` (planned) | Not started |
-| ADRs | `docs/decisions/001-kinde-auth.md` (planned) | Optional |
+| ADRs | [`docs/decisions/001-kinde-auth.md`](../../decisions/001-kinde-auth.md) | Example ADR for Kinde auth choice |
 | GDPR lifecycle | `docs/privacy/gdpr-lifecycle.md` | Template copy |
 
 ---
