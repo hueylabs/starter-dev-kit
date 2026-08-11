@@ -20,7 +20,7 @@ Before auditing, confirm scope. If unclear, ask **one question** (`builder-ethos
 **Rules:**
 
 - **Read-only** — do not modify code, send emails, create accounts, or incur API costs.
-- Review `docs/setup/artifacts/project-brief/project-brief.md` for audience, P0 scope, and accepted risks (§16).
+- Review `docs/setup/_artifacts/project-brief/project-brief.md` for audience, P0 scope, and accepted risks (§16).
 - Default jurisdiction assumptions: UK GDPR + UK Data Protection Act when brief is silent; flag when US minors (COPPA) or EU-specific rules may apply.
 - Never claim findings are definitive legal conclusions — frame as "exposure if challenged" or "common regulator expectation."
 

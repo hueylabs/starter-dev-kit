@@ -13,7 +13,7 @@ description = "CI env fallbacks use GitHub Secrets; inline values are documented
 paths = [
   '''^\.github/workflows/ci\.yml$''',
   '''^scripts/ci/scaffold-smoke\.sh$''',
-  '''^docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/tests/''',
+  '''^docs/setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/files/tests/''',
 ]
 
 [[allowlists]]
@@ -33,5 +33,5 @@ paths = [
   '''^\.env\.example$''',
   '''^docs/examples/''',
   '''^tests/fixtures/''',
-  '''^docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/tests/fixtures/''',
+  '''^docs/setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/files/tests/fixtures/''',
 ]

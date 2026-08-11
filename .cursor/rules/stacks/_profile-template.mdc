@@ -6,8 +6,8 @@ alwaysApply: false
 
 # Stack profile: <profile-name>
 
-Active when `docs/setup/artifacts/STACK.md` `profile` is `<profile-name>`.
-Universal MUSTs: `security-core.mdc`. Registry: `docs/setup/kickoff/guardrails.md`.
+Active when `docs/setup/_artifacts/STACK.md` `profile` is `<profile-name>`.
+Universal MUSTs: `security-core.mdc`. Registry: `docs/setup/_resources/source/guardrails.md`.
 
 ---
 
@@ -61,7 +61,7 @@ Universal MUSTs: `security-core.mdc`. Registry: `docs/setup/kickoff/guardrails.m
 
 ## 9. RATE LIMITING
 
-<!-- Store from STACK.md; implement tiers from docs/setup/artifacts/rate-limits.yaml -->
+<!-- Store from STACK.md; implement tiers from docs/setup/_artifacts/rate-limits.yaml -->
 
 ---
 

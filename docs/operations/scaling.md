@@ -5,7 +5,7 @@
 > **When:** Fill the worksheet **before first launch**; revisit at each stage transition or major traffic event.  
 > **Why:** A second app instance cannot share in-memory state — planning early avoids outages when you scale horizontally.
 
-Growth-stage guide for scaling from **1 to 1,000,000+** users. Stack-agnostic rules: [`.cursor/rules/scaling.mdc`](../../.cursor/rules/scaling.mdc). Vendor specifics: `docs/setup/artifacts/STACK.md` profile doc § Scaling.
+Growth-stage guide for scaling from **1 to 1,000,000+** users. Stack-agnostic rules: [`.cursor/rules/scaling.mdc`](../../.cursor/rules/scaling.mdc). Vendor specifics: `docs/setup/_artifacts/STACK.md` profile doc § Scaling.
 
 **Agent:** **Scaling Architect** · **Related:** [incident-response.md](runbooks/incident-response.md) · [release-checklist.mdc](../../.cursor/rules/release-checklist.mdc) §4
 
@@ -121,7 +121,7 @@ k6 run scripts/load/smoke.js
 BASE_URL=https://staging.yourapp.com k6 run scripts/load/smoke.js
 ```
 
-Source: [`docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/scripts/load/smoke.js`](../setup/stack/scaffolds/sveltekit-neon-kinde-do/files/scripts/load/smoke.js)
+Source: [`docs/setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/files/scripts/load/smoke.js`](../setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/files/scripts/load/smoke.js)
 
 <details>
 <summary>Inline example (if not using bundled scaffold)</summary>
@@ -177,7 +177,7 @@ If latency or errors spike under load:
 
 | Profile | See |
 |---------|-----|
-| `sveltekit-neon-kinde-do` | [profiles/sveltekit-neon-kinde-do.md](../setup/stack/profiles/sveltekit-neon-kinde-do.md) § Scaling |
+| `sveltekit-neon-kinde-do` | [profiles/sveltekit-neon-kinde-do.md](../setup/_resources/stack/profiles/sveltekit-neon-kinde-do.md) § Scaling |
 | Vercel + Neon profiles | Pooler URL, Fluid Compute, function concurrency |
 | Supabase profiles | Supavisor pooler, connection modes |
 | `governance-only` | `scaling.mdc` only until app stack chosen |

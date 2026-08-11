@@ -12,9 +12,9 @@ alwaysApply: false
 ## Stack-agnostic baseline (implementation: `STACK.md` + Payments & Billing agent)
 
 For vendor-specific signature formats (Stripe, Kinde, Resend, GitHub), read
-`docs/setup/artifacts/STACK.md` and the matching profile snippets.
+`docs/setup/_artifacts/STACK.md` and the matching profile snippets.
 Agent: **Payments & Billing Specialist** for Stripe; **Route Scaffolder** for wiring.
-Guardrails: [`docs/setup/kickoff/guardrails.md`](../../docs/setup/kickoff/guardrails.md) G-WEBHOOK-*.
+Guardrails: [`docs/setup/_resources/source/guardrails.md`](../../docs/setup/_resources/source/guardrails.md) G-WEBHOOK-*.
 
 ---
 

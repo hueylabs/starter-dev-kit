@@ -8,7 +8,7 @@ alwaysApply: true
 ## Stack-agnostic baseline (implementation: `STACK.md` + `.cursor/rules/stacks/`)
 
 For vendor-specific patterns (auth provider, ORM, hosting, rate-limit store), read
-Living file: `docs/setup/artifacts/STACK.md` (template: [`STACK.md.example`](../../docs/setup/stack/STACK.md.example)) and the matching profile under `.cursor/rules/stacks/`. Guardrails: [`docs/setup/kickoff/guardrails.md`](../../docs/setup/kickoff/guardrails.md).
+Living file: `docs/setup/_artifacts/STACK.md` (template: [`STACK.md.example`](../../docs/setup/_resources/stack/STACK.md.example)) and the matching profile under `.cursor/rules/stacks/`. Guardrails: [`docs/setup/_resources/source/guardrails.md`](../../docs/setup/_resources/source/guardrails.md).
 
 ---
 
@@ -212,8 +212,8 @@ Produce a lightweight threat model before implementing:
 - Any new external integration
 - Any change to auth or authorisation logic
 
-Use STRIDE. Copy [`docs/setup/artifacts/threat-models/_template.md`](../../docs/setup/artifacts/threat-models/_template.md)
-to `docs/setup/artifacts/threat-models/<feature>.md`. Use the **Threat Modeller** agent.
+Use STRIDE. Copy [`docs/setup/_artifacts/threat-models/_template.md`](../../docs/setup/_artifacts/threat-models/_template.md)
+to `docs/setup/_artifacts/threat-models/<feature>.md`. Use the **Threat Modeller** agent.
 
 The STRIDE table must include **Category**, **Mitigation**, and **Residual risk**.
 

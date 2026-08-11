@@ -26,13 +26,13 @@ class KickoffGateTests(unittest.TestCase):
 
     def _kit(self, brief_status: str = "draft", with_stack: bool = True) -> Path:
         root = Path(tempfile.mkdtemp())
-        (root / "docs/setup/artifacts/project-brief").mkdir(parents=True)
-        (root / "docs/setup/artifacts/project-brief/project-brief.md").write_text(
+        (root / "docs/setup/_artifacts/project-brief").mkdir(parents=True)
+        (root / "docs/setup/_artifacts/project-brief/project-brief.md").write_text(
             f"---\nstatus: {brief_status}\n---\n\n# Brief\n",
             encoding="utf-8",
         )
         if with_stack:
-            (root / "docs/setup/artifacts/STACK.md").write_text(
+            (root / "docs/setup/_artifacts/STACK.md").write_text(
                 "profile: sveltekit-neon-kinde-do\n",
                 encoding="utf-8",
             )
@@ -48,7 +48,7 @@ class KickoffGateTests(unittest.TestCase):
         kit = self._kit("active")
         errors = self.mod.check_gate(kit, "sveltekit-neon-kinde-do", "scaffold")
         self.assertEqual(errors, [])
-        self.assertFalse((kit / "docs/setup/artifacts/rate-limits.yaml").exists())
+        self.assertFalse((kit / "docs/setup/_artifacts/rate-limits.yaml").exists())
 
     def test_build_requires_rate_limits_and_build_ready(self) -> None:
         kit = self._kit("active")

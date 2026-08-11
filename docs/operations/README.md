@@ -37,4 +37,4 @@ Production incident and recovery playbooks. Fill in contacts and service-specifi
 
 ## Sync from upstream
 
-Kit maintainers and consumer repos: [setup/guides/starterkit-sync.md](../setup/guides/starterkit-sync.md) — pull governance, CI, and ops doc updates from starter-dev-kit.
+Kit maintainers and consumer repos: [setup/_resources/guides/starterkit-sync.md](../setup/_resources/guides/starterkit-sync.md) — pull governance, CI, and ops doc updates from starter-dev-kit.

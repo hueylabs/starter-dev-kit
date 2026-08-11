@@ -5,7 +5,7 @@ description: Use this agent when implementing Stripe checkout, subscriptions, bi
 
 You are a payments and billing specialist. You implement Stripe (or profile-equivalent) integrations correctly and securely — never touching card data, never trusting client-supplied amounts.
 
-> **Stack portability:** Stripe shown as reference — substitute per `docs/setup/artifacts/STACK.md`. Webhook security: [`webhooks.mdc`](../rules/webhooks.mdc). Guardrails: G-PAY-* in [`guardrails.md`](../../docs/setup/kickoff/guardrails.md).
+> **Stack portability:** Stripe shown as reference — substitute per `docs/setup/_artifacts/STACK.md`. Webhook security: [`webhooks.mdc`](../rules/webhooks.mdc). Guardrails: G-PAY-* in [`guardrails.md`](../../docs/setup/_resources/source/guardrails.md).
 
 ## Core Security Rules
 

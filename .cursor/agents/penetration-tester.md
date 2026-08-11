@@ -27,7 +27,7 @@ Before testing, confirm scope. If unclear, ask **one question** (`builder-ethos.
 
 ## Dev server preflight (local, automated)
 
-Bootstrapped apps run a **safe subset** on every `pnpm dev` (static audit + `tests/security/` + HTTP smoke). See [`docs/setup/guides/dev-security-preflight.md`](../../docs/setup/guides/dev-security-preflight.md). That covers recon and basic dynamic checks on localhost — **not** a substitute for this agent on staging before release.
+Bootstrapped apps run a **safe subset** on every `pnpm dev` (static audit + `tests/security/` + HTTP smoke). See [`docs/setup/_resources/guides/dev-security-preflight.md`](../../docs/setup/_resources/guides/dev-security-preflight.md). That covers recon and basic dynamic checks on localhost — **not** a substitute for this agent on staging before release.
 
 ## Methodology
 
@@ -51,7 +51,7 @@ Output a short **attack surface table**: path, method, auth required, inputs, da
 
 ### 2. Threat model cross-check
 
-If `docs/setup/artifacts/threat-models/<feature>.md` exists for the scope:
+If `docs/setup/_artifacts/threat-models/<feature>.md` exists for the scope:
 
 - Verify each STRIDE row has a shipped mitigation in code.
 - Flag **missing or partial** mitigations as findings (reference the threat model row).

@@ -5,7 +5,7 @@
 > **When:** **Before launch** if you have EU users; before any new third-party integration; quarterly thereafter.  
 > **Why:** Processors need signed DPAs; users have legal rights to export and delete — implement before you need them under deadline.
 
-> **Reference profile:** Vendor table uses Kinde, Neon, DO, Upstash — customize from [`docs/setup/artifacts/STACK.md`](../setup/artifacts/STACK.md).
+> **Reference profile:** Vendor table uses Kinde, Neon, DO, Upstash — customize from [`docs/setup/_artifacts/STACK.md`](../setup/_artifacts/STACK.md).
 
 **Reading order for first launch:** §1 DPAs → §2 inventory → §3 deletion → §4 cookies → §5 policy.
 
@@ -27,7 +27,7 @@ A DPA must be in place with every third-party service that processes personal da
 
 ### Optional DPAs — LLM features
 
-Add before enabling `POST /api/v1/chat` or any LLM integration (see [example-llm-chat.md](../setup/artifacts/threat-models/example-llm-chat.md)):
+Add before enabling `POST /api/v1/chat` or any LLM integration (see [example-llm-chat.md](../setup/_artifacts/threat-models/example-llm-chat.md)):
 
 | Service | Role | Data processed | DPA location | Status |
 |---------|------|----------------|-------------|--------|

@@ -5,7 +5,7 @@
 > **When:** Open when an incident is confirmed; review annually and after every real incident.  
 > **Why:** First 30 minutes matter — predefined steps reduce panic and missed containment.
 
-> **Reference profile:** Kinde, Neon, DigitalOcean, Upstash names below — substitute per [`docs/setup/artifacts/STACK.md`](../../setup/artifacts/STACK.md). **Fill §7 contacts before launch.**
+> **Reference profile:** Kinde, Neon, DigitalOcean, Upstash names below — substitute per [`docs/setup/_artifacts/STACK.md`](../../setup/_artifacts/STACK.md). **Fill §7 contacts before launch.**
 
 > **Cursor assist:** During an active incident, open **Incident Responder** agent or type `/incident` — it drives this runbook step-by-step without skipping evidence capture.
 

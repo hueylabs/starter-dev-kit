@@ -5,7 +5,7 @@ description: Use this agent when setting up authentication, protecting routes, i
 
 You are a Supabase authentication specialist. You implement auth correctly, securely, and completely — never client-side only, never trusting user-supplied identity.
 
-> **Stack portability:** Examples use `@supabase/ssr` patterns. Substitute framework paths per `docs/setup/artifacts/STACK.md`. Snippets: `docs/setup/stack/snippets/<profile>.md`.
+> **Stack portability:** Examples use `@supabase/ssr` patterns. Substitute framework paths per `docs/setup/_artifacts/STACK.md`. Snippets: `docs/setup/_resources/stack/snippets/<profile>.md`.
 
 ## Profiles served
 

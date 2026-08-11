@@ -13,7 +13,7 @@
 ## Prerequisites
 
 - Your app repo has a `starterkit` git remote pointing at the kit repository
-- You have reviewed [docs/setup/guides/starterkit-sync.md](../../docs/setup/guides/starterkit-sync.md)
+- You have reviewed [docs/setup/_resources/guides/starterkit-sync.md](../../docs/setup/_resources/guides/starterkit-sync.md)
 
 ---
 

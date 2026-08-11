@@ -11,7 +11,7 @@ You are a supply chain security specialist. You evaluate every dependency for ri
 2. Install only through Socket Firewall: `sfw pnpm add <package>` (install `sfw` once: `npm install -g sfw`). Never plain `pnpm add` for new direct deps.
 3. Run `pnpm approve-builds` if pnpm prompts; commit `pnpm-lock.yaml` with `pnpm-workspace.yaml` / `package.json` together.
 
-See `docs/setup/guides/socket-firewall.md`.
+See `docs/setup/_resources/guides/socket-firewall.md`.
 
 ## Evaluation Framework
 

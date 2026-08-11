@@ -6,9 +6,9 @@ alwaysApply: false
 
 # Stack profile: governance-only
 
-Active when [`docs/setup/artifacts/STACK.md`](../../../docs/setup/stack/STACK.md.example) `profile` is `governance-only`.
+Active when [`docs/setup/_artifacts/STACK.md`](../../../docs/setup/_resources/stack/STACK.md.example) `profile` is `governance-only`.
 
-Use while the project has **no app code yet**, or when the stack is declared at kickoff but the framework is bootstrapped separately. Universal MUSTs: `security-core.mdc`. Registry: `docs/setup/kickoff/guardrails.md`.
+Use while the project has **no app code yet**, or when the stack is declared at kickoff but the framework is bootstrapped separately. Universal MUSTs: `security-core.mdc`. Registry: `docs/setup/_resources/source/guardrails.md`.
 
 When `STACK.md` gains a concrete framework profile, switch `profile` to that slug and add the matching `stacks/<profile>.mdc`.
 
@@ -28,4 +28,4 @@ Follow **`security-core.mdc`** only. No vendor-specific auth, ORM, or hosting pa
 
 ## Agent routing
 
-Per `docs/setup/artifacts/STACK.md` `agents` — often empty until a concrete profile is chosen.
+Per `docs/setup/_artifacts/STACK.md` `agents` — often empty until a concrete profile is chosen.

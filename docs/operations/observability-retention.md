@@ -5,7 +5,7 @@
 > **When:** **Before first production deploy**; review quarterly with [quarterly-rules-review.md](quarterly-rules-review.md).  
 > **Why:** Support needs request IDs to match user reports to logs; retention balances incident investigation with GDPR data minimization.
 
-> **Reference profile:** `sveltekit-neon-kinde-do` (Pino, Sentry, DigitalOcean). Substitute vendor names from [`docs/setup/artifacts/STACK.md`](../setup/artifacts/STACK.md).
+> **Reference profile:** `sveltekit-neon-kinde-do` (Pino, Sentry, DigitalOcean). Substitute vendor names from [`docs/setup/_artifacts/STACK.md`](../setup/_artifacts/STACK.md).
 
 **Ops index:** [operations/README.md](README.md) · **New project:** [setup/README.md](../setup/README.md).
 

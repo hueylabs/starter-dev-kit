@@ -1,0 +1,66 @@
+# Kickoff manifest — example
+#
+# Who: Kickoff validator (Guardrail Validator skill or Project Kickoff agent)
+# What: Machine-readable gate status for bootstrap — tracks brief, stack, threat models, rate limits
+# When: Written at end of kickoff; must reach status: build_ready before pnpm bootstrap
+# Why: Scripts enforce this gate so teams cannot skip threat models or an inactive brief
+#
+# Copy to: docs/setup/_artifacts/kickoff-manifest.yaml (living file — edit in your project)
+# Schema: docs/setup/_resources/source/kickoff-output-bundle.md#manifest-schema-kickoff-manifestyaml
+# Full example below uses the Team Tasks sample app from example-team-tasks.md
+
+version: 1
+status: build_ready
+generated_at: 2026-03-15
+setup_root: docs/setup
+artifacts_root: docs/setup/_artifacts
+
+brief:
+  path: docs/setup/_artifacts/project-brief/project-brief.md
+  status: active
+  activation_checklist:
+    required_sections_complete: true
+    p0_listed: true
+    permissions_matrix_drafted: true
+    no_unmanaged_blockers: true
+    stack_profile_match: true
+
+stack:
+  path: docs/setup/_artifacts/STACK.md
+  profile: sveltekit-neon-kinde-do
+  profile_rule_path: .cursor/rules/stacks/sveltekit-neon-kinde-do.mdc
+  profile_rule_exists: true
+  scaffold_manifest: docs/setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/manifest.yaml
+  scaffold_snippets: docs/setup/_resources/stack/snippets/sveltekit-neon-kinde-do.md
+  bootstrap_status: pending
+
+p0_features:
+  - slug: user-auth
+    threat_model: docs/setup/_artifacts/threat-models/user-auth.md
+    threat_model_exists: true
+    status: accepted
+    residual_risk: low
+    risk_owner: null
+    review_date: null
+  - slug: boards
+    threat_model: docs/setup/_artifacts/threat-models/boards.md
+    threat_model_exists: true
+    status: accepted
+    residual_risk: medium
+    risk_owner: tech-lead
+    review_date: 2026-04-01
+
+rate_limits:
+  path: docs/setup/_artifacts/rate-limits.yaml
+  exists: true
+  p0_public_mutation_coverage: true
+
+security_flags:
+  critical_open: 0
+  high_open: 0
+  accepted_high: []
+
+guardrails: docs/setup/_resources/source/guardrails.md
+agents_workflow: AGENTS.md#new-feature-workflow
+
+blocking_questions: []

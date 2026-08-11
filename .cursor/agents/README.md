@@ -95,18 +95,18 @@ In Cursor, open the agent panel and select by name, or reference in a prompt:
 
 | Agent | File | Invoke when… |
 |-------|------|-------------|
-| **Project Kickoff** | `project-kickoff.md` | New app or major scope — fill `docs/setup/artifacts/project-brief/project-brief.md`, decisions registry (`D-xxx`) |
+| **Project Kickoff** | `project-kickoff.md` | New app or major scope — fill `docs/setup/_artifacts/project-brief/project-brief.md`, decisions registry (`D-xxx`) |
 | **Git Workflow** | `git-workflow.md` | Commit messages, branch names, PR descriptions, changelogs |
 
 ---
 
-**Total: 38 agents · 24 rules · 7 slash commands · 3 CI workflows (`ci.yml`, `codeql.yml`, `supply-chain-scheduled.yml`) · GitHub templates · profile scaffolds (`docs/setup/stack/scaffolds/`)**
+**Total: 38 agents · 24 rules · 7 slash commands · 3 CI workflows (`ci.yml`, `codeql.yml`, `supply-chain-scheduled.yml`) · GitHub templates · profile scaffolds (`docs/setup/_resources/stack/scaffolds/`)**
 
 ---
 
 ## Recommended Workflow for a New Feature
 
-**Greenfield:** [docs/setup/README.md](../../docs/setup/README.md) → [weekend-path.md](../../docs/setup/guides/weekend-path.md) (optional) → [Project kick-off](../../docs/setup/guides/project-kickoff.md) guide → **Project Kickoff** agent → [AGENTS.md](../../AGENTS.md).
+**Greenfield:** [docs/setup/README.md](../../docs/setup/README.md) → [weekend-path.md](../../docs/setup/_resources/guides/weekend-path.md) (optional) → [Project kick-off](../../docs/setup/_resources/guides/project-kickoff.md) guide → **Project Kickoff** agent → [AGENTS.md](../../AGENTS.md).
 
 **Paths:** [AGENTS.md — Minimum agent path](../../AGENTS.md#minimum-agent-path) for low-risk UI; **full 0–11** (below) for auth, payments, multi-tenant, LLM, or new public mutations. `/new-feature` offers both.
 
@@ -170,9 +170,9 @@ Steps **0–11** match [AGENTS.md](../../AGENTS.md) (canonical pre-BUILD order).
 | Rule | Apply | Enforces |
 |------|-------|----------|
 | `builder-ethos.mdc` | Always | Completeness, search, confusion protocol, sprints |
-| `project-kickoff.mdc` | Always | `docs/setup/artifacts/project-brief/project-brief.md`, binding `D-xxx`, THINK gate |
+| `project-kickoff.mdc` | Always | `docs/setup/_artifacts/project-brief/project-brief.md`, binding `D-xxx`, THINK gate |
 | `security-core.mdc` | Always | Stack-agnostic security MUSTs |
-| `security.mdc` | Always | Index → core + `docs/setup/artifacts/STACK.md` profile |
+| `security.mdc` | Always | Index → core + `docs/setup/_artifacts/STACK.md` profile |
 | `stacks/sveltekit-neon-kinde-do.mdc` | `src/**` | Kinde, `$env`, Upstash limits, pnpm toolchain |
 | `coding-standards.mdc` | TS/Svelte | Index → links to focused rules |
 | `typescript.mdc` | TS/Svelte | Strict types, functions, async |

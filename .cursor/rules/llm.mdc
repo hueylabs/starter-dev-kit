@@ -54,7 +54,7 @@ Use [Giskard](https://www.giskard.ai/) for red-team / eval before release — **
 
 ## Threat modelling
 
-Copy `docs/setup/artifacts/threat-models/example-llm-chat.md` for every AI feature. STRIDE must cover prompt injection, data exfiltration, and cost abuse.
+Copy `docs/setup/_artifacts/threat-models/example-llm-chat.md` for every AI feature. STRIDE must cover prompt injection, data exfiltration, and cost abuse.
 
 ## Agent
 

@@ -17,9 +17,9 @@ alwaysApply: false
 ## Stack-agnostic baseline (implementation: `STACK.md` + `.cursor/rules/stacks/` + `docs/operations/scaling.md`)
 
 For vendor-specific patterns (connection pooler URLs, autoscaling, CDN, read replicas), read
-`docs/setup/artifacts/STACK.md` and the matching profile under `.cursor/rules/stacks/`.
+`docs/setup/_artifacts/STACK.md` and the matching profile under `.cursor/rules/stacks/`.
 Growth-stage playbook: [`docs/operations/scaling.md`](../../docs/operations/scaling.md).
-Guardrails: [`docs/setup/kickoff/guardrails.md`](../../docs/setup/kickoff/guardrails.md) G-SCALE-*.
+Guardrails: [`docs/setup/_resources/source/guardrails.md`](../../docs/setup/_resources/source/guardrails.md) G-SCALE-*.
 
 ---
 

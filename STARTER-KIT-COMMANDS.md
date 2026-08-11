@@ -4,7 +4,7 @@ This guide explains **every command you need to build an app** with the Starter 
 
 **Building your first app?** Read [docs/setup/README.md](docs/setup/README.md) Steps 1–4 for the story, then use this file for commands.
 
-**Weekend path:** [docs/setup/guides/weekend-path.md](docs/setup/guides/weekend-path.md) · **Stuck?** [docs/setup/faq.md](docs/setup/faq.md)
+**Weekend path:** [docs/setup/_resources/guides/weekend-path.md](docs/setup/_resources/guides/weekend-path.md) · **Stuck?** [docs/setup/_resources/faq.md](docs/setup/_resources/faq.md)
 
 ---
 
@@ -45,8 +45,8 @@ Everything after `--` is passed to the underlying script, not to pnpm itself.
 |-----|-----------|
 | [docs/setup/README.md](docs/setup/README.md) | You want the full step-by-step setup story (Steps 1–7). |
 | [AGENTS.md](AGENTS.md) | You want to know which Cursor AI agent to open for a task. |
-| [docs/setup/guides/socket-firewall.md](docs/setup/guides/socket-firewall.md) | You are installing packages and want extra malware protection. |
-| [docs/setup/guides/starterkit-sync.md](docs/setup/guides/starterkit-sync.md) | Your app already exists and you want newer kit rules/CI. |
+| [docs/setup/_resources/guides/socket-firewall.md](docs/setup/_resources/guides/socket-firewall.md) | You are installing packages and want extra malware protection. |
+| [docs/setup/_resources/guides/starterkit-sync.md](docs/setup/_resources/guides/starterkit-sync.md) | Your app already exists and you want newer kit rules/CI. |
 
 ---
 
@@ -166,28 +166,32 @@ Then in Cursor: **File → Open Folder…** → select `starter-dev-kit`.
 
 **When:** Before any app code. You need a written plan the kit can read.
 
-**Where:** Cursor chat — **no terminal command**.
+**Where:** Prefer [docs/setup/README.md](docs/setup/README.md) — Claude Code, ChatGPT, or Cursor. Claude Code / ChatGPT do **not** require a kit clone first.
 
-**What to do:**
+**What to do (Cursor):**
 
-1. Open the **Project Kickoff** agent in Cursor, **or**
-2. Paste the contents of [docs/setup/kickoff/prompts/cursor-kickoff.md](docs/setup/kickoff/prompts/cursor-kickoff.md) into chat.
+1. Open the **Project Kickoff** agent in Cursor, run `/kickoff`, **or**
+2. Paste the contents of [docs/setup/code/cursor/cursor-kickoff.md](docs/setup/code/cursor/cursor-kickoff.md) into chat.
 
-**Why:** `buildproject` refuses to run until STACK + a brief exist. Planning first prevents building the wrong thing. Full MVE (`build_ready`) is required before protected features, not before the skeleton.
+**Claude Code:** [docs/setup/code/claude-code/](docs/setup/code/claude-code/) — `/starter-dev-kickoff:kickoff ~/path/to/my-app`
 
-**Enough to scaffold (`pnpm buildproject`) when:**
+**ChatGPT:** [docs/setup/chatgpt/](docs/setup/chatgpt/)
 
-- `docs/setup/artifacts/STACK.md` exists (your tech stack choice)
-- `docs/setup/artifacts/project-brief/project-brief.md` has `status: draft` **or** `active`
+**Why:** Scaffold refuses to run until STACK + a brief exist. Planning first prevents building the wrong thing. Full MVE (`build_ready`) is required before protected features, not before the skeleton.
+
+**Enough to scaffold (`pnpm buildproject` / `start-project`) when:**
+
+- `docs/setup/_artifacts/STACK.md` exists (your tech stack choice)
+- `docs/setup/_artifacts/project-brief/project-brief.md` has `status: draft` **or** `active`
 
 **Ready for feature BUILD when:**
 
 - Brief has `status: active`
-- `docs/setup/artifacts/kickoff-manifest.yaml` has `status: build_ready`
+- `docs/setup/_artifacts/kickoff-manifest.yaml` has `status: build_ready`
 - Each must-have (P0) feature has a threat model file
-- `docs/setup/artifacts/rate-limits.yaml` exists
+- `docs/setup/_artifacts/rate-limits.yaml` exists
 
-Details: [docs/setup/README.md — Step 4](docs/setup/README.md#step-4-plan-your-app-kickoff).
+Details: [docs/setup/README.md](docs/setup/README.md) · [docs/setup/README.md — Step 4](docs/setup/README.md#step-4-plan-your-app-kickoff).
 
 ---
 
@@ -282,7 +286,7 @@ pnpm verify:github-security
 | `pnpm setup:github-security` | Turns on Dependabot, secret scanning, branch protection, required CI checks. | Stops direct pushes to `main` and catches vulnerabilities early. | After first push; re-run after first green CI if checks were missing. |
 | `pnpm verify:github-security` | Checks GitHub actually has those settings. | Confirms setup worked. | After `setup`; again if CI reported missing checks. |
 
-Full walkthrough: [github-repo-security-setup.md](docs/setup/guides/github-repo-security-setup.md).
+Full walkthrough: [github-repo-security-setup.md](docs/setup/_resources/guides/github-repo-security-setup.md).
 
 ---
 
@@ -310,7 +314,7 @@ Full walkthrough: [github-repo-security-setup.md](docs/setup/guides/github-repo-
 | `pnpm build` | Builds a production-ready version of the app. | Before deploy; to confirm the app compiles. |
 | `pnpm preview` | Serves the production build locally. | After `pnpm build`, to test production behavior on your machine. |
 
-**Why preflight on `pnpm dev`:** Catches common security mistakes early (see [dev-security-preflight.md](docs/setup/guides/dev-security-preflight.md)). It does **not** replace a full pre-launch audit.
+**Why preflight on `pnpm dev`:** Catches common security mistakes early (see [dev-security-preflight.md](docs/setup/_resources/guides/dev-security-preflight.md)). It does **not** replace a full pre-launch audit.
 
 ---
 
@@ -388,7 +392,7 @@ bash scripts/sync-starterkit.sh --apply      # apply after you agree
 | Preview first | You see exactly what will change before files are overwritten. |
 | `--apply` second | Only run when you are happy with the preview. |
 
-Guide: [starterkit-sync.md](docs/setup/guides/starterkit-sync.md).
+Guide: [starterkit-sync.md](docs/setup/_resources/guides/starterkit-sync.md).
 
 ---
 

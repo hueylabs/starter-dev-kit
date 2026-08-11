@@ -2,7 +2,7 @@
 # Sync selected governance/CI/docs paths from hueylabs/starter-dev-kit (starterkit remote).
 # Preview:  bash scripts/sync-starterkit.sh
 # Apply:    bash scripts/sync-starterkit.sh --apply
-# Docs:     docs/setup/guides/starterkit-sync.md
+# Docs:     docs/setup/_resources/guides/starterkit-sync.md
 set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -10,7 +10,7 @@ cd "$ROOT"
 
 REMOTE="${STARTERKIT_REMOTE:-starterkit}"
 VERSION_FILE=".starterkit-version"
-DOC="docs/setup/guides/starterkit-sync.md"
+DOC="docs/setup/_resources/guides/starterkit-sync.md"
 
 # upstream_path|local_path (kit CI scripts: scripts/ci/)
 SYNC_PAIRS="
@@ -19,13 +19,13 @@ SYNC_PAIRS="
 .github/workflows/|.github/workflows/
 docs/operations/|docs/operations/
 docs/audits/|docs/audits/
-docs/setup/artifacts/threat-models/_template.md|docs/setup/artifacts/threat-models/_template.md
+docs/setup/_artifacts/threat-models/_template.md|docs/setup/_artifacts/threat-models/_template.md
 docs/operations/runbooks/|docs/operations/runbooks/
 .gitleaks.toml|.gitleaks.toml
 scripts/ci/|scripts/ci/
 scripts/setup/|scripts/setup/
 scripts/sync-starterkit.sh|scripts/sync-starterkit.sh
-docs/setup/guides/starterkit-sync.md|docs/setup/guides/starterkit-sync.md
+docs/setup/_resources/guides/starterkit-sync.md|docs/setup/_resources/guides/starterkit-sync.md
 "
 
 APPLY=0
@@ -65,7 +65,7 @@ $(printf '%s' "$SYNC_PAIRS" | while IFS='|' read -r up loc; do
   printf '  %s -> %s\n' "$up" "$loc"
 done)
 
-Never synced: docs/setup/artifacts/project-brief/project-brief.md docs/decisions/ src/ .env .env.example package.json pnpm-lock.yaml CHANGELOG.md README.md
+Never synced: docs/setup/_artifacts/project-brief/project-brief.md docs/decisions/ src/ .env .env.example package.json pnpm-lock.yaml CHANGELOG.md README.md
 
 Documentation: $DOC
 EOF

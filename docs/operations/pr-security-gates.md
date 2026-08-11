@@ -29,7 +29,7 @@ CI **cannot** verify that a human filed a threat model or ran a staging pentest 
 **Enforcement options for teams:**
 
 1. **Branch protection** — require PR template checklist completion via review (Security Auditor agent).
-2. **CODEOWNERS** — require `@your-org/security` on `docs/setup/artifacts/threat-models/` and security-sensitive paths (see [`.github/CODEOWNERS`](../../.github/CODEOWNERS)).
+2. **CODEOWNERS** — require `@your-org/security` on `docs/setup/_artifacts/threat-models/` and security-sensitive paths (see [`.github/CODEOWNERS`](../../.github/CODEOWNERS)).
 3. **Optional CI hint** — run [`scripts/ci/check-security-docs-hint.sh`](../../scripts/ci/check-security-docs-hint.sh) on PRs; fails when `STRICT_SECURITY_DOCS=1` and security-sensitive paths change without a threat-model doc or explicit N/A in the PR body.
 
 Pre-Launch Tri-Audit and pentest are intentionally **post-merge on staging** (see [AGENTS.md](../../AGENTS.md#pre-release-staging-deployed)). Do not block every PR on a tri-audit or pentest report.
@@ -38,7 +38,7 @@ Pre-Launch Tri-Audit and pentest are intentionally **post-merge on staging** (se
 
 | When | Tool |
 |------|------|
-| Every `pnpm dev` | Dev security preflight ([`dev-security-preflight.md`](../setup/guides/dev-security-preflight.md)) |
+| Every `pnpm dev` | Dev security preflight ([`dev-security-preflight.md`](../setup/_resources/guides/dev-security-preflight.md)) |
 | Before production / major release (default) | **Pre-Launch Tri-Audit** agent on staging + `docs/audits/pre-launch-YYYY-MM-DD.md` |
 | Security-only alternative | **Penetration Tester** agent on staging + `docs/pentest-reports/<scope>-YYYY-MM-DD.md` |
 

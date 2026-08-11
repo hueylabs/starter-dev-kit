@@ -12,10 +12,10 @@
 
 ## Before you start — gate checks
 
-1. Read `docs/setup/artifacts/project-brief/project-brief.md` — confirm this feature is in P0 scope.
-2. Read `docs/setup/artifacts/kickoff-manifest.yaml` — confirm `status: build_ready`.
-3. Confirm `docs/setup/artifacts/threat-models/<feature-slug>.md` exists (or create it with Threat Modeller first).
-4. Read `docs/setup/artifacts/STACK.md` for the active profile and auth provider.
+1. Read `docs/setup/_artifacts/project-brief/project-brief.md` — confirm this feature is in P0 scope.
+2. Read `docs/setup/_artifacts/kickoff-manifest.yaml` — confirm `status: build_ready`.
+3. Confirm `docs/setup/_artifacts/threat-models/<feature-slug>.md` exists (or create it with Threat Modeller first).
+4. Read `docs/setup/_artifacts/STACK.md` for the active profile and auth provider.
 
 If any gate fails, stop and resolve before BUILD. See [project-kickoff.mdc](../rules/project-kickoff.mdc).
 
@@ -49,13 +49,13 @@ Follow [AGENTS.md](../../AGENTS.md) — do not skip or reorder for high-risk fea
 
 | Step | Agent | Produces |
 |------|--------|----------|
-| 1 | **Threat Modeller** | Update or confirm `docs/setup/artifacts/threat-models/<feature>.md` |
+| 1 | **Threat Modeller** | Update or confirm `docs/setup/_artifacts/threat-models/<feature>.md` |
 | 2 | **DB Architect** | Drizzle schema + migration files |
 | 3 | **Secrets & Environment Guardian** | `.env.example` + validated env module |
 | 4 | **Route Scaffolder** | Hardened routes/actions/API (Zod, auth, rate limits) |
 | 5 | **LLM Security Specialist** | Only if feature uses OpenAI/Anthropic |
 | 6 | **Auth specialist** | Per STACK.md — **Kinde**, **Clerk**, or **Supabase** auth agent |
-| 7 | **Rate Limiter** | Wiring per `docs/setup/artifacts/rate-limits.yaml` |
+| 7 | **Rate Limiter** | Wiring per `docs/setup/_artifacts/rate-limits.yaml` |
 | 8 | **Input Validation Enforcer** | Zod at every boundary |
 | 9 | **Row Level Security** | Only if multi-tenant tables |
 | 10 | **Test Writer** | Vitest + Playwright — success, validation, auth, error paths |

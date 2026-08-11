@@ -49,7 +49,7 @@ Skip the header block only on pure templates meant to be copied and filled (e.g.
 
 On vendor-specific content (Kinde, Clerk, Supabase, Stripe, DigitalOcean), include:
 
-> **Stack portability:** Examples use [vendor]. Substitute per `docs/setup/artifacts/STACK.md`.
+> **Stack portability:** Examples use [vendor]. Substitute per `docs/setup/_artifacts/STACK.md`.
 
 Do not hardcode one auth provider when the doc applies to multiple profiles.
 

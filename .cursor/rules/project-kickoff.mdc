@@ -7,15 +7,15 @@ alwaysApply: true
 
 Before THINK/PLAN/BUILD on product features, establish **what** is being built. All setup artifacts live under **`docs/setup/`**.
 
-Quick start: [`docs/setup/README.md`](../../docs/setup/README.md) · Guardrails: [`docs/setup/kickoff/guardrails.md`](../../docs/setup/kickoff/guardrails.md) · Bundle: [`docs/setup/kickoff/kickoff-output-bundle.md`](../../docs/setup/kickoff/kickoff-output-bundle.md)  
-Template: [`docs/setup/artifacts/project-brief/_template.md`](../../docs/setup/artifacts/project-brief/_template.md)  
-Living brief: **`docs/setup/artifacts/project-brief/project-brief.md`**  
-Manifest: **`docs/setup/artifacts/kickoff-manifest.yaml`** (read first for paths when present)  
-Agent: **Project Kickoff** · Cursor: [`docs/setup/kickoff/prompts/cursor-kickoff.md`](../../docs/setup/kickoff/prompts/cursor-kickoff.md)
+Quick start: [`docs/setup/README.md`](../../docs/setup/README.md) · Guardrails: [`docs/setup/_resources/source/guardrails.md`](../../docs/setup/_resources/source/guardrails.md) · Bundle: [`docs/setup/_resources/source/kickoff-output-bundle.md`](../../docs/setup/_resources/source/kickoff-output-bundle.md) 
+Template: [`docs/setup/_artifacts/project-brief/_template.md`](../../docs/setup/_artifacts/project-brief/_template.md) 
+Living brief: **`docs/setup/_artifacts/project-brief/project-brief.md`** 
+Manifest: **`docs/setup/_artifacts/kickoff-manifest.yaml`** (read first for paths when present) 
+Agent: **Project Kickoff** · Channels: [`docs/setup/README.md`](../../docs/setup/README.md) · Cursor: [`docs/setup/code/cursor/cursor-kickoff.md`](../../docs/setup/code/cursor/cursor-kickoff.md)
 
 ---
 
-## If `docs/setup/artifacts/project-brief/project-brief.md` exists
+## If `docs/setup/_artifacts/project-brief/project-brief.md` exists
 
 1. Read frontmatter `status`:
    - **`active`**: **Decisions registry** (`D-xxx`) are binding. Do not contradict without explicit user approval.
@@ -26,35 +26,35 @@ Agent: **Project Kickoff** · Cursor: [`docs/setup/kickoff/prompts/cursor-kickof
 
 3. **Open questions** with `Blocks: yes`: invoke **Confusion Protocol** (`builder-ethos.mdc`). Do not BUILD affected scope until resolved or deferred with owner and date.
 
-4. **Before feature BUILD**: confirm feature in brief **P0** scope; threat model at `docs/setup/artifacts/threat-models/<feature>.md`; `kickoff-manifest.yaml` `build_ready` when enforcing full kickoff gate. Scaffold (Step 5) only needs STACK + brief `draft`/`active`.
+4. **Before feature BUILD**: confirm feature in brief **P0** scope; threat model at `docs/setup/_artifacts/threat-models/<feature>.md`; `kickoff-manifest.yaml` `build_ready` when enforcing full kickoff gate. Scaffold (Step 5) only needs STACK + brief `draft`/`active`.
 
 5. **Cross-artifacts**:
- - Stack → [`docs/setup/artifacts/STACK.md`](../../docs/setup/stack/STACK.md.example) + `.cursor/rules/stacks/<profile>.mdc`
+ - Stack → `docs/setup/_artifacts/STACK.md` (template: [`STACK.md.example`](../../docs/setup/_resources/stack/STACK.md.example)) + `.cursor/rules/stacks/<profile>.mdc`
  - ADRs → `docs/decisions/NNN-title.md`
- - Threat models → `docs/setup/artifacts/threat-models/<feature>.md`
- - Rate limits → `docs/setup/artifacts/rate-limits.yaml`
+ - Threat models → `docs/setup/_artifacts/threat-models/<feature>.md`
+ - Rate limits → `docs/setup/_artifacts/rate-limits.yaml`
 
 ---
 
 ## If brief is missing
 
-1. Point user to [`docs/setup/kickoff/prompts/cursor-kickoff.md`](../../docs/setup/kickoff/prompts/cursor-kickoff.md) or **Project Kickoff** agent
+1. Point user to [`docs/setup/README.md`](../../docs/setup/README.md) (Claude Code / ChatGPT / Cursor) or **Project Kickoff** agent
 2. Do not treat `STACK.md` alone as product requirements
 
 ---
 
 ## Scaffold gate (Step 5)
 
-- `docs/setup/artifacts/STACK.md` present
+- `docs/setup/_artifacts/STACK.md` present
 - Brief exists with `status: draft` or `active`
 - Enforced by `scripts/scaffold/check-kickoff-gate.py --mode scaffold`
 
 ## BUILD gate (protected features)
 
 - Brief `status: active` (full activation checklist)
-- `docs/setup/artifacts/kickoff-manifest.yaml` → `status: build_ready` when manifest exists
+- `docs/setup/_artifacts/kickoff-manifest.yaml` → `status: build_ready` when manifest exists
 - Per-feature threat model before implementing that feature (STRIDE headers required; gate is not a quality audit)
-- `docs/setup/artifacts/rate-limits.yaml` present
+- `docs/setup/_artifacts/rate-limits.yaml` present
 - No unresolved `Q-xxx` with `Blocks: yes` on affected scope
 - AGENTS.md steps 0–11 before merge
 - Enforced by `check-kickoff-gate.py --mode build` (call before feature work; not required for skeleton)
@@ -63,6 +63,6 @@ Agent: **Project Kickoff** · Cursor: [`docs/setup/kickoff/prompts/cursor-kickof
 
 ## Security Challenge Protocol
 
-Flag weak user decisions per [`docs/setup/kickoff/guardrails.md`](../../docs/setup/kickoff/guardrails.md). Log accepted risks in brief §16, manifest `security_flags`, owner + compensating controls.
+Flag weak user decisions per [`docs/setup/_resources/source/guardrails.md`](../../docs/setup/_resources/source/guardrails.md). Log accepted risks in brief §16, manifest `security_flags`, owner + compensating controls.
 
 Never silently decide auth model, tenancy, schema shape, or MVP scope.

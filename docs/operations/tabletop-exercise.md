@@ -5,7 +5,7 @@
 > **When:** Every **6 months** (see [incident-response.md](runbooks/incident-response.md)); after major runbook changes.  
 > **Why:** Finds gaps in your runbooks before a real incident — cheaper than learning under pressure.
 
-> **Reference profile:** Scenarios use Kinde/Neon/Dependabot names — adapt vendor names from [`docs/setup/artifacts/STACK.md`](../setup/artifacts/STACK.md).
+> **Reference profile:** Scenarios use Kinde/Neon/Dependabot names — adapt vendor names from [`docs/setup/_artifacts/STACK.md`](../setup/_artifacts/STACK.md).
 
 **Ops index:** [operations/README.md](README.md) · **New project:** [setup/README.md](../setup/README.md).
 

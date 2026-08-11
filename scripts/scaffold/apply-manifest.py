@@ -215,7 +215,7 @@ def warn_if_stub(m: dict[str, Any], files_dir: Path) -> None:
             "WARNING: this profile is a lean/stub scaffold — not a full working app.\n"
             "  You still wire auth, DB, and routes yourself after bootstrap.\n"
             "  Day-1 / weekend path: choose profile sveltekit-neon-kinde-do (maturity: full).\n"
-            "  Docs: docs/setup/guides/weekend-path.md · docs/setup/stack/profiles/README.md · docs/setup/faq.md",
+            "  Docs: docs/setup/_resources/guides/weekend-path.md · docs/setup/_resources/stack/profiles/README.md · docs/setup/_resources/faq.md",
             file=sys.stderr,
         )
 
@@ -233,7 +233,7 @@ def main() -> int:
 
     kit = args.kit_root.resolve()
     app = args.app_root.resolve()
-    scaffold_dir = kit / "docs/setup/stack/scaffolds" / args.profile
+    scaffold_dir = kit / "docs/setup/_resources/stack/scaffolds" / args.profile
     manifest_path = scaffold_dir / "manifest.yaml"
 
     if not manifest_path.is_file():

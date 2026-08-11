@@ -20,7 +20,7 @@ Follow [docs/operations/retro-and-rules-feedback.md](../../docs/operations/retro
 4. **Patterns worth encoding?** — route to:
    - New or updated `.cursor/rules/` entry
    - Agent tweak in `.cursor/agents/`
-   - Guardrail in `docs/setup/kickoff/guardrails.md`
+   - Guardrail in `docs/setup/_resources/source/guardrails.md`
    - ADR in `docs/decisions/` if architectural
 
 ---

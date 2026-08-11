@@ -10,9 +10,9 @@ alwaysApply: false
 
 ## Resolution order
 
-1. Read **`docs/setup/artifacts/STACK.md`** (consumer: app-root `STACK.md` after kickoff).
-2. **`scaffold.snippets`** → `docs/setup/stack/snippets/<profile>.md` (patterns, paths, agents).
-3. **`scaffold.manifest`** → `docs/setup/stack/scaffolds/<profile>/files/` (shipped reference code).
+1. Read **`docs/setup/_artifacts/STACK.md`** (consumer: app-root `STACK.md` after kickoff).
+2. **`scaffold.snippets`** → `docs/setup/_resources/stack/snippets/<profile>.md` (patterns, paths, agents).
+3. **`scaffold.manifest`** → `docs/setup/_resources/stack/scaffolds/<profile>/files/` (shipped reference code).
 4. Stack rule: **`.cursor/rules/stacks/<profile>.mdc`**.
 
 ## Default catalog profile
@@ -20,8 +20,8 @@ alwaysApply: false
 | Artifact | Path |
 |----------|------|
 | Profile | `sveltekit-neon-kinde-do` |
-| Snippets | `docs/setup/stack/snippets/sveltekit-neon-kinde-do.md` |
-| Scaffold | `docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/` |
+| Snippets | `docs/setup/_resources/stack/snippets/sveltekit-neon-kinde-do.md` |
+| Scaffold | `docs/setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/files/` |
 
 ## Custom profiles
 

@@ -5,7 +5,7 @@
 > **When:** Lint every save/PR; automated scan on PR; **manual pass is a release gate**, not optional polish.  
 > **Why:** Automated tools catch ~30–40% of issues; manual testing catches focus traps and real screen-reader flows.
 
-> **Reference profile:** `sveltekit-neon-kinde-do` (Playwright + axe, ESLint a11y rules). Adapt paths per [`docs/setup/artifacts/STACK.md`](../setup/artifacts/STACK.md).
+> **Reference profile:** `sveltekit-neon-kinde-do` (Playwright + axe, ESLint a11y rules). Adapt paths per [`docs/setup/_artifacts/STACK.md`](../setup/_artifacts/STACK.md).
 
 **Ops index:** [operations/README.md](README.md) · **New project:** [setup/README.md](../setup/README.md).
 
@@ -17,7 +17,7 @@
 
 ## Bootstrap
 
-Copy from profile scaffold (`pnpm bootstrap` or `docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/`):
+Copy from profile scaffold (`pnpm bootstrap` or `docs/setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/files/`):
 
 - `tests/a11y/home.a11y.spec.ts` — extend with one spec per **public** route
 - `playwright.config.ts` — `PLAYWRIGHT_A11Y=1` uses `pnpm preview` in CI after `pnpm build`

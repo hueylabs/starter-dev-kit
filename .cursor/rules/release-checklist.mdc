@@ -7,7 +7,7 @@ alwaysApply: false
 # Pre-Launch & Release Checklist
 ## Run this before every production deployment
 
-**Stack scope:** Sections 3–4 assume the default reference profile (`sveltekit-neon-kinde-do`). Adapt vendor names and infra checks per `docs/setup/artifacts/STACK.md` and the active stack profile.
+**Stack scope:** Sections 3–4 assume the default reference profile (`sveltekit-neon-kinde-do`). Adapt vendor names and infra checks per `docs/setup/_artifacts/STACK.md` and the active stack profile.
 
 ---
 
@@ -43,7 +43,7 @@ All automated checks must pass with zero errors before this checklist begins.
 
 ## 2. SECURITY CHECKS
 
-- [ ] Threat model filed at `docs/setup/artifacts/threat-models/<feature>.md` (or N/A with written justification in PR)
+- [ ] Threat model filed at `docs/setup/_artifacts/threat-models/<feature>.md` (or N/A with written justification in PR)
 - [ ] Required controls from the threat model implemented and checked off
 - [ ] Protected pages/actions use `requireAuth(locals)`; `/api/v1/*` uses `requireApiAuth` (see `_snippets.mdc`)
 - [ ] All new mutations have ownership/permission verification

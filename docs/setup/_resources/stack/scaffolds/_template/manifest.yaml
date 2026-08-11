@@ -1,0 +1,15 @@
+version: 1
+profile: REPLACE_ME
+snippets: docs/setup/_resources/stack/snippets/REPLACE_ME.md
+framework_cli: ""
+skip_if_src_exists: true
+mkdir:
+  - src/lib/server
+  - tests/security
+  - scripts
+dependencies: []
+dev_dependencies: []
+post_bootstrap:
+  - "Custom profile — review generated stacks/REPLACE_ME.mdc"
+  - "Fill .env from .env.example"
+  - "Run AGENTS.md steps 2-11 per P0"

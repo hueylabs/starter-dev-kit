@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Optional PR check: warn (or fail with STRICT_SECURITY_DOCS=1) when security-sensitive
-# code changes without docs/setup/artifacts/threat-models/ updates or an explicit N/A in the PR body.
+# code changes without docs/setup/_artifacts/threat-models/ updates or an explicit N/A in the PR body.
 set -euo pipefail
 
 BASE="${GITHUB_BASE_REF:-main}"
@@ -19,7 +19,7 @@ if ! echo "$CHANGED" | grep -qE "${SENSITIVE_PATTERN}"; then
   exit 0
 fi
 
-if echo "$CHANGED" | grep -qE '^docs/setup/artifacts/threat-models/'; then
+if echo "$CHANGED" | grep -qE '^docs/setup/_artifacts/threat-models/'; then
   echo "✅ Threat-model docs updated in this PR"
   exit 0
 fi
@@ -30,7 +30,7 @@ if echo "$PR_BODY" | grep -qiE 'threat model:\s*n/a|threat-models/.*n/a|no threa
   exit 0
 fi
 
-MSG="Security-sensitive paths changed (routes, server lib, hooks, schemas) but no docs/setup/artifacts/threat-models/ update and no 'Threat model: N/A' in PR body. File or justify in the PR template."
+MSG="Security-sensitive paths changed (routes, server lib, hooks, schemas) but no docs/setup/_artifacts/threat-models/ update and no 'Threat model: N/A' in PR body. File or justify in the PR template."
 
 if [ "$STRICT" = "1" ]; then
   echo "::error::${MSG}"
