@@ -1,10 +1,38 @@
 # GitHub repository security setup
 
-**Who this is for:** Someone with access to your GitHub repo **Settings** (you or your admin). Use the GitHub **website** checkboxes below; command-line tools are optional.
+> **Who this is for:** Someone with **repo admin** access on GitHub (you or your admin).  
+> **What:** One-time setup — Dependabot, secret scanning, branch protection, and related settings via `pnpm setup:github-security`.  
+> **When:** **After Step 5** (first push to GitHub) and **before Step 6** (BUILD features). Re-run after CI workflow changes.  
+> **Why:** Branch protection stops direct pushes to `main`; secret scanning catches leaked keys before attackers do.
 
 **New project context:** [docs/setup/README.md](../README.md) · [Project kick-off §5](project-kickoff.md#5-github-repository-security).
 
 One-time configuration after the first push. Applies to **your app repo** after copying this kit—not only [hueylabs/starter-dev-kit](https://github.com/hueylabs/starter-dev-kit).
+
+## Quick setup (recommended)
+
+Requires [GitHub CLI](https://cli.github.com/), `gh auth login`, and **repo admin** on the remote.
+
+```bash
+gh auth login
+pnpm setup:github-security          # apply settings
+pnpm verify:github-security         # verify only
+pnpm setup:github-security --dry-run   # preview changes
+```
+
+The script:
+
+1. Resolves `owner/repo` from your git remote (or `GITHUB_REPOSITORY`).
+2. Enables Dependabot alerts, Dependabot security updates, secret scanning, and push protection (when your plan allows).
+3. Turns on **delete branch on merge** and **allow update branch** on PRs.
+4. Configures branch protection on `main` with profile-specific required checks:
+   - **Kit** (no `src/`): `Secret Scan (Gitleaks)`, `Analyze`
+   - **Full app** (`svelte.config.js` present — e.g. `sveltekit-neon-kinde-do`): also `Quality Gates`, `Supply Chain`, `Build`
+   - **Lean/stub app** (`src/` + `package.json` but no full SvelteKit scaffold): `Quality Gates`, `Supply Chain` only (CI never emits a `Build` check for lean profiles)
+
+Force a profile: `pnpm setup:github-security -- --profile kit` or `--profile app`.
+
+After bootstrap on a consumer app, run `pnpm setup:github-security` again (or `--profile app`) once CI has completed at least once on `main` or a PR.
 
 ## Code security and analysis
 
@@ -21,17 +49,17 @@ See also [`.github/secret_scanning.yml`](../../../.github/secret_scanning.yml) p
 
 ## Branch protection (`main`)
 
-**Settings → Branches → Add rule** for `main`:
+**Automated:** `pnpm setup:github-security` (see [Quick setup](#quick-setup-recommended)).
+
+**Manual fallback** — **Settings → Branches → Add rule** for `main`:
 
 - [ ] Require a pull request before merging (recommended when collaborators join)
-- [ ] Require status checks to pass:
-  - `Secret Scan (Gitleaks)`
-  - `Quality Gates`
+- [ ] Require status checks to pass (profile-specific — see Quick setup)
 - [ ] Do not allow bypassing the above settings
 - [ ] Restrict force pushes
 - [ ] Restrict deletions
 
-Adjust required checks to match job names in [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml) after the first workflow run.
+Adjust required checks to match job `name:` fields in [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml) after the first workflow run.
 
 ## Repository secrets
 
@@ -80,7 +108,7 @@ If every `hueylabs` app repo needs the same key: **Organization** → **Settings
 
 For a private or production app repo, add `SOCKET_SECURITY_API_KEY` during [project kickoff](project-kickoff.md) (vendor checklist) and require a clean **Supply Chain** job before merge. See also [Socket Firewall](socket-firewall.md) for local `sfw pnpm add` vs CLI in CI.
 
-**Branch protection checks:** After a successful CI run on `main`, add `Secret Scan (Gitleaks)` and `Quality Gates` under **Settings → Branches → Edit rule**. Code scanning shows “Needs setup” until [CodeQL](https://github.com/hueylabs/starter-dev-kit/actions/workflows/codeql.yml) completes once.
+**Branch protection checks:** After a successful CI run on `main`, run `pnpm setup:github-security`. Full apps get `Quality Gates`, `Supply Chain`, and `Build`; lean/stub scaffolds omit `Build` (see `scripts/setup/github-repo-security.sh`). Code scanning shows “Needs setup” until [CodeQL](https://github.com/hueylabs/starter-dev-kit/actions/workflows/codeql.yml) completes once.
 
 ## Organization
 
@@ -92,16 +120,13 @@ Require **2FA** for all `hueylabs` members with write access to public repos.
 2. **Security** tab — review any Dependabot or secret-scanning alerts.
 3. Locally before future commits: `pnpm audit:secrets` (or `./scripts/run-gitleaks.sh`)
 
-### Automated GitHub settings check
-
-Requires [GitHub CLI](https://cli.github.com/) and repo admin access:
+### Verify settings
 
 ```bash
-gh auth login
 pnpm verify:github-security
 ```
 
-The script confirms **Secret scanning**, **Secret scanning push protection**, and **Dependabot security updates** via the GitHub API. If unauthenticated, it prints the manual checklist above.
+Confirms code-security settings and branch protection for the detected profile. Same script as setup (`scripts/setup/github-repo-security.sh --verify`).
 
 ## Manual steps (maintainer)
 
@@ -115,17 +140,10 @@ Full steps: [Repository secrets → `SOCKET_SECURITY_API_KEY`](#socket_security_
 
 ### Branch protection
 
-After a green CI run on `main`, require these status checks under **Settings → Branches → `main`**:
-
-- `Secret Scan (Gitleaks)`
-- `Quality Gates`
-
-Enable **Do not allow bypassing** for administrators. Or run:
+After a green CI run on `main`:
 
 ```bash
-gh api --method PUT repos/hueylabs/starter-dev-kit/branches/main/protection \
-  -f required_status_checks[strict]=true \
-  -f enforce_admins=true \
-  -F required_status_checks[checks][][context]='Secret Scan (Gitleaks)' \
-  -F required_status_checks[checks][][context]='Quality Gates'
+pnpm setup:github-security
 ```
+
+Kit repos get `Secret Scan (Gitleaks)` + `Analyze`. Bootstrapped app repos also require `Quality Gates`, `Supply Chain`, and `Build`.

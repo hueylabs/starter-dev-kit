@@ -21,10 +21,10 @@ function splitSystem(messages: ChatMessage[]): {
 			role: m.role as 'user' | 'assistant',
 			content: m.content,
 		}));
-	return {
-		system: systemParts.length > 0 ? systemParts.join('\n') : undefined,
-		messages: rest,
-	};
+	if (systemParts.length > 0) {
+		return { system: systemParts.join('\n'), messages: rest };
+	}
+	return { messages: rest };
 }
 
 function usageFrom(usage: Anthropic.Usage | undefined): TokenUsage {
@@ -34,6 +34,23 @@ function usageFrom(usage: Anthropic.Usage | undefined): TokenUsage {
 	};
 }
 
+function buildMessageParams(
+	model: string,
+	maxTokens: number,
+	messages: ChatMessage[]
+): Anthropic.MessageCreateParams {
+	const { system, messages: chatMessages } = splitSystem(messages);
+	const params: Anthropic.MessageCreateParams = {
+		model,
+		max_tokens: maxTokens,
+		messages: chatMessages,
+	};
+	if (system !== undefined) {
+		params.system = system;
+	}
+	return params;
+}
+
 export async function anthropicComplete(
 	model: string,
 	messages: ChatMessage[],
@@ -41,15 +58,9 @@ export async function anthropicComplete(
 	signal?: AbortSignal
 ): Promise<ChatResult> {
 	const client = getClient();
-	const { system, messages: chatMessages } = splitSystem(messages);
 	try {
 		const response = await client.messages.create(
-			{
-				model,
-				max_tokens: maxTokens,
-				system,
-				messages: chatMessages,
-			},
+			buildMessageParams(model, maxTokens, messages) as Anthropic.MessageCreateParamsNonStreaming,
 			{ signal }
 		);
 		const text =
@@ -72,17 +83,10 @@ export async function* anthropicStream(
 	signal?: AbortSignal
 ): AsyncGenerator<ChatStreamEvent> {
 	const client = getClient();
-	const { system, messages: chatMessages } = splitSystem(messages);
 	try {
-		const stream = client.messages.stream(
-			{
-				model,
-				max_tokens: maxTokens,
-				system,
-				messages: chatMessages,
-			},
-			{ signal }
-		);
+		const stream = client.messages.stream(buildMessageParams(model, maxTokens, messages), {
+			signal,
+		});
 
 		for await (const event of stream) {
 			if (

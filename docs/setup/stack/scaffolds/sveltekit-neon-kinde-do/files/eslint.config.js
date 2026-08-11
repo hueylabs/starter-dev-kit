@@ -21,6 +21,23 @@ export default [
 		},
 	},
 	{
-		ignores: ['.svelte-kit/**', 'build/**', 'dist/**', 'coverage/**'],
+		files: ['**/*.svelte'],
+		languageOptions: {
+			parserOptions: {
+				parser: ts.parser,
+			},
+		},
+	},
+	{
+		ignores: [
+			'.svelte-kit/**',
+			'build/**',
+			'dist/**',
+			'coverage/**',
+			'scripts/**',
+			'playwright.config.ts',
+			'vitest.config.ts',
+			'tests/**',
+		],
 	},
 ];

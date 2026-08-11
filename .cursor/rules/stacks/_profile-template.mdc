@@ -1,7 +1,6 @@
 ---
 description: Stack profile template — copy to <profile>.mdc and fill for your stack
-globs:
-  - "src/**"
+globs: []
 alwaysApply: false
 ---
 
@@ -69,6 +68,20 @@ Universal MUSTs: `security-core.mdc`. Registry: `docs/setup/kickoff/guardrails.m
 ## 10–15. Align with security-core.mdc
 
 File uploads, supply chain (`packageManager` from STACK), logging, threat models, testing, pre-launch — reference `guardrails.md` G-* IDs.
+
+---
+
+## 16. SCALING
+
+Universal MUSTs: `scaling.mdc`. Playbook: `docs/operations/scaling.md`. Guardrails: G-SCALE-001, G-SCALE-002, G-SCALE-003.
+
+<!-- Fill per vendor:
+- DB pooler URL (Neon -pooler, Supabase Supavisor)
+- Hosting autoscaling / instance count
+- CDN for static/uploads
+- Upstash: rate limit + app cache + queue prefixes
+- Read replica routing (stage 3)
+-->
 
 ---
 

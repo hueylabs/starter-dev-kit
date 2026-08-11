@@ -1,0 +1,97 @@
+---
+description: Plain-English documentation — what/why/when headers, jargon discipline, reference-don't-duplicate
+globs:
+  - "docs/**/*.md"
+  - "*.md"
+  - ".cursor/agents/*.md"
+  - ".cursor/commands/*.md"
+alwaysApply: false
+---
+
+# Documentation Style
+## Plain-English conventions for kit docs, agents, and commands
+
+Voice models: [`STARTER-KIT-COMMANDS.md`](../../STARTER-KIT-COMMANDS.md), [`docs/setup/README.md`](../../docs/setup/README.md), pre-launch agents.
+Agent: **Documentation Writer** for API docs, runbooks, ADRs.
+
+---
+
+## 0. CORE PRINCIPLE
+
+**Write for the developer opening this file at 2am — what it is, why it matters, when to use it.**
+
+Jargon without explanation and duplicated checklists that drift are documentation debt. One canonical source, plain language, clear headers.
+
+---
+
+## 1. WHAT / WHY / WHEN HEADER (required)
+
+Every **process doc**, **command file**, and **new agent** must open with a 2–4 line block:
+
+- **Who** this is for
+- **What** it does
+- **When** to open or run it
+- **Why** it matters (one sentence — the cost of skipping it)
+
+Skip the header block only on pure templates meant to be copied and filled (e.g. `_template.md` with placeholder sections).
+
+---
+
+## 2. PLAIN ENGLISH FIRST, JARGON SECOND
+
+- Expand acronyms and kit terms on first use: STRIDE, MVE, `build_ready`, RTO/RPO, idempotency, PCI, post-mortem.
+- If a term recurs across docs, add a one-liner to the glossary in [`docs/setup/README.md`](../../docs/setup/README.md#glossary).
+- Prefer short sentences. Active voice. "Run the agent" not "The agent should be invoked."
+
+---
+
+## 3. STACK-PORTABILITY BANNERS
+
+On vendor-specific content (Kinde, Clerk, Supabase, Stripe, DigitalOcean), include:
+
+> **Stack portability:** Examples use [vendor]. Substitute per `docs/setup/artifacts/STACK.md`.
+
+Do not hardcode one auth provider when the doc applies to multiple profiles.
+
+---
+
+## 4. EVERY MUST GETS A WHY
+
+In rules and guardrails, pair requirements with rationale — matching [`security-core.mdc`](security-core.mdc):
+
+- Bad: "Verify webhook signatures."
+- Good: "Verify webhook signatures before parsing — forged bodies must never reach services."
+
+---
+
+## 5. REFERENCE, DON'T DUPLICATE
+
+- Commands and orchestration agents **link** to canonical docs — they do not copy full checklists that can drift.
+- One source of truth: runbooks in `docs/operations/runbooks/`, release gates in `release-checklist.mdc`, workflow in `AGENTS.md`.
+- When updating a process, update the canonical doc first; then adjust command/agent pointers.
+
+---
+
+## 6. CATALOG HYGIENE (when adding agents, rules, or commands)
+
+Update counts and indexes in the same PR:
+
+- [`AGENTS.md`](../../AGENTS.md) — agent count, workflow tables, "Other tasks"
+- [`.cursor/agents/README.md`](../agents/README.md) — catalog groups and decision table
+- [`.cursor/rules/README.md`](README.md) — context rules table
+- [`CHANGELOG.md`](../../CHANGELOG.md) — `[Unreleased]` entry
+- [`STARTER-KIT-COMMANDS.md`](../../STARTER-KIT-COMMANDS.md) — if new terminal commands or slash commands
+
+Stale counts (e.g. "34 agents" after adding four) confuse new users and erode trust.
+
+---
+
+## 7. COMMAND AND TERMINAL DOCS
+
+New sections in `STARTER-KIT-COMMANDS.md` follow its pattern:
+
+- **What** the command does
+- **When** to run it
+- **What you should see** (success output or next step)
+
+Slash commands live in `.cursor/commands/` — one file per command, same what/why/when header.

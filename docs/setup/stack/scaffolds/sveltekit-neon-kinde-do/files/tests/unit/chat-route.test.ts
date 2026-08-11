@@ -10,7 +10,7 @@ vi.mock('$lib/server/auth', () => ({
 
 vi.mock('$lib/server/llm/chat', () => ({
 	runChat: (...args: unknown[]) => mockRunChat(...args),
-	runChatStream: (...args: unknown[]) => mockRunChatStream(...args),
+	runChatBuffered: (...args: unknown[]) => mockRunChatStream(...args),
 }));
 
 vi.mock('$lib/server/llm/sse', () => ({
@@ -53,7 +53,7 @@ describe('POST /api/v1/chat', () => {
 		expect(body.error.code).toBe('UNAUTHORIZED');
 	});
 
-	it('returns 403 JSON for cross-origin requests', async () => {
+	it('returns 403 JSON for cross-origin cookie requests', async () => {
 		const { POST } = await import('../../src/routes/api/v1/chat/+server');
 		const response = await POST({
 			request: new Request('http://localhost/api/v1/chat', {
@@ -71,6 +71,29 @@ describe('POST /api/v1/chat', () => {
 		} as Parameters<typeof POST>[0]);
 
 		expect(response.status).toBe(403);
+	});
+
+	it('skips Origin check when Authorization Bearer is present', async () => {
+		const { POST } = await import('../../src/routes/api/v1/chat/+server');
+		const response = await POST({
+			request: new Request('http://localhost/api/v1/chat', {
+				method: 'POST',
+				headers: {
+					Origin: 'http://evil.local',
+					Authorization: 'Bearer test-token',
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({
+					model: 'gpt-4o-mini',
+					messages: [{ role: 'user', content: 'Hi' }],
+					stream: false,
+				}),
+			}),
+			locals: { user: null, isAuthenticated: false },
+		} as Parameters<typeof POST>[0]);
+
+		expect(response.status).toBe(200);
+		expect(mockRequireApiAuth).toHaveBeenCalled();
 	});
 
 	it('returns data envelope on success', async () => {

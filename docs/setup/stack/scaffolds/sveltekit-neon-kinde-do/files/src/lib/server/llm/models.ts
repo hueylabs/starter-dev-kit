@@ -1,29 +1,28 @@
 import type { LlmProvider } from './types';
 import { ValidationError } from '$lib/server/errors';
 import { env } from '$lib/server/env';
+import {
+	ALLOWED_MODEL_DEFAULTS,
+	ALLOWED_MODEL_IDS,
+	type AllowedModelId,
+} from '$lib/llm-models';
 
-/** Allowlisted models — add only after reviewing cost and safety. */
-export const ALLOWED_MODELS = {
-	// OpenAI
-	'gpt-4o-mini': { provider: 'openai' as const, defaultMaxTokens: 4096 },
-	'gpt-4o': { provider: 'openai' as const, defaultMaxTokens: 4096 },
-	// Anthropic
-	'claude-3-5-haiku-20241022': { provider: 'anthropic' as const, defaultMaxTokens: 4096 },
-	'claude-3-5-sonnet-20241022': { provider: 'anthropic' as const, defaultMaxTokens: 4096 },
-} as const;
+/** Server re-export of allowlisted models (with provider metadata). */
+export const ALLOWED_MODELS = ALLOWED_MODEL_DEFAULTS;
 
-export type AllowedModelId = keyof typeof ALLOWED_MODELS;
+export type { AllowedModelId };
 
 export function resolveModel(modelId: string): {
 	id: AllowedModelId;
 	provider: LlmProvider;
 	defaultMaxTokens: number;
 } {
-	const config = ALLOWED_MODELS[modelId as AllowedModelId];
-	if (!config) {
+	if (!(ALLOWED_MODEL_IDS as readonly string[]).includes(modelId)) {
 		throw new ValidationError(`Model not allowed: ${modelId}`);
 	}
-	return { id: modelId as AllowedModelId, ...config };
+	const id = modelId as AllowedModelId;
+	const config = ALLOWED_MODEL_DEFAULTS[id];
+	return { id, ...config };
 }
 
 export function isProviderConfigured(provider: LlmProvider): boolean {

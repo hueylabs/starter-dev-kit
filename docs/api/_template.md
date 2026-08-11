@@ -1,6 +1,13 @@
 # API: [Resource]
 
-**Who this is for:** Developers documenting an API endpoint. **New project setup:** [docs/setup/README.md](../setup/README.md).
+> **Who this is for:** Developers documenting a public or partner API route.  
+> **What:** Per-endpoint doc template — auth mode, controls, request/response shapes, handler sketch.  
+> **When:** Copy for **each new `/api/v1/*` route before merge or release** ([release-checklist.mdc](../../.cursor/rules/release-checklist.mdc) §9).  
+> **Why:** Onboarding, security review, and release gates need a human-readable contract beyond code.
+
+> **Reference profile:** `sveltekit-neon-kinde-do` (`+server.ts`, `requireApiAuth`, cookie session). Adapt handler paths per [`docs/setup/artifacts/STACK.md`](../setup/artifacts/STACK.md).
+
+**New project setup:** [docs/setup/README.md](../setup/README.md).
 
 Base path: `/api/v1/[resource]`
 

@@ -2,19 +2,19 @@
 
 Shipped under `docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/`. Materialized into your app via **`pnpm bootstrap`** after kickoff writes `STACK.md`.
 
-**New project:** [docs/setup/README.md](../../../../README.md) · [Stack profiles](../../profiles/README.md) · [App bootstrap skill](../../../../kickoff/skills/app-bootstrap/SKILL.md).
+**New project:** [docs/setup/README.md](../../../../README.md) · [Stack profiles](../../../profiles/README.md) · [App bootstrap skill](../../../../kickoff/skills/app-bootstrap/SKILL.md).
 
 ## Bootstrap (recommended)
 
 ```bash
-# After kickoff gate passes (brief active, manifest build_ready, P0 threat models)
+# After scaffold gate passes (STACK.md + brief draft|active)
 pnpm bootstrap
 
 # Maintainer preview only (bypasses gate)
 pnpm bootstrap -- --dry-run --skip-kickoff-gate --profile sveltekit-neon-kinde-do
 ```
 
-Bootstrap runs `framework_cli` (SvelteKit), copies this `files/` tree, installs manifest dependencies, and copies kit `scripts/ci/` when missing.
+Bootstrap runs `framework_cli` (SvelteKit), copies this `files/` tree, installs manifest dependencies, and copies kit `scripts/ci/` when missing. Full MVE (`build_ready`) is required before feature BUILD, not before this skeleton.
 
 ## Manual copy (fallback)
 
@@ -41,6 +41,6 @@ cp $SCAFFOLD/commitlint.config.cjs .
 
 ## Canonical patterns
 
-- Snippets index: [snippets/sveltekit-neon-kinde-do.md](../../snippets/sveltekit-neon-kinde-do.md)
+- Snippets index: [snippets/sveltekit-neon-kinde-do.md](../../../snippets/sveltekit-neon-kinde-do.md)
 - Rules index: [`.cursor/rules/_snippets.mdc`](../../../../../../.cursor/rules/_snippets.mdc)
 - Stack rule: [stacks/sveltekit-neon-kinde-do.mdc](../../../../../../.cursor/rules/stacks/sveltekit-neon-kinde-do.mdc)

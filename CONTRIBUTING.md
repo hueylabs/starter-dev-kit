@@ -2,7 +2,7 @@
 
 Thank you for helping improve the Starter Dev Kit standards repo.
 
-**Clone and develop:** see [README — Clone and develop](README.md#clone-and-develop-this-repo).
+**Clone and develop:** see [README — Clone and develop](README.md#clone-and-develop-maintainers--developers).
 
 ## Security
 

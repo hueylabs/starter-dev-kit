@@ -4,7 +4,7 @@ import { requireApiAuth } from '$lib/server/auth';
 import { requestLogger, serializeError } from '$lib/server/observability';
 import { assertSameOrigin } from '$lib/server/origin';
 import { chatRequestSchema } from '$lib/schemas/chat';
-import { runChat, runChatStream } from '$lib/server/llm/chat';
+import { runChat, runChatBuffered } from '$lib/server/llm/chat';
 import { createSseStream } from '$lib/server/llm/sse';
 import { toProviderMessages } from '$lib/server/llm/messages';
 import { resolveModel } from '$lib/server/llm/models';
@@ -24,7 +24,10 @@ function mapLlmError(err: unknown, locals: App.Locals): Response {
 	if (err instanceof LlmQuotaExceededError) {
 		return json(
 			{ error: { code: 'LLM_QUOTA_EXCEEDED', message: 'Daily usage limit reached.' } },
-			{ status: 429 }
+			{
+				status: 429,
+				headers: { 'Retry-After': '3600' },
+			}
 		);
 	}
 	if (err instanceof LlmGuardBlockedError) {
@@ -61,37 +64,32 @@ async function authenticate(request: Request, locals: App.Locals) {
 	try {
 		return await requireApiAuth(request, locals);
 	} catch (err) {
-		if (isHttpError(err)) {
-			if (err.status === 401) {
-				return json(
-					{ error: { code: 'UNAUTHORIZED', message: 'Unauthorized' } },
-					{ status: 401 }
-				);
-			}
-			if (err.status === 501) {
-				return json(
-					{
-						error: {
-							code: 'NOT_IMPLEMENTED',
-							message: 'Bearer token authentication is not configured.',
-						},
-					},
-					{ status: 501 }
-				);
-			}
+		if (isHttpError(err) && err.status === 401) {
+			return json(
+				{ error: { code: 'UNAUTHORIZED', message: 'Unauthorized' } },
+				{ status: 401 }
+			);
 		}
 		throw err;
 	}
 }
 
+function hasBearerAuthorization(request: Request): boolean {
+	const header = request.headers.get('authorization');
+	return typeof header === 'string' && header.startsWith('Bearer ');
+}
+
 export const POST: RequestHandler = async ({ request, locals }) => {
-	try {
-		assertSameOrigin(request);
-	} catch (err) {
-		if (isHttpError(err) && err.status === 403) {
-			return json({ error: { code: 'FORBIDDEN', message: 'Forbidden' } }, { status: 403 });
+	// Cookie-session CSRF only — Bearer clients are not browser same-origin form posts.
+	if (!hasBearerAuthorization(request)) {
+		try {
+			assertSameOrigin(request);
+		} catch (err) {
+			if (isHttpError(err) && err.status === 403) {
+				return json({ error: { code: 'FORBIDDEN', message: 'Forbidden' } }, { status: 403 });
+			}
+			throw err;
 		}
-		throw err;
 	}
 
 	const authResult = await authenticate(request, locals);
@@ -138,8 +136,15 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	try {
 		if (stream) {
-			const events = runChatStream({ ...runOptions, stream: true });
-			const streamBody = createSseStream(events, request.signal);
+			const abort = new AbortController();
+			const onAbort = () => abort.abort();
+			request.signal.addEventListener('abort', onAbort, { once: true });
+			const events = runChatBuffered({
+				...runOptions,
+				stream: true,
+				signal: abort.signal,
+			});
+			const streamBody = createSseStream(events, abort.signal, () => abort.abort());
 			return new Response(streamBody, {
 				headers: {
 					'Content-Type': 'text/event-stream',

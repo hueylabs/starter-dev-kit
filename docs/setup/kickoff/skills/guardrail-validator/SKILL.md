@@ -32,3 +32,11 @@ description: Validate kickoff artifacts against MVE checklist; write docs/setup/
 - See `activation-checklist.md`
 
 Do not set `build_ready` to please the user — enforce MVE.
+
+## After PASS (`build_ready`)
+
+Hand back to **kickoff-orchestrator** (or Cursor kickoff) to write
+`docs/setup/artifacts/plans/<project-slug>-build-plan.md` from
+[`plans/_template.md`](../../../artifacts/plans/_template.md). The BUILD plan is
+required before feature BUILD handoff — same as Cursor kickoff — but is **not**
+an MVE input (validator does not fail if the plan file is missing yet).

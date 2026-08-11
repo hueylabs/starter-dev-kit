@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ALLOWED_MODELS } from '$lib/server/llm/models';
+import { ALLOWED_MODEL_IDS } from '$lib/llm-models';
 
 /** Client may only send user turns — system prompt is injected server-side. */
 const userMessageSchema = z.object({
@@ -8,9 +8,10 @@ const userMessageSchema = z.object({
 });
 
 export const chatRequestSchema = z.object({
-	model: z.enum(Object.keys(ALLOWED_MODELS) as [string, ...string[]]),
+	model: z.enum(ALLOWED_MODEL_IDS),
 	messages: z.array(userMessageSchema).min(1).max(50),
 	maxTokens: z.coerce.number().int().positive().max(16_384).optional(),
+	/** When true, response is buffered SSE (safety-scanned before any token is emitted). */
 	stream: z.boolean().optional().default(false),
 });
 

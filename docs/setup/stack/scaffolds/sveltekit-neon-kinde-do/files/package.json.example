@@ -18,7 +18,7 @@
     "test:a11y": "PLAYWRIGHT_A11Y=1 playwright test tests/a11y",
     "audit": "pnpm audit --audit-level=high",
     "audit:osv": "osv-scanner scan --lockfile=pnpm-lock.yaml",
-    "prepare": "husky"
+    "prepare": "node -e \"const fs=require('fs'); if (process.env.CI==='true' || !fs.existsSync('.husky')) process.exit(0); require('child_process').execSync('husky',{stdio:'inherit'})\"",
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.0",

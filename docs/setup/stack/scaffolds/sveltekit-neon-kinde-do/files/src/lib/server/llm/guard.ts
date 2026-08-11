@@ -31,7 +31,7 @@ export class LlmGuardBlockedError extends ServiceError {
 	constructor(blockCode: LlmGuardBlockCode) {
 		super('LLM_GUARD_BLOCKED', 'Your message could not be processed. Please rephrase.');
 		this.blockCode = blockCode;
-		logger.warn('LLM guard blocked content', { blockCode });
+		logger.warn({ blockCode }, 'LLM guard blocked content');
 	}
 }
 
@@ -77,14 +77,14 @@ async function scanViaLlmGuardApi(
 	});
 
 	if (!response.ok) {
-		logger.error('LLM Guard service error', { status: response.status, direction });
+		logger.error({ status: response.status, direction }, 'LLM Guard service error');
 		throw new ServiceError('LLM_GUARD_UNAVAILABLE', 'AI safety check failed. Try again later.');
 	}
 
 	const json: unknown = await response.json();
 	const parsed = llmGuardResponseSchema.safeParse(json);
 	if (!parsed.success) {
-		logger.error('LLM Guard invalid response', { direction });
+		logger.error({ direction }, 'LLM Guard invalid response');
 		throw new ServiceError('LLM_GUARD_UNAVAILABLE', 'AI safety check failed. Try again later.');
 	}
 

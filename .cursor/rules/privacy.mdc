@@ -1,0 +1,72 @@
+---
+description: PII handling — classification, logging, retention, export/delete paths, consent
+globs:
+  - "src/**"
+  - "api/**"
+  - "app/**"
+  - "**/schema.ts"
+  - "**/migrations/**"
+alwaysApply: false
+---
+
+# Privacy & PII
+## Stack-agnostic baseline (GDPR doc + Data Privacy agent)
+
+Living policy: [`docs/privacy/gdpr-lifecycle.md`](../../docs/privacy/gdpr-lifecycle.md).
+Agent: **Data Privacy & GDPR** for export, deletion, consent flows.
+Reinforces: `security-core.mdc` §12 (logging). Guardrails: G-PRIV-* in [`guardrails.md`](../../docs/setup/kickoff/guardrails.md).
+
+---
+
+## 0. CORE PRINCIPLE
+
+**If you store personal data, you own its lifecycle — collection, use, retention, export, and deletion.**
+
+PII in logs, missing retention, or no deletion path creates compliance debt and breach blast radius. Design privacy in at schema time, not as a post-launch patch.
+
+---
+
+## 1. CLASSIFY AT SCHEMA DESIGN
+
+- Mark columns/tables that hold PII (name, email, phone, IP, payment metadata, health, location) in schema comments or a data inventory doc.
+- Separate PII from operational data where possible — easier export, deletion, and retention policies.
+- Never store data you do not need — collect minimum required for the feature (data minimisation).
+
+---
+
+## 2. NO PII IN LOGS OR MONITORING
+
+- Never log: full email, phone, address, payment details, session tokens, auth headers, or free-text user content at info/debug level.
+- Error monitoring (Sentry, etc.) must scrub PII fields — configure `beforeSend` or equivalent.
+- Use opaque IDs (`userId`, `requestId`) in structured logs — not email or name.
+
+---
+
+## 3. RETENTION
+
+- Define retention per PII table or category — document in brief §9 or `gdpr-lifecycle.md` inventory.
+- Implement soft-delete or hard-delete paths — "delete account" must actually remove or anonymise PII, not just disable login.
+- Audit logs with PII need their own retention cap.
+
+---
+
+## 4. EXPORT AND DELETION PATHS
+
+- Any new PII store must have a path to user data export (portability) and erasure (right to be forgotten) before launch.
+- Deletion must cascade or anonymise related records — orphaned PII in join tables violates erasure.
+- Use **Data Privacy & GDPR** agent when implementing `/account/export` or `/account/delete`.
+
+---
+
+## 5. CONSENT BEFORE TRACKING
+
+- Analytics, marketing cookies, and third-party trackers require consent where law applies — no pre-checked boxes.
+- Server-side events to analytics must not include raw PII — hash or omit identifiers.
+- Document processors (Stripe, Kinde, etc.) in privacy policy and DPA inventory.
+
+---
+
+## 6. CROSS-BORDER AND PROCESSORS
+
+- Note where data is stored and which third parties process it — update `gdpr-lifecycle.md` vendor table when adding integrations.
+- EU/UK users: ensure lawful basis documented in brief or privacy policy before collecting PII.

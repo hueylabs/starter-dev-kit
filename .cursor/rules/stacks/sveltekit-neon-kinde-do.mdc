@@ -22,7 +22,11 @@ Universal MUSTs: `security-core.mdc`. **Canonical snippets:** `docs/setup/stack/
 - Auth checks in `+page.server.ts` `load()` or `+server.ts` — never `+page.svelte` `<script>`.
 - Implement `requireAuth(locals)` from scaffold `src/lib/server/auth.ts` — use consistently.
 - Post-logout: invalidate in Kinde and any server session store.
-- `@kinde-oss/kinde-auth-sveltekit` `handleAuth` validates OAuth `state` on `/api/auth/kinde_callback` — do not add custom callbacks without equivalent validation.
+- `hooks.server.ts` runs `sessionHooks({ event })` from `@kinde-oss/kinde-auth-sveltekit` first in the handle
+  `sequence` so session state exists before any auth-dependent handle populates `locals`.
+- The `src/routes/api/auth/[...kindeAuth]/+server.ts` catch-all route delegates to the SDK's `handleAuth` —
+  it serves login, register, logout, and `kinde_callback`, and validates OAuth `state` on the callback.
+  Do not add custom auth callbacks without equivalent `state` validation.
 
 ---
 
@@ -30,7 +34,8 @@ Universal MUSTs: `security-core.mdc`. **Canonical snippets:** `docs/setup/stack/
 
 - Admin role from verified **Kinde token**, not DB or user input alone.
 - **NeonDB RLS** as defence-in-depth — not a substitute for app-level ownership checks.
-- Row Level Security agent for policy design and `SET` session context.
+- The scaffold `neon-http` client **cannot** set session-GUC RLS (`withRlsContext` throws). Use the
+  Row Level Security agent + WebSocket/`Pool` before relying on `set_config` policies.
 
 ---
 
@@ -59,6 +64,9 @@ export const actions = {
 - **Drizzle ORM** or parameterised raw SQL (`$1`, `$2`) only — no string interpolation.
 - Runtime user: `SELECT`, `INSERT`, `UPDATE`, `DELETE` on app tables only — no `CREATE`/`DROP`/`ALTER`/superuser in production.
 - Migrations only for schema changes.
+- Scaffold default uses **neon-http** — no interactive transactions / session-GUC RLS. Do not call
+  `withRlsContext` expecting it to enforce RLS (it hard-fails). Switch driver + follow Row Level
+  Security agent when you need Postgres RLS session context.
 
 ---
 
@@ -73,7 +81,10 @@ export const actions = {
 - Never use `process.env` directly — use SvelteKit `$env` modules.
 - Never prefix secrets with `VITE_`.
 - Never import `$env/static/private` or `$env/dynamic/private` in `+page.svelte`, `+page.ts`, `+layout.ts`, or client-imported modules.
-- `PUBLIC_KINDE_CLIENT_ID` / `PUBLIC_KINDE_ISSUER_URL` are public; all other Kinde/DB/Upstash keys stay private.
+- **All Kinde config is server-only.** `KINDE_CLIENT_ID`, `KINDE_ISSUER_URL`, `KINDE_CLIENT_SECRET`,
+  `KINDE_REDIRECT_URL`, and related vars live in `src/lib/server/env.ts`'s private Zod schema
+  (`$env/dynamic/private`) — never expose them with a `PUBLIC_` prefix. The SvelteKit Kinde SDK
+  resolves login/callback/logout URLs server-side; the client never needs these values directly.
 
 ---
 
@@ -196,3 +207,43 @@ Add to `security-core.mdc` §15 checklist:
 - [ ] DigitalOcean firewall reviewed
 - [ ] Sentry PII scrubbing configured
 - [ ] Rate limits per §9 table wired for new public routes
+
+---
+
+## 16. SCALING — DIGITALOCEAN + NEON + UPSTASH
+
+Universal MUSTs: `scaling.mdc`. Playbook: `docs/operations/scaling.md`.
+
+### Connection pooling (Neon)
+
+- Use Neon **pooler** connection string (`-pooler` hostname) in `DATABASE_URL` for all deployed envs.
+- Budget: `pool_size_per_instance × max_instances < neon_max_connections × 0.8`.
+- One Drizzle pool per Node process — configure in `src/lib/server/db/`.
+
+### App Platform horizontal scale
+
+- Set `instance_count` ≥ 2 before Stage 2; enable autoscaling or document CPU/latency triggers.
+- App spec: `professional-xs` → upgrade slug as CPU sustains high; see **DigitalOcean Infrastructure** agent.
+- Stateless: rate limits and cache via Upstash only — G-SCALE-001.
+
+### CDN and uploads
+
+- **DigitalOcean Spaces** + CDN for static uploads — not app origin (`§10`).
+- `Cache-Control` on public static assets from SvelteKit adapter or Spaces headers.
+
+### Cache and queue (Upstash)
+
+- Rate limits: existing `src/lib/server/ratelimit.ts`.
+- App cache: same Redis instance, distinct key prefix (`cache:` vs `rl:`).
+- Async work: **QStash** or pg-boss — **Background Jobs** agent; never block `load()` on email/webhooks.
+
+### Stage 3
+
+- Neon **read replica** for read-heavy routes; writes to primary only.
+- Load test on staging Neon branch before replica cutover — G-SCALE-003.
+
+### Monitoring
+
+- DO alerts: CPU, memory, response time.
+- Sentry performance + pool timeout errors.
+- Capacity worksheet: `docs/operations/scaling.md`.

@@ -2,33 +2,17 @@
 
 Security-first dev kit for **any stack**.
 
-**New project → [docs/setup/README.md](docs/setup/README.md)** · **All docs → [docs/README.md](docs/README.md)**
+> **New here?**
+>
+> - **Building an app?** [STARTHERE.md](STARTHERE.md) → [docs/setup/README.md](docs/setup/README.md) (Steps 1–7) → [STARTER-KIT-COMMANDS.md](STARTER-KIT-COMMANDS.md) (commands) → [AGENTS.md](AGENTS.md) (features)
+> - **Maintaining the kit?** [CONTRIBUTING.md](CONTRIBUTING.md)
+> - **Deep reference** (rules, CI, supply chain): keep reading below
 
-**Kickoff:** [Claude skills](docs/setup/kickoff/skills/README.md) · [Cursor prompt](docs/setup/kickoff/prompts/cursor-kickoff.md) · **Profiles:** [stack/profiles](docs/setup/stack/profiles/README.md)
+**All docs → [docs/README.md](docs/README.md)** · **Kickoff:** [Claude skills](docs/setup/kickoff/skills/README.md) · [Cursor prompt](docs/setup/kickoff/prompts/cursor-kickoff.md) · **Profiles:** [stack/profiles](docs/setup/stack/profiles/README.md)
 
 **Template version:** 1.6.0 (see [CHANGELOG.md](CHANGELOG.md))
 
 **Not a deployable app.** Root `package.json` is governance-only (`pnpm bootstrap` materializes app skeletons from profile scaffolds). Deploy from **your** project after kickoff + bootstrap — not from this repo.
-
----
-
-## Clone and develop (maintainers / developers)
-
-Use this section if you are working on the template repo itself—not your first step for a new app (see [docs/setup/README.md](docs/setup/README.md) instead).
-
-```bash
-git clone https://github.com/hueylabs/starter-dev-kit.git
-cd starter-dev-kit
-corepack enable
-pnpm install                    # root — Husky pre-commit hook
-brew install gitleaks           # required for local commits; CI runs Gitleaks regardless
-pnpm bootstrap -- --dry-run --skip-kickoff-gate --profile sveltekit-neon-kinde-do   # maintainer preview
-pnpm audit:secrets              # optional — full-history Gitleaks (CI parity)
-```
-
-- **Gitleaks** must be on `PATH` for commits — the pre-commit hook runs `gitleaks protect --staged` ([`scripts/run-gitleaks.sh`](scripts/run-gitleaks.sh)).
-- **Socket Firewall** (`sfw`) is recommended when bootstrapping app deps — see [`docs/setup/guides/socket-firewall.md`](docs/setup/guides/socket-firewall.md).
-- Maintainer notes: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -37,8 +21,8 @@ pnpm audit:secrets              # optional — full-history Gitleaks (CI parity)
 **Layout:** Governance and docs at **repo root**; profile scaffolds under **`docs/setup/stack/scaffolds/`** (bootstrap via `pnpm bootstrap`). See [project-scaffold.mdc](.cursor/rules/project-scaffold.mdc).
 
 ```
-.cursor/rules/          ← AI coding rules (20 rule files + stack profiles)
-.cursor/agents/         ← 30 specialized agents
+.cursor/rules/          ← AI coding rules (24 rule files + stack profiles)
+.cursor/agents/         ← 38 specialized agents
 .github/                ← CI, CodeQL, Dependabot, issue + PR templates
 docs/setup/stack/
   scaffolds/            ← Per-profile manifest + files/ (bootstrap source)
@@ -92,6 +76,10 @@ Automated kickoff: [`docs/setup/kickoff/skills/`](docs/setup/kickoff/skills/READ
 | **Database** | `database.mdc` | `src/lib/server/**` | Queries, migrations, transactions |
 | **Git & PRs** | `git-and-pr.mdc` | All | Conventional commits, review checklist |
 | **Performance** | `performance-deps.mdc` | TS/Svelte | Perf, imports, dependencies |
+| **Scaling** | `scaling.mdc` | Server, infra | Statelessness, pooling, caching, growth stages |
+| **Webhooks** | `webhooks.mdc` | Webhook routes | Signature verify, idempotency, replay protection |
+| **Privacy** | `privacy.mdc` | `src/**`, schema | PII classification, retention, export/delete |
+| **Docs style** | `docs-style.mdc` | Docs, agents, commands | Plain-English what/why/when headers |
 | **Services Layer** | `services-layer.mdc` | `src/**` | Routes, services, components, schemas |
 | **Architecture** | `architecture.mdc` | `src/**` | Layer table, build-then-extract |
 | **API Envelope** | `api-envelope.mdc` | `api/**` | `{ data }` / `{ error }` for `/api/v1/*` |
@@ -270,7 +258,7 @@ You can omit `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` until needed. Remove or prot
 ### Dependabot (`.github/dependabot.yml`)
 Raises automated PRs for security patches weekly. Covers npm/pnpm dependencies, GitHub Actions, and Docker. Groups SvelteKit, Kinde, and Neon ecosystem updates to reduce PR noise. Never auto-bumps major versions.
 
-**One-time setup required:** [GitHub repo security setup](docs/setup/guides/github-repo-security-setup.md) (secret scanning, push protection, branch protection on `main`).
+**One-time setup required:** `pnpm setup:github-security` after first push — [GitHub repo security setup](docs/setup/guides/github-repo-security-setup.md) (secret scanning, push protection, branch protection on `main`).
 
 Enable in GitHub → Settings → Security → Code security and analysis:
 - ✅ Dependabot alerts
@@ -299,7 +287,7 @@ Works on **private repos** without GitHub Advanced Security. Total cost: **$0/mo
 | **Install-time** | [Socket Firewall Free](https://docs.socket.dev/docs/socket-firewall-free) (`sfw`) — blocks confirmed malware at registry fetch; **no API key** ([guide](docs/setup/guides/socket-firewall.md)) |
 | CVEs | `pnpm audit` + [OSV-Scanner](https://github.com/google/osv-scanner-action) on every PR |
 | Scheduled | Weekly audit + OSV on `main` ([`supply-chain-scheduled.yml`](.github/workflows/supply-chain-scheduled.yml)) |
-| Post-install | [Socket CLI](https://docs.socket.dev/) (`socketcli`) — **required** on PRs/pushes to `main` (`SOCKET_SECURITY_API_KEY`) |
+| Post-install | [Socket CLI](https://docs.socket.dev/) (`socketcli`) — **recommended** on PRs/pushes to `main` when `SOCKET_SECURITY_API_KEY` is set; CI skips with a warning if absent |
 | Install scripts | `pnpm approve-builds` + CI lockfile sync ([`check-approve-builds-sync.sh`](scripts/ci/check-approve-builds-sync.sh)) |
 | Policy | `minimumReleaseAge: 1440` (1 day) in bootstrapped app `pnpm-workspace.yaml` |
 | Process | **Dependency Reviewer** agent before adding packages |
@@ -309,7 +297,7 @@ Works on **private repos** without GitHub Advanced Security. Total cost: **$0/mo
 1. Bootstrap app (`pnpm bootstrap`) — copies `pnpm-workspace.yaml`, `.npmrc`, and `scripts/` from profile scaffold.
 2. Install [Socket Firewall](https://docs.socket.dev/docs/socket-firewall-free): `npm install -g sfw`. Use **`sfw pnpm install`** and **`sfw pnpm add <pkg>`** locally (see [`docs/setup/guides/socket-firewall.md`](docs/setup/guides/socket-firewall.md)).
 3. After install, run `pnpm approve-builds` and commit lockfile + workspace config together.
-4. Create a free Socket account → [API key for CI](https://docs.socket.dev/docs/create-socket-api-key-for-cicd) → GitHub secret **`SOCKET_SECURITY_API_KEY`** (CI **fails** without it on PRs to `main`).
+4. Create a free Socket account → [API key for CI](https://docs.socket.dev/docs/create-socket-api-key-for-cicd) → GitHub secret **`SOCKET_SECURITY_API_KEY`** (supply-chain job runs Socket CLI when set; otherwise CI logs a warning and continues).
 5. Local: `pnpm audit`, `pnpm run audit:osv` (optional [osv-scanner](https://google.github.io/osv-scanner/) CLI).
 
 **`minimumReleaseAge` (1 day):** blocks installing package versions published in the last 24 hours (protestware / hijack window). Urgent CVE fixes may need `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` — see commented examples in the sveltekit scaffold pack.
@@ -330,7 +318,7 @@ Runs on every PR and push to main when a consumer app is detected (`pnpm-lock.ya
 - TypeScript type check (`pnpm check`)
 - ESLint with security plugin (`pnpm lint`)
 - Security audit (`pnpm audit --audit-level=high`)
-- **Supply chain** job: Socket Firewall install (`sfw`), OSV-Scanner, Socket CLI (required on `main`), approve-builds lockfile gate
+- **Supply chain** job: Socket Firewall install (`sfw`), OSV-Scanner, Socket CLI (when `SOCKET_SECURITY_API_KEY` is set), approve-builds lockfile gate
 - Unit and integration tests (`pnpm test`)
 - Coverage report (`pnpm test:coverage` — configure Vitest thresholds per `testing.mdc`)
 - Production build verification
@@ -351,7 +339,7 @@ Wire `vite.config.example.ts` → `vite.config.ts` with `securityPreflightPlugin
 
 **Required GitHub secrets:**
 ```
-SOCKET_SECURITY_API_KEY    # Socket free tier — required for PRs/pushes to main (supply-chain job)
+SOCKET_SECURITY_API_KEY    # Socket free tier — recommended for PRs/pushes to main (supply-chain job skips scan if unset)
 TEST_DATABASE_URL          # Test/CI NeonDB branch connection string (also used for build when set)
 E2E_TEST_USER_EMAIL        # Kinde test user for Playwright
 E2E_TEST_USER_PASSWORD     # Kinde test user password
@@ -368,8 +356,8 @@ IP_HASH_SECRET             # min 32 chars when set
 **Required GitHub variables (non-secret):**
 ```
 APP_DOMAIN                 # e.g. yourapp.com (staging header check + E2E/ZAP; job skipped when empty)
-PUBLIC_KINDE_CLIENT_ID     # Safe to expose — used in build
-PUBLIC_KINDE_ISSUER_URL    # Safe to expose — used in build
+KINDE_CLIENT_ID            # Server-only in the app — non-secret enough for a CI "variable", never PUBLIC_-prefixed
+KINDE_ISSUER_URL           # Server-only in the app — non-secret enough for a CI "variable", never PUBLIC_-prefixed
 ```
 
 **Optional GitHub variables:**
@@ -391,7 +379,7 @@ When publishing or updating this template:
 
 ## Agents
 
-**30 agents** in `.cursor/agents/`. Quick index: [AGENTS.md](AGENTS.md) · full catalog: [.cursor/agents/README.md](.cursor/agents/README.md).
+**38 agents** in `.cursor/agents/`. Quick index: [AGENTS.md](AGENTS.md) · full catalog: [.cursor/agents/README.md](.cursor/agents/README.md) · slash commands: [STARTER-KIT-COMMANDS.md](STARTER-KIT-COMMANDS.md#slash-commands-cursor-chat).
 
 **New project:** [docs/setup/README.md](docs/setup/README.md) → [full setup guide](docs/setup/guides/project-kickoff.md).
 
@@ -438,6 +426,26 @@ Kickoff writes the living brief directly to `docs/setup/artifacts/project-brief/
 | Hosting | DigitalOcean App Platform | Deployment |
 | CI/CD | GitHub Actions | Automated quality gates |
 | Package Manager | pnpm | Dependency management |
+
+---
+
+## Clone and develop (maintainers / developers)
+
+Use this section if you are working on the template repo itself—not your first step for a new app (see [STARTHERE.md](STARTHERE.md) instead).
+
+```bash
+git clone https://github.com/hueylabs/starter-dev-kit.git
+cd starter-dev-kit
+corepack enable
+pnpm install                    # root — Husky pre-commit hook
+brew install gitleaks           # required for local commits; CI runs Gitleaks regardless
+pnpm bootstrap -- --dry-run --skip-kickoff-gate --profile sveltekit-neon-kinde-do   # maintainer preview
+pnpm audit:secrets              # optional — full-history Gitleaks (CI parity)
+```
+
+- **Gitleaks** must be on `PATH` for commits — the pre-commit hook runs `gitleaks protect --staged` ([`scripts/run-gitleaks.sh`](scripts/run-gitleaks.sh)).
+- **Socket Firewall** (`sfw`) is recommended when bootstrapping app deps — see [`docs/setup/guides/socket-firewall.md`](docs/setup/guides/socket-firewall.md).
+- Maintainer notes: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

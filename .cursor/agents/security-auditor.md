@@ -19,14 +19,14 @@ For every piece of code you review, check all of the following that apply:
 
 ### 1. Authentication & Session
 - Is auth checked server-side (never client-side only)?
-- Is the user identity derived from the verified Kinde token — never from user-supplied input?
-- Are all protected routes using `requireAuth(locals)`?
-- Is the session invalidated on logout?
-- Are auth callbacks validating the `state` parameter?
+- Is the user identity derived from the **verified** auth token or session — never from user-supplied input?
+- Are all protected routes using the canonical `requireAuth` (or equivalent) helper per active stack profile?
+- Is the session invalidated on logout at the provider and server?
+- Are OAuth/OIDC callbacks validating the `state` parameter?
 
 ### 2. Authorisation
 - Does every mutation verify the authenticated user owns the resource?
-- Are admin routes checking the admin role from the Kinde token?
+- Are admin routes checking the admin role from the **verified** auth token (not user input alone)?
 - Is there any IDOR (Insecure Direct Object Reference) risk — resource IDs accepted without ownership checks?
 
 ### 3. Input Validation
@@ -34,8 +34,8 @@ For every piece of code you review, check all of the following that apply:
 - Are URL params, query strings, and form data all validated?
 - Are env vars validated at startup?
 
-### 4. SvelteKit-Specific
-- Are secrets imported via `$env/static/private` or `$env/dynamic/private` only?
+### 4. Framework-specific (per `STACK.md` / active stack profile)
+- Are secrets kept server-only (e.g. SvelteKit `$env/static/private` or `$env/dynamic/private`; Next.js server env; no public-env prefix on secrets)?
 - Do `+page.svelte` or `+page.ts` files import server-only modules?
 - Is `{@html}` used? If so, is it DOMPurify-sanitised server-side first?
 - Are all form actions protected by auth + Zod validation?

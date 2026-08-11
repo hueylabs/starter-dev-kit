@@ -81,5 +81,23 @@ Validate with Zod in `env.server.ts` — fail fast at startup.
 ## Security notes
 
 - Auth in **loaders and actions**, not only in components — G-AUTH-001
+- Auth agent: [**Clerk Auth Specialist**](../../../../.cursor/agents/clerk-auth.md)
 - CSRF on cookie-authenticated POST actions — validate Origin — G-CSRF-001
 - Parameterised DB access only — G-DB-001
+
+---
+
+## Scaling
+
+Universal: [`scaling.mdc`](../../../../.cursor/rules/scaling.mdc) · Playbook: [`docs/operations/scaling.md`](../../../operations/scaling.md)
+
+| Concern | Implementation |
+|---------|----------------|
+| **DB pooling** | Neon `-pooler` in `DATABASE_URL`; pool in `app/lib/db.server.ts` |
+| **Horizontal scale** | Vercel auto-scale React Router server handlers; Fluid Compute |
+| **Stateless tier** | Upstash in loaders/actions middleware — G-SCALE-001 |
+| **CDN** | Vercel Edge for static build assets |
+| **Loader caching** | `Cache-Control` headers from loaders; avoid caching personalised loader data |
+| **Async work** | QStash for actions that enqueue side effects |
+| **Stage 3 reads** | Neon read replica for read-only loaders |
+| **Load testing** | k6 on staging — G-SCALE-003 |

@@ -1,9 +1,13 @@
 import type { ChatStreamEvent } from './types';
 
-/** Encode LLM stream events as Server-Sent Events for browser clients. */
+/**
+ * Encode buffered LLM events as Server-Sent Events.
+ * On client disconnect (`cancel`), aborts `signal` so the provider stops.
+ */
 export function createSseStream(
 	source: AsyncGenerator<ChatStreamEvent>,
-	signal?: AbortSignal
+	signal?: AbortSignal,
+	onCancel?: () => void
 ): ReadableStream<Uint8Array> {
 	const encoder = new TextEncoder();
 
@@ -16,19 +20,19 @@ export function createSseStream(
 					controller.enqueue(encoder.encode(`data: ${payload}\n\n`));
 				}
 				controller.close();
-			} catch (error) {
-				const message =
-					error instanceof Error ? error.message : 'Stream failed';
-				controller.enqueue(
-					encoder.encode(
-						`data: ${JSON.stringify({ type: 'error', message: 'Something went wrong' })}\n\n`
-					)
-				);
+			} catch {
+				if (!signal?.aborted) {
+					controller.enqueue(
+						encoder.encode(
+							`data: ${JSON.stringify({ type: 'error', message: 'Something went wrong' })}\n\n`
+						)
+					);
+				}
 				controller.close();
 			}
 		},
 		cancel() {
-			// Client disconnected — provider abort via signal passed to runChatStream
+			onCancel?.();
 		},
 	});
 }

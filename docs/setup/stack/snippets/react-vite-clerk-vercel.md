@@ -6,3 +6,5 @@
 | Env | `src/lib/server/env.ts` for API routes — stub in scaffold |
 
 Stack rule: `.cursor/rules/stacks/react-vite-clerk-vercel.mdc`
+
+Agents: **Clerk Auth Specialist**, **Route Scaffolder**.

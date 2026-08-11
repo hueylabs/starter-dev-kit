@@ -11,14 +11,24 @@ fields:
   snippets:
     type: string
     description: Path to docs/setup/stack/snippets/<profile>.md
-  framework_cli:
+  maturity:
     type: string
+    enum: [full, lean]
     optional: true
-    description: Shell command run in APP root (empty = skip)
+    description: full = production security baseline pack; lean = stub / DIY from snippets
+  framework_cli:
+    type: array
+    items: string
+    optional: true
+    description: Argv list executed with subprocess (shell=False). Omit when files/ is complete.
   skip_if_src_exists:
     type: boolean
     default: true
     description: Refuse bootstrap when src/ exists unless --force
+  required_after_copy:
+    type: array
+    items: string
+    description: Paths that must exist after files/ copy or generation fails closed
   mkdir:
     type: array
     items: string
@@ -42,3 +52,4 @@ fields:
 
 # files/ subdirectory beside manifest.yaml is copied recursively into APP root
 # (after framework_cli, before pnpm add). Use for security stubs and configs.
+# package.json is merged (scripts preserved) rather than blindly overwritten.

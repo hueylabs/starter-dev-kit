@@ -27,9 +27,12 @@ export function serializeError(error: unknown): SerializedError {
 	if (error instanceof Error) {
 		const serialized: SerializedError = {
 			name: error.name,
-			code: readCode(error),
 			message: truncateMessage(error.message),
 		};
+		const code = readCode(error);
+		if (code !== undefined) {
+			serialized.code = code;
+		}
 		if (env.NODE_ENV !== 'production' && error.stack) {
 			serialized.stack = error.stack;
 		}

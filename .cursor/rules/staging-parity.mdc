@@ -65,7 +65,7 @@ KINDE_CLIENT_SECRET=staging_secret_from_kinde_staging_app
 
 The app must validate all required env vars on startup and refuse to boot if any are missing. This catches staging misconfiguration before users hit the error:
 
-Use the full startup schema from `_snippets.mdc` (`env.ts`) — includes `PUBLIC_KINDE_*`, `UPSTASH_*`, and all private secrets. Staging and production must use the same validation shape; only values differ per environment.
+Use the full startup schema from `_snippets.mdc` (`env.ts`) — includes `KINDE_*` (server-only), `UPSTASH_*`, and all private secrets. Staging and production must use the same validation shape; only values differ per environment.
 
 ### NODE_ENV values
 

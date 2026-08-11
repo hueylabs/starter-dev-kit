@@ -405,7 +405,10 @@ Before setting frontmatter `status: active`:
 - [ ] [Roles & permissions matrix](#8-roles--permissions-matrix-required) drafted
 - [ ] No [Open questions](#open-questions) with `Blocks: yes` unless deferred with date and owner
 - [ ] `docs/setup/artifacts/STACK.md` exists and `stack_profile` in frontmatter matches
-- [ ] `docs/setup/artifacts/kickoff-manifest.yaml` → `status: build_ready` (when using kickoff pipeline)
 - [ ] Team reviewed **Decisions registry**
+
+**Scaffold:** `pnpm buildproject` is allowed with brief `status: draft` **or** `active` plus `STACK.md`. You do not need `build_ready` to create the skeleton.
+
+**After `status: active` (before feature BUILD):** run the guardrail validator (or complete the kickoff pipeline) so `docs/setup/artifacts/kickoff-manifest.yaml` reaches `status: build_ready`. Order: brief **active** → threat models per P0 → manifest **build_ready** → implement protected features.
 
 **Next step:** Per P0 feature, copy [`docs/setup/artifacts/threat-models/_template.md`](../threat-models/_template.md) and run **Threat Modeller** ([`AGENTS.md`](../../../../AGENTS.md)).

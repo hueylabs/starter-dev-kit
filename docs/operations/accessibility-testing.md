@@ -1,8 +1,13 @@
 # Accessibility testing
 
-**Who this is for:** Developers and QA checking that the app works for keyboard and screen-reader users. **Ops index:** [operations/README.md](README.md) · **New project:** [setup/README.md](../setup/README.md).
+> **Who this is for:** Developers and QA checking keyboard and screen-reader usability.  
+> **What:** Three-layer strategy — lint on save, automated axe scans in CI, manual pass before release.  
+> **When:** Lint every save/PR; automated scan on PR; **manual pass is a release gate**, not optional polish.  
+> **Why:** Automated tools catch ~30–40% of issues; manual testing catches focus traps and real screen-reader flows.
 
-Accessibility (WCAG 2.1 AA) is checked in three layers:
+> **Reference profile:** `sveltekit-neon-kinde-do` (Playwright + axe, ESLint a11y rules). Adapt paths per [`docs/setup/artifacts/STACK.md`](../setup/artifacts/STACK.md).
+
+**Ops index:** [operations/README.md](README.md) · **New project:** [setup/README.md](../setup/README.md).
 
 | Layer | When | Command / tool |
 |-------|------|----------------|

@@ -5,28 +5,26 @@ description: Materialize app skeleton from STACK.md profile manifest — run boo
 
 # App Bootstrap skill
 
-Runs **only after** kickoff MVE passes — same gate as BUILD. Creates framework project, folder tree, security stubs, and profile dependencies.
+Creates framework project, folder tree, security stubs, and profile dependencies after the **scaffold** gate passes. Full MVE (`build_ready`) is required before **feature BUILD**, not before skeleton generation.
 
-## Hard gate (do not skip in production)
+## Scaffold gate (do not skip in production)
 
 Bootstrap is **blocked** until **all** pass:
 
-1. `docs/setup/artifacts/project-brief/project-brief.md` → frontmatter `status: active`
-2. `docs/setup/artifacts/kickoff-manifest.yaml` → `status: build_ready`
-3. Each P0 in `kickoff-manifest.yaml` `p0_features` has an existing threat model file
+1. `docs/setup/artifacts/STACK.md` present
+2. `docs/setup/artifacts/project-brief/project-brief.md` → frontmatter `status: draft` **or** `active`
 
-`pnpm bootstrap` runs `scripts/scaffold/check-kickoff-gate.py` automatically. If the gate fails, stop and complete kickoff — do not use `--skip-kickoff-gate` unless the user is a kit maintainer dry-running scaffolds.
+`pnpm bootstrap` / `pnpm buildproject` run `scripts/scaffold/check-kickoff-gate.py --mode scaffold` automatically. If the gate fails, stop and complete enough kickoff — do not use `--skip-kickoff-gate` unless the user is a kit maintainer dry-running scaffolds.
 
 ## Prerequisites
 
-- Kickoff gate satisfied (above)
+- Scaffold gate satisfied (above)
 - `docs/setup/artifacts/STACK.md` with `profile` and `scaffold.manifest` / `scaffold.snippets`
 - Governance kit installed (`.cursor/rules/security-core.mdc`)
-- `profile` matches brief `stack_profile` frontmatter
+- `profile` matches brief `stack_profile` frontmatter when set
 
 ## Read first
 
-- `docs/setup/artifacts/kickoff-manifest.yaml`
 - `docs/setup/artifacts/project-brief/project-brief.md`
 - `docs/setup/artifacts/STACK.md`
 - `docs/setup/stack/scaffolds/<profile>/manifest.yaml`
@@ -34,7 +32,7 @@ Bootstrap is **blocked** until **all** pass:
 
 ## Interview (one question at a time)
 
-1. **Gate check** — confirm brief `active`, manifest `build_ready`, P0 threat models on disk; if not, hand back to kickoff-orchestrator
+1. **Gate check** — confirm STACK + brief `draft`\|`active`; if missing, hand back to kickoff-orchestrator
 2. **App root** — repo root or subdirectory? (default: consumer project root)
 3. **Overwrite** — if `src/` exists, confirm `--force` or stop
 4. **Dry run** — offer `pnpm bootstrap -- --dry-run` first (gate still applies unless maintainer uses `--skip-kickoff-gate`)
@@ -66,10 +64,11 @@ pnpm buildproject -- --dry-run --skip-kickoff-gate --app /path/to/app
 
 ## Post-bootstrap handoff
 
-1. Copy `.env.example` → `.env` (placeholders only)
-2. `pnpm approve-builds` after lockfile changes
-3. Vendor accounts per `docs/setup/guides/project-kickoff.md`
-4. **AGENTS.md** steps 2–11 per P0 (not bootstrap — product features)
+1. **Step 5b** — GitHub repo security: push to GitHub, then `pnpm setup:github-security` and `pnpm verify:github-security` ([README Step 5b](../../../README.md#step-5b-secure-your-github-repo))
+2. Copy `.env.example` → `.env` (placeholders only)
+3. `pnpm approve-builds` after lockfile changes
+4. Vendor accounts per `docs/setup/guides/project-kickoff.md`
+5. **AGENTS.md** steps 2–11 per P0 (not bootstrap — product features)
 
 ## governance-only
 

@@ -98,3 +98,14 @@ Use root `.env.example` placeholders only after you bootstrap an app. Until then
 | App bootstrap | `pnpm bootstrap` per profile after kickoff |
 | Vendor accounts (Kinde, Neon, …) | Parallel track — not blocking kickoff |
 | `src/` in kit repo | Governance-only |
+
+---
+
+## Scaling
+
+No app stack — apply universal guidance only until a profile is chosen:
+
+- [`scaling.mdc`](../../../../.cursor/rules/scaling.mdc) — statelessness, pooling, caching, growth stages
+- [`docs/operations/scaling.md`](../../../operations/scaling.md) — capacity worksheet and load-test procedure
+
+When you switch to a concrete profile, follow that profile's § Scaling section and generate `stacks/<profile>.mdc` §16 during stack-definition.

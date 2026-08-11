@@ -23,8 +23,9 @@ Stack is **user-defined** in `docs/setup/artifacts/STACK.md`. The tree below is 
 ```
 project-root/
 ├── .cursor/
-│   ├── agents/                         # 30 specialized agents (copy entire .cursor/ with governance kit)
+│   ├── agents/                         # 38 specialized agents (copy entire .cursor/ with governance kit)
 │   └── rules/                          # Cursor rules
+│       ├── README.md
 │       ├── builder-ethos.mdc
 │       ├── project-kickoff.mdc
 │       ├── coding-standards.mdc
@@ -32,9 +33,12 @@ project-root/
 │       ├── security.mdc              # index → core + stacks/
 │       ├── stacks/
 │       │   ├── README.md
+│       │   ├── _profile-template.mdc
+│       │   ├── governance-only.mdc
 │       │   └── sveltekit-neon-kinde-do.mdc
 │       ├── services-layer.mdc
 │       ├── staging-parity.mdc
+│       ├── scaling.mdc
 │       ├── release-checklist.mdc
 │       ├── project-scaffold.mdc
 │       ├── architecture.mdc
@@ -145,7 +149,7 @@ Copy canonical implementations from **`_snippets.mdc`**:
 | `vite.config.ts` | Rename from `vite.config.example.ts`; include `securityPreflightPlugin()` from `scripts/vite-security-preflight.mjs` |
 | `src/app.html` | `%sveltekit.nonce%` for CSP; `%app.version%` for semver meta |
 | `src/lib/server/app-version.ts` | Semver from `package.json` (`major.minor.patch`) |
-| `src/lib/server/env.ts` | Private + `PUBLIC_KINDE_*` Zod validation |
+| `src/lib/server/env.ts` | Private Zod validation (all Kinde config is server-only) |
 | `src/lib/server/auth.ts` | `requireAuth`, `requireAdmin`, `requireApiAuth`, `getOptionalUser` |
 | `src/lib/server/ratelimit.ts` | Upstash limiters |
 | `src/lib/server/logger.ts` | Pino logger |

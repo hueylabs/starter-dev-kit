@@ -79,5 +79,23 @@ Generate `stacks/react-vite-clerk-vercel.mdc` during stack-definition (split cli
 ## Security notes
 
 - **Never** authorize from client `useAuth()` alone — API must re-verify — G-AUTH-001
+- Auth agent: [**Clerk Auth Specialist**](../../../../.cursor/agents/clerk-auth.md)
 - Bearer/session verification on every `api/*` route — G-AUTHZ-001
 - Rate limit public `api/*` POST routes — G-RL-001
+
+---
+
+## Scaling
+
+Universal: [`scaling.mdc`](../../../../.cursor/rules/scaling.mdc) · Playbook: [`docs/operations/scaling.md`](../../../operations/scaling.md)
+
+| Concern | Implementation |
+|---------|----------------|
+| **DB pooling** | Neon `-pooler` in API-only `DATABASE_URL`; never in Vite client |
+| **Horizontal scale** | Vercel scales each `api/*` function independently |
+| **Stateless tier** | Upstash in `api/_middleware.ts` or per-route — G-SCALE-001 |
+| **CDN** | Vercel static hosting for SPA `dist/`; long-cache hashed assets |
+| **API cache** | Redis cache-aside in `api/lib/` for hot read endpoints only |
+| **Async work** | QStash from API handlers — return 202 for long jobs |
+| **Stage 3 reads** | Neon read replica connection in `api/lib/db.ts` for GET routes |
+| **Load testing** | k6 targeting `api/*` on staging — G-SCALE-003 |

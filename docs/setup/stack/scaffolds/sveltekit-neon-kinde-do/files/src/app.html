@@ -9,5 +9,9 @@
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents">%sveltekit.body%</div>
+		<!-- CSP nonce placeholder replaced in hooks.server.ts when kit.csp.mode is nonce -->
+		<script nonce="%sveltekit.nonce%">
+			/* reserved for any inline boot scripts — prefer external modules */
+		</script>
 	</body>
 </html>

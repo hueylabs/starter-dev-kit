@@ -1,18 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import {
+	shouldApplyAuthRateLimit,
+	shouldApplyGlobalApiRateLimit,
+} from '../../src/lib/server/hooks-paths';
 
-/** Mirrors hooks.server.ts rate-limit path routing (keep in sync). */
-function shouldApplyAuthRateLimit(path: string): boolean {
-	return path.startsWith('/api/auth/') && !path.includes('kinde_callback');
-}
-
-function shouldApplyGlobalApiRateLimit(path: string): boolean {
-	const isApiRoute = path.startsWith('/api/');
-	const isAuthRoute = path.startsWith('/api/auth/');
-	const isKindeCallback = path.includes('kinde_callback');
-	const isSvelteKitInternal = path.startsWith('/_app/');
-	return isApiRoute && !isAuthRoute && !isKindeCallback && !isSvelteKitInternal;
-}
-
+/** Exercises the same real helpers hooks.server.ts uses for rate-limit routing (see hooks-paths.test.ts for path-matching edge cases). */
 describe('hooks rate-limit path routing', () => {
 	it('applies auth limiter to login routes but not OAuth callback', () => {
 		expect(shouldApplyAuthRateLimit('/api/auth/login')).toBe(true);

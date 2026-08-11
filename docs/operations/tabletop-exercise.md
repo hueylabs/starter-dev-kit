@@ -1,11 +1,13 @@
 # Security Tabletop Exercise
 
-**Ops index:** [operations/README.md](README.md) · **New project:** [setup/README.md](../setup/README.md).
+> **Who this is for:** Engineering, product owner, optional legal/compliance — **not** solo developers on day one.  
+> **What:** Walk through incident scenarios in a 90-minute drill without touching production.  
+> **When:** Every **6 months** (see [incident-response.md](runbooks/incident-response.md)); after major runbook changes.  
+> **Why:** Finds gaps in your runbooks before a real incident — cheaper than learning under pressure.
 
-> **Purpose**: Walk through incident scenarios without production impact  
-> **Cadence**: Every 6 months (see [incident-response.md](runbooks/incident-response.md))  
-> **Duration**: 90 minutes  
-> **Participants**: Engineering, product owner, optional legal/compliance
+> **Reference profile:** Scenarios use Kinde/Neon/Dependabot names — adapt vendor names from [`docs/setup/artifacts/STACK.md`](../setup/artifacts/STACK.md).
+
+**Ops index:** [operations/README.md](README.md) · **New project:** [setup/README.md](../setup/README.md).
 
 ---
 

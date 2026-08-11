@@ -9,4 +9,4 @@
 
 Stack rule: `.cursor/rules/stacks/nextjs-neon-clerk-vercel.mdc`
 
-Agents: **Route Scaffolder**, **Input Validation Enforcer**, **Row Level Security** (if multi-tenant).
+Agents: **Route Scaffolder**, **Input Validation Enforcer**, **Row Level Security** (if multi-tenant), **Clerk Auth Specialist**.

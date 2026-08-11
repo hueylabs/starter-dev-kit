@@ -92,7 +92,7 @@ export const GET = async ({ locals }) => {
 
 ## 2. ACCOUNT DELETION (Right to Erasure)
 
-Canonical checklist and inventory: [`docs/privacy/gdpr-lifecycle.md`](../../docs/privacy/gdpr-lifecycle.md) §3.
+Data inventory: [`docs/privacy/gdpr-lifecycle.md`](../../docs/privacy/gdpr-lifecycle.md) §2. Deletion flow: same doc §3.
 
 Use `appUserId` for NeonDB and `kindeId` for Kinde Management API (often the same as `user.id` from `requireAuth`).
 
@@ -118,7 +118,7 @@ export async function deleteUserAccount(appUserId: string, kindeId: string): Pro
 
 async function deleteKindeUser(kindeId: string): Promise<void> {
   const response = await fetch(
-    `${env.PUBLIC_KINDE_ISSUER_URL}/api/v1/user?id=${encodeURIComponent(kindeId)}`,
+    `${env.KINDE_ISSUER_URL}/api/v1/user?id=${encodeURIComponent(kindeId)}`,
     {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${await getKindeManagementToken()}` },

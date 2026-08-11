@@ -3,6 +3,15 @@
 	import type { PageData, ActionData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+
+	const values = $derived(
+		form && 'values' in form && form.values && typeof form.values === 'object'
+			? (form.values as Record<string, string>)
+			: ({} as Record<string, string>)
+	);
+	const fieldErrors = $derived(
+		form && 'errors' in form && form.errors ? form.errors : undefined
+	);
 </script>
 
 <svelte:head>
@@ -21,26 +30,23 @@
 			type="text"
 			required
 			maxlength="200"
-			aria-invalid={form?.errors?.title ? 'true' : undefined}
-			aria-describedby={form?.errors?.title ? 'title-error' : undefined}
-			value={form?.values?.title ?? ''}
+			aria-invalid={fieldErrors?.title ? 'true' : undefined}
+			aria-describedby={fieldErrors?.title ? 'title-error' : undefined}
+			value={values['title'] ?? ''}
 		/>
-		{#if form?.errors?.title}
-			<p id="title-error" role="alert">{form.errors.title.join(', ')}</p>
+		{#if fieldErrors?.title}
+			<p id="title-error" role="alert">{fieldErrors.title.join(', ')}</p>
 		{/if}
 
 		<label for="description">Description (optional)</label>
 		<textarea id="description" name="description" maxlength="2000"
-			>{form?.values?.description ?? ''}</textarea
+			>{values['description'] ?? ''}</textarea
 		>
 
 		<button type="submit">Create</button>
 	</form>
 
-	{#if form?.error}
-		<p role="alert">{form.error}</p>
-	{/if}
-	{#if form?.success}
+	{#if form && 'success' in form && form.success}
 		<p role="status">Validated successfully (no persistence in scaffold).</p>
 	{/if}
 </main>

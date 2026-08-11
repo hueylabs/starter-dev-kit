@@ -3,11 +3,13 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.TEST_BASE_URL ?? 'http://localhost:5173';
 const isCI = !!process.env.CI;
 const runA11y = process.env.PLAYWRIGHT_A11Y === '1';
+/** Force-start a local server in CI (e.g. scaffold-smoke running e2e against a fresh bootstrap). */
+const forceWebServer = process.env.PLAYWRIGHT_WEB_SERVER === '1';
 
 /** Start local server when not targeting staging (TEST_BASE_URL). */
 function shouldStartWebServer(): boolean {
 	if (process.env.TEST_BASE_URL) return false;
-	if (runA11y) return true;
+	if (runA11y || forceWebServer) return true;
 	return !isCI;
 }
 
@@ -27,7 +29,7 @@ export default defineConfig({
 	],
 	webServer: shouldStartWebServer()
 		? {
-				command: isCI && runA11y ? 'pnpm preview' : 'pnpm dev',
+				command: isCI && (runA11y || forceWebServer) ? 'pnpm preview' : 'pnpm dev',
 				url: baseURL,
 				reuseExistingServer: !isCI,
 			}

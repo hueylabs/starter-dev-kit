@@ -2,8 +2,10 @@
 
 Full checklist for starting a new app with this kit. **Plain-language quick start:** [docs/setup/README.md](../README.md).
 
-1. **Install** — Copy governance kit ([§3](#3-install-governance-kit)).
-2. **Kickoff** — Cursor prompt or skills → files under `docs/setup/artifacts/` ([§2](#2-project-brief--think)).
+**Recommended path (matches README Steps 1–7):** kickoff first in the kit folder (or app folder with kit present) → `pnpm buildproject` → GitHub security → BUILD features → ship. **If you followed [README Steps 1–4](../README.md#step-4-plan-your-app-kickoff), skip [§3](#3-install-governance-kit)** — `pnpm buildproject` (Step 5) copies the governance kit for you.
+
+1. **Kickoff** — Cursor prompt or skills → files under `docs/setup/artifacts/` ([§2](#2-project-brief--think)).
+2. **Scaffold** — `pnpm buildproject` copies kit + app skeleton ([§4](#4-app-bootstrap-after-kickoff); README Step 5).
 3. **BUILD** — AGENTS.md steps 2–11 per P0 ([§8](#8-cursor-agents-and-feature-workflow)).
 4. **Ship** — GitHub, vendors (parallel), launch gates ([§5](#5-github-repository-security)–[§10](#10-before-first-user--public-launch)).
 
@@ -48,10 +50,10 @@ Use the [**Project Kickoff**](../../../.cursor/agents/project-kickoff.md) agent 
 
 ### Done when
 
-- Project brief is **active** and P0 scope is listed.
-- Governance kit installed ([§3](#3-install-governance-kit)).
-- `kickoff-manifest.yaml` → `build_ready` when using full kickoff gate.
-- GitHub security and vendor accounts per `docs/setup/artifacts/STACK.md` (parallel, not blocking local BUILD).
+- Project brief exists (`draft` or `active`) and P0 scope is listed (or in progress).
+- Governance kit installed ([§3](#3-install-governance-kit)); scaffold via `pnpm buildproject` when STACK + brief exist.
+- `kickoff-manifest.yaml` → `build_ready` before implementing protected features (full kickoff MVE).
+- GitHub security and vendor accounts per `docs/setup/artifacts/STACK.md` (parallel, not blocking local scaffold).
 - For each P0 feature: threat model filed before BUILD ([`project-kickoff.mdc`](../../../.cursor/rules/project-kickoff.mdc)).
 - Before launch: [§10](#10-before-first-user--public-launch) gates passed.
 
@@ -65,16 +67,17 @@ Use the [**Project Kickoff**](../../../.cursor/agents/project-kickoff.md) agent 
 
 ```mermaid
 flowchart TD
-  start[Start] --> install[Install governance kit]
-  install --> kickoff[Cursor prompt or skills]
-  kickoff --> ready[manifest build_ready]
-  ready --> build[AGENTS.md BUILD]
-  install --> parallel[GitHub + vendors parallel]
+  start[Start] --> kickoff[Cursor prompt or skills]
+  kickoff --> draft[STACK + brief draft or active]
+  draft --> buildproject[pnpm buildproject scaffold]
+  buildproject --> mve[brief active + threat models + build_ready]
+  mve --> build[AGENTS.md feature BUILD]
+  kickoff --> parallel[GitHub + vendors parallel]
   parallel --> build
-  build --> ship[Pre-launch + pentest]
+  build --> ship[Pre-Launch Tri-Audit or pentest-only]
 ```
 
-**Order:** Kickoff can overlap vendor setup. **Do not bootstrap or BUILD** until brief is `active`, manifest `build_ready`, and per-P0 threat models exist (`pnpm bootstrap` enforces the same gate).
+**Order:** Kickoff can overlap vendor setup. **Scaffold** (`pnpm buildproject`) needs only `STACK.md` + brief `draft`\|`active`. **Feature BUILD** needs brief `active`, manifest `build_ready`, and per-P0 threat models (`check-kickoff-gate.py --mode build`).
 
 ---
 
@@ -127,7 +130,7 @@ npm install -g sfw
 5. [ ] `docs/setup/artifacts/STACK.md` — `stack_profile` in brief matches `profile`.
 6. [ ] `kickoff-manifest.yaml` → `status: build_ready`.
 7. [ ] Threat model per **P0** in `docs/setup/artifacts/threat-models/<feature>.md`.
-8. [ ] Optional: `docs/setup/artifacts/plans/<project>-build-plan.md` (Cursor kickoff).
+8. [ ] `docs/setup/artifacts/plans/<project>-build-plan.md` after `build_ready` (Claude orchestrator or Cursor kickoff).
 
 ### Querying decisions
 
@@ -138,6 +141,8 @@ Use `@docs/setup/artifacts/project-brief/project-brief.md` in Cursor or ask *“
 ---
 
 ## 3. Install governance kit
+
+> **Skip this section** if you followed [README Steps 1–4](../README.md#step-4-plan-your-app-kickoff) and will run `pnpm buildproject` (Step 5) — that command copies the kit automatically. Use the manual copy below only when you cannot use `buildproject` (legacy workflow or partial install).
 
 Copy into your **project folder** — see [README Step 5](../README.md#step-5-create-your-app-skeleton).
 
@@ -160,7 +165,7 @@ Then complete [§2](#2-project-brief--think) kickoff.
 
 ## 4. App bootstrap (after kickoff)
 
-Pick your stack from [`stack/profiles/`](../stack/profiles/README.md) and follow that doc’s **App bootstrap** section (framework CLI + `_snippets.mdc`).
+Pick your stack from [`stack/profiles/`](../stack/profiles/README.md) and follow that doc’s **App bootstrap** section (framework CLI + `_snippets.mdc`). Then complete [README Step 5b](../README.md#step-5b-secure-your-github-repo) before BUILD.
 
 - [ ] `docs/setup/artifacts/STACK.md` `profile` matches profile doc slug
 - [ ] `sfw pnpm install` + `pnpm approve-builds` when `package.json` exists — [socket-firewall.md](socket-firewall.md)
@@ -172,9 +177,15 @@ Lean default: [`governance-only.md`](../stack/profiles/governance-only.md) for k
 
 ## 5. GitHub repository security
 
-**What this is for:** Turn on GitHub safety features (secret scanning, protected `main` branch). Use the website UI; CLI is optional. Ask your repo admin if you lack access.
+**What this is for:** Turn on GitHub safety features (secret scanning, protected `main` branch). Prefer `pnpm setup:github-security` after the first push; website UI is the fallback. Ask your repo admin if you lack access.
 
 Detailed checklist: [github-repo-security-setup.md](github-repo-security-setup.md).
+
+```bash
+gh auth login
+pnpm setup:github-security
+pnpm verify:github-security
+```
 
 ### Repository settings
 
@@ -222,8 +233,8 @@ Docs: [GitHub code security](https://docs.github.com/en/code-security/getting-st
 | Variable | Purpose |
 |----------|---------|
 | `APP_DOMAIN` | Staging header check, E2E, ZAP (job skipped if empty) |
-| `PUBLIC_KINDE_CLIENT_ID` | Client build |
-| `PUBLIC_KINDE_ISSUER_URL` | Client build |
+| `KINDE_CLIENT_ID` | Build/check (server-only — never `PUBLIC_` prefixed) |
+| `KINDE_ISSUER_URL` | Build/check (server-only — never `PUBLIC_` prefixed) |
 
 ### Optional variables
 
@@ -250,7 +261,7 @@ Per `docs/setup/artifacts/STACK.md`. Example below for `sveltekit-neon-kinde-do`
 |------|------|
 | Create applications (staging + production) | [Kinde dashboard](https://app.kinde.com/) |
 | SvelteKit SDK | [Kinde SvelteKit SDK](https://docs.kinde.com/developer-tools/sdks/backend/sveltekit-sdk/) |
-| Env vars | [`.env.example`](../../../.env.example) — `PUBLIC_KINDE_*`, `KINDE_CLIENT_SECRET`, redirect URLs |
+| Env vars | [`.env.example`](../../../.env.example) — `KINDE_CLIENT_ID`, `KINDE_ISSUER_URL`, `KINDE_CLIENT_SECRET`, redirect URLs (all server-only, no `PUBLIC_` prefix) |
 | Agent help | [**Kinde Auth Specialist**](../../../.cursor/agents/kinde-auth.md) |
 
 - [ ] Callback URLs match staging/production domains
@@ -313,6 +324,8 @@ Skip if not in P0 scope.
 
 **What this is for:** Confirm the app runs on your computer before shipping. **Developer.** Detail: [dev-security-preflight.md](dev-security-preflight.md).
 
+> **Reference profile:** Smoke checks below assume `sveltekit-neon-kinde-do` (Kinde sign-in, `/api/v1/chat`). Substitute routes and auth flows per [`docs/setup/artifacts/STACK.md`](../artifacts/STACK.md).
+
 1. [ ] Copy `.env.example` to `.env` and fill values from your password manager — never commit `.env`
 2. [ ] Run `pnpm dev` (starts local preview + automatic security checks)
 3. [ ] Smoke checks:
@@ -345,7 +358,7 @@ Include **`project-kickoff.mdc`**, `builder-ethos`, `security-core`, `security` 
 | 3 | **Secrets & Environment Guardian** |
 | 4 | **Route Scaffolder** |
 | 5 | **LLM Security Specialist** — if LLM in scope |
-| 6 | **Kinde Auth Specialist** — if auth/RBAC changes |
+| 6 | **Auth specialist** (per `STACK.md`: Kinde, Clerk, or Supabase) — if auth/RBAC changes |
 | 7 | **Rate Limiter** |
 | 8 | **Input Validation Enforcer** |
 | 9 | **Row Level Security** — multi-tenant data |
@@ -358,7 +371,7 @@ Full table: [AGENTS.md](../../../AGENTS.md). Extended UI/async steps: [.cursor/a
 
 - Do not contradict **Decisions registry** (`D-xxx`) without explicit user approval.
 - Do not BUILD features outside brief P0 scope without scope change in the brief.
-- Sprint phases: [`builder-ethos.mdc`](../../../.cursor/rules/builder-ethos.mdc) — THINK → PLAN → BUILD → REVIEW → TEST → SHIP → REFLECT.
+- Sprint phases: [`builder-ethos.mdc`](../../../.cursor/rules/builder-ethos.mdc) — THINK → PLAN → BUILD → REVIEW → TEST → SHIP → REFLECT. After REFLECT, run [retro-and-rules-feedback.md](../../operations/retro-and-rules-feedback.md) or `/retro`.
 
 ---
 
@@ -383,10 +396,11 @@ Link out to checklists — do not skip items.
 | Gate | Document |
 |------|----------|
 | Pre-launch / release | [`release-checklist.mdc`](../../../.cursor/rules/release-checklist.mdc) |
+| **Pre-Launch Tri-Audit (default)** | [**Pre-Launch Tri-Audit**](../../../.cursor/agents/pre-launch-tri-audit.md) + [`audits/_template.md`](../../audits/_template.md) — RED-TEAM + LAWYER + COMPETITOR on staging |
+| Security-only alternative | [**Penetration Tester**](../../../.cursor/agents/penetration-tester.md) + [`pentest-reports/_template.md`](../../pentest-reports/_template.md) |
 | GDPR / DPAs / privacy policy | [`gdpr-lifecycle.md`](../../privacy/gdpr-lifecycle.md) |
 | Incident contacts | [`incident-response.md`](../../operations/runbooks/incident-response.md) — Section 7 |
 | Disclosure email | [`SECURITY.md`](../../../SECURITY.md) |
-| Staging pentest | [**Penetration Tester**](../../../.cursor/agents/penetration-tester.md) + [`pentest-reports/_template.md`](../../pentest-reports/_template.md) |
 | Security headers | [securityheaders.com](https://securityheaders.com) |
 
 ### Typical launch checklist (summary)
@@ -395,7 +409,7 @@ Link out to checklists — do not skip items.
 - [ ] DPAs signed (Kinde, Neon, Sentry, DO, Upstash; LLM vendors if used)
 - [ ] Privacy policy published; data inventory complete
 - [ ] Rate limiting verified on staging
-- [ ] Pentest report filed; Critical/High findings fixed or accepted in writing
+- [ ] Pre-Launch Tri-Audit report filed (`docs/audits/pre-launch-YYYY-MM-DD.md`) **or** pentest report for security-only scope; Critical/High findings fixed or accepted in writing
 
 ---
 

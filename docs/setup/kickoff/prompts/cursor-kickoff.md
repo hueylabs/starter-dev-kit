@@ -1,5 +1,17 @@
 # Cursor kickoff prompt
 
+## For humans (read this first)
+
+**What:** Paste the block below into a new Cursor chat to run an AI-guided kickoff interview.
+
+**When:** Step 4 of [setup/README.md](../../README.md) — before implementing protected features. You may scaffold earlier (see below).
+
+**How long:** Expect 1–3 sessions for full MVE. A short session that produces `STACK.md` + a draft brief is enough to run `pnpm buildproject`.
+
+**Scaffold vs BUILD:** You may run `pnpm buildproject` once `STACK.md` and a brief with `status: draft` or `active` exist. Do **not** implement protected features until the manifest says `build_ready` and every P0 has a threat model. Alternative: open the [**Project Kickoff**](../../../../.cursor/agents/project-kickoff.md) agent from the Cursor agent panel instead of pasting this prompt.
+
+---
+
 Copy everything below the line into a **new Cursor chat** in your project folder.
 
 ---

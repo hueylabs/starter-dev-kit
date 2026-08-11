@@ -1,17 +1,18 @@
 ---
 name: kickoff-orchestrator
-description: Run the full Starter Dev Kit kickoff pipeline — brief, stack, rate limits, threat models, MVE validation. Use when starting a new project with the dev kit.
+description: Run the full Starter Dev Kit kickoff pipeline — brief, stack, rate limits, threat models, MVE validation, BUILD plan. Use when starting a new project with the dev kit.
 ---
 
 # Kickoff Orchestrator
 
-Run phases in order; resume from `docs/setup/artifacts/kickoff-manifest.yaml` if present.
+Run phases in order; resume from `docs/setup/artifacts/kickoff-manifest.yaml` if present. Same artifact paths and MVE gate as [`prompts/cursor-kickoff.md`](../../prompts/cursor-kickoff.md).
 
 ## Read first
 
 - `docs/setup/kickoff/guardrails.md`
 - `docs/setup/kickoff/kickoff-output-bundle.md`
 - `docs/setup/artifacts/kickoff-manifest.yaml` (if exists)
+- Weekend / early scaffold: `docs/setup/guides/weekend-path.md`
 
 ## Pre-flight
 
@@ -21,19 +22,48 @@ Verify `.cursor/rules/security-core.mdc` exists (governance kit installed). If m
 
 | Phase | Skill | Output |
 |-------|-------|--------|
-| A | project-brief | `docs/setup/artifacts/project-brief/project-brief.md` |
+| A | project-brief | `docs/setup/artifacts/project-brief/project-brief.md` (`draft` ok to continue) |
 | B | stack-definition | `docs/setup/artifacts/STACK.md`, optional `.mdc` |
+| **B′** | **Early scaffold (optional)** | Offer **app-bootstrap** when scaffold gate passes — see below |
 | C | rate-limit-config | `docs/setup/artifacts/rate-limits.yaml` |
 | D | threat-modeller | `docs/setup/artifacts/threat-models/<slug>.md` per P0 |
 | E | guardrail-validator | `docs/setup/artifacts/kickoff-manifest.yaml` |
-| F | app-bootstrap | App skeleton (optional gate — see bundle MVE) |
+| F | *(orchestrator)* | `docs/setup/artifacts/plans/<project-slug>-build-plan.md` — **only after** `build_ready` |
+| G | app-bootstrap | App skeleton if not already done at B′ |
+
+### Early scaffold (phase B′)
+
+After A+B, **scaffold gate** is satisfied when:
+
+1. `docs/setup/artifacts/STACK.md` exists
+2. Brief frontmatter `status: draft` **or** `active`
+
+Offer to run **app-bootstrap** (`pnpm buildproject` / `pnpm bootstrap`) now. Do **not** require `build_ready`, threat models, or `rate-limits.yaml` for skeleton generation.
+
+If the user scaffolds early, continue C→F afterward before feature BUILD. If they prefer finish-MVE-first, skip B′ and run G after F.
+
+### BUILD plan (phase F)
+
+When validator verdict is `build_ready`, write the plan from [`plans/_template.md`](../../../artifacts/plans/_template.md):
+
+- Path: `docs/setup/artifacts/plans/<project-slug>-build-plan.md`
+- Map each P0 → AGENTS.md steps 2–11 with concrete tasks, files, acceptance criteria
+- Do **not** write application code
+
+Slug: brief title / STACK project name, kebab-case (e.g. `team-tasks`).
 
 ## Security Challenge Protocol
 
 When any sub-skill raises `critical` or `high`: pause pipeline, resolve or record explicit acceptance before `build_ready`.
 
-## Handoff (when `build_ready`)
+## Handoff
 
-> Kickoff complete. Files under `docs/setup/artifacts/`. Run **app-bootstrap** (`pnpm bootstrap`) only when brief is `active`, manifest is `build_ready`, and each P0 has a threat model — bootstrap enforces this gate. Then AGENTS.md step 2 (DB Architect) for first P0. Parallel: GitHub + vendors per `docs/setup/guides/project-kickoff.md`.
+**Scaffold enough (after A+B, or anytime gate passes):**
+
+> STACK + brief `draft`\|`active` → **app-bootstrap** (`pnpm buildproject` / `pnpm bootstrap`). Parallel optional: GitHub + vendors per `docs/setup/guides/project-kickoff.md`.
+
+**Feature BUILD (after E+F):**
+
+> Manifest `build_ready`, plan at `docs/setup/artifacts/plans/<project-slug>-build-plan.md`. Open plan → AGENTS.md step 2 (DB Architect) for first P0. Do not implement protected features without accepted threat models.
 
 See `pipeline-state.md` for resume and failure handling.

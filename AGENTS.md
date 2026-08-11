@@ -1,12 +1,23 @@
 # Agents
 
-This template includes **30 Cursor agents** in [`.cursor/agents/`](.cursor/agents/README.md).
+**What:** Agents are specialized Cursor chat instructions in [`.cursor/agents/`](.cursor/agents/README.md). Open one from the agent picker when you start a focused task (schema design, routes, security review).
+
+**When to open this file:** After kickoff (`build_ready`), before implementing each P0 feature, and before launch (Pre-Launch Tri-Audit). **Rules apply automatically; agents you invoke on purpose.**
+
+**Prerequisites:** Active brief — see [docs/setup/README.md Step 4](docs/setup/README.md#step-4-plan-your-app-kickoff). Glossary: [setup README — Glossary](docs/setup/README.md#glossary).
+
+This template includes **38 Cursor agents** in [`.cursor/agents/`](.cursor/agents/README.md).
 
 ## New project / greenfield
 
 **Start:** [docs/setup/README.md](docs/setup/README.md) · **All docs:** [docs/README.md](docs/README.md) · **Claude skills:** [docs/setup/kickoff/skills/README.md](docs/setup/kickoff/skills/README.md) · **Cursor kickoff:** [docs/setup/kickoff/prompts/cursor-kickoff.md](docs/setup/kickoff/prompts/cursor-kickoff.md) · **Setup guide:** [docs/setup/guides/project-kickoff.md](docs/setup/guides/project-kickoff.md)
 
-Kickoff writes to **`docs/setup/artifacts/`** — brief, `STACK.md`, threat models, `kickoff-manifest.yaml`. Use Claude skills, **Project Kickoff** agent, or Cursor prompt; set brief `status: active` when [activation checklist](docs/setup/artifacts/project-brief/_template.md#activation-checklist) is done. Do **not** bootstrap or BUILD until brief is `active`, manifest is `build_ready`, and each P0 has a threat model — `pnpm bootstrap` enforces this gate (skip for `governance-only`).
+Kickoff writes to **`docs/setup/artifacts/`** — brief, `STACK.md`, threat models, `kickoff-manifest.yaml`. Use Claude skills, **Project Kickoff** agent, or Cursor prompt.
+
+- **Scaffold (Step 5):** `STACK.md` + brief `draft` or `active` — `pnpm buildproject` / `pnpm bootstrap` use `--mode scaffold`.
+- **Feature BUILD:** brief `active`, manifest `build_ready`, each P0 has a threat model, `rate-limits.yaml` — enforce with `check-kickoff-gate.py --mode build` (skip for `governance-only`).
+
+Set brief `status: active` when [activation checklist](docs/setup/artifacts/project-brief/_template.md#activation-checklist) is done.
 
 Example: [`docs/setup/artifacts/project-brief/example-team-tasks.md`](docs/setup/artifacts/project-brief/example-team-tasks.md)
 
@@ -14,35 +25,57 @@ Example: [`docs/setup/artifacts/project-brief/example-team-tasks.md`](docs/setup
 
 Requires **active** brief, **`build_ready`** manifest (when present), and per-feature threat model at `docs/setup/artifacts/threat-models/<feature>.md`.
 
-| Step | Agent |
-|------|--------|
-| 0 | **Project Kickoff** — requirements brief + decisions registry (`D-xxx`) |
-| 1 | **Threat Modeller** — STRIDE + required controls |
-| 2 | **DB Architect** — schema, migrations |
-| 3 | **Secrets & Environment Guardian** — env vars, secrets discipline |
-| 4 | **Route Scaffolder** — hardened routes (Zod, auth, rate limits) |
-| 5 | **LLM Security Specialist** — if using OpenAI/Anthropic |
-| 6 | **Auth specialist** — per `docs/setup/artifacts/STACK.md` (e.g. Kinde Auth Specialist) |
-| 7 | **Rate Limiter** — per `docs/setup/artifacts/rate-limits.yaml` |
-| 8 | **Input Validation Enforcer** — Zod at every boundary |
-| 9 | **Row Level Security** — multi-tenant tables |
-| 10 | **Test Writer** — auth/validation/rate-limit/LLM tests |
-| 11 | **Security Auditor** — pre-merge review + threat model checklist |
+### Minimum agent path
+
+Use this for small changes that do **not** touch auth, payments, multi-tenant data, new public APIs, or LLM endpoints:
+
+| Step | Agent | Produces |
+|------|--------|----------|
+| 1 | **Threat Modeller** | Confirm or add a short threat model (skip only for pure copy/CSS with no new data flow) |
+| 4 | **Route Scaffolder** (or implement with rules) | Hardened routes if you add server endpoints |
+| 10 | **Test Writer** | Success + validation + auth failure paths for what you touched |
+| 11 | **Security Auditor** | Pre-merge pass; fix Critical/High |
+
+Invoke `/new-feature` and say you are on the **minimum path** when the feature is low-risk. Always-on rules (`security-core`, `builder-ethos`) still apply.
+
+### Full path (0–11)
+
+Use for auth, RBAC, payments, multi-tenant tables, file uploads, LLM, or any new public-facing mutation. Default for `/new-feature`.
+
+| Step | Agent | Produces |
+|------|--------|----------|
+| 0 | **Project Kickoff** — requirements brief + decisions registry (`D-xxx`) | `docs/setup/artifacts/project-brief/project-brief.md`, `STACK.md`, manifest |
+| 1 | **Threat Modeller** — STRIDE + required controls | `docs/setup/artifacts/threat-models/<feature>.md` |
+| 2 | **DB Architect** — schema, migrations | Drizzle schema + migration files |
+| 3 | **Secrets & Environment Guardian** — env vars, secrets discipline | `.env.example` updates, validated env module |
+| 4 | **Route Scaffolder** — hardened routes (Zod, auth, rate limits) | Route/action/API files with auth + validation |
+| 5 | **LLM Security Specialist** — if using OpenAI/Anthropic | Quota/guard patterns in LLM module |
+| 6 | **Auth specialist** — per `STACK.md`: **Kinde**, **Clerk**, or **Supabase** auth agent | Auth middleware, protected routes, RBAC |
+| 7 | **Rate Limiter** — per `docs/setup/artifacts/rate-limits.yaml` | Limiter wiring on public endpoints |
+| 8 | **Input Validation Enforcer** — Zod at every boundary | Zod schemas at each boundary |
+| 9 | **Row Level Security** — multi-tenant tables | RLS policies + tests |
+| 10 | **Test Writer** — auth/validation/rate-limit/LLM tests | Vitest + Playwright tests |
+| 11 | **Security Auditor** — pre-merge review + threat model checklist | Findings report; PR-ready fixes |
 
 Extended workflow: [`.cursor/agents/README.md` — Recommended workflow](.cursor/agents/README.md#recommended-workflow-for-a-new-feature).
+
+Weekend / first app: [docs/setup/guides/weekend-path.md](docs/setup/guides/weekend-path.md) · Stuck: [docs/setup/faq.md](docs/setup/faq.md).
 
 ## Pre-release (staging deployed)
 
 | Step | Agent |
 |------|--------|
-| 1 | **Penetration Tester** — staging; `docs/pentest-reports/<scope>-YYYY-MM-DD.md` |
+| 1 | **Pre-Launch Tri-Audit** — read-only RED-TEAM + LAWYER + COMPETITOR; `docs/audits/pre-launch-YYYY-MM-DD.md` (or **Penetration Tester** alone for security-only) |
 | 2 | **Security Auditor** + **Test Writer** — remediate Critical/High |
 
 ## Other tasks
 
 | Task | Agent |
 |------|--------|
-| Auth / RBAC | Per STACK.md — often Kinde Auth Specialist |
+| Auth / RBAC | Per STACK.md — **Kinde**, **Clerk**, or **Supabase** auth specialist |
+| Payments / billing / webhooks | Payments & Billing Specialist |
+| Active incident / outage | Incident Responder (or `/incident` command) |
+| Retro / REFLECT / kit improvements | `/retro` — [retro-and-rules-feedback.md](docs/operations/retro-and-rules-feedback.md) |
 | Security review | Security Auditor |
 | Pentest | Penetration Tester |
 | Tests | Test Writer |
@@ -50,6 +83,14 @@ Extended workflow: [`.cursor/agents/README.md` — Recommended workflow](.cursor
 | Infra / CI | CI/CD Pipeline Builder, infra agent per STACK.md |
 | LLM | LLM Security Specialist |
 | Dependencies | Dependency Reviewer + `sfw pnpm add` |
+| Scaling / capacity | Scaling Architect |
+| Pre-launch audit (hacker + lawyer + competitor) | Pre-Launch Tri-Audit |
+| Legal / compliance review (read-only) | Legal & Compliance Auditor |
+| Adversarial product review | Competitor Critic |
+| Documentation | Documentation Writer |
+| Email | Email |
+| Monitoring / observability | Monitoring & Observability |
+| Performance / accessibility | Performance & Accessibility |
 
 ## Stack profiles
 
@@ -60,6 +101,7 @@ Guardrails: [`docs/setup/kickoff/guardrails.md`](docs/setup/kickoff/guardrails.m
 ## Rules & config
 
 - **Always on**: `builder-ethos.mdc`, `security-core.mdc`, `security.mdc`, `project-kickoff.mdc`
+- **Rules index**: [`.cursor/rules/README.md`](.cursor/rules/README.md) · [README — Cursor Rules](README.md#cursor-rules--quick-reference)
 - **PR/release gates**: [`docs/operations/pr-security-gates.md`](docs/operations/pr-security-gates.md)
 - **Canonical code**: `_snippets.mdc` (index) + profile [`snippets/`](docs/setup/stack/snippets/README.md) + scaffold [`files/`](docs/setup/stack/scaffolds/README.md)
 

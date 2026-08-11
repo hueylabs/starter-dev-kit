@@ -1,8 +1,13 @@
 # Privacy & GDPR Lifecycle
 
-> **Owner**: Engineering lead  
-> **Review cadence**: Quarterly, and before any new third-party integration  
-> **Last reviewed**: [DATE]
+> **Who this is for:** Engineering lead + implementers handling personal data (especially EU users).  
+> **What:** End-to-end GDPR ops — DPAs, data inventory, export/deletion flows, cookies, privacy policy, quarterly review.  
+> **When:** **Before launch** if you have EU users; before any new third-party integration; quarterly thereafter.  
+> **Why:** Processors need signed DPAs; users have legal rights to export and delete — implement before you need them under deadline.
+
+> **Reference profile:** Vendor table uses Kinde, Neon, DO, Upstash — customize from [`docs/setup/artifacts/STACK.md`](../setup/artifacts/STACK.md).
+
+**Reading order for first launch:** §1 DPAs → §2 inventory → §3 deletion → §4 cookies → §5 policy.
 
 ---
 
@@ -129,7 +134,7 @@ export async function deleteUserAccount(appUserId: string, kindeId: string): Pro
 
 async function deleteKindeUser(kindeId: string): Promise<void> {
   const response = await fetch(
-    `${env.PUBLIC_KINDE_ISSUER_URL}/api/v1/user?id=${encodeURIComponent(kindeId)}`,
+    `${env.KINDE_ISSUER_URL}/api/v1/user?id=${encodeURIComponent(kindeId)}`,
     {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${await getKindeManagementToken()}` },

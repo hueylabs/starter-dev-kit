@@ -10,8 +10,8 @@ import type { Actions, PageServerLoad } from './$types';
  * Golden-path reference route: auth, Origin check, rate limit, Zod validation.
  * Copy patterns into feature routes; remove this route when no longer needed.
  */
-export const load: PageServerLoad = async ({ locals }) => {
-	const user = await requireAuth(locals);
+export const load: PageServerLoad = async ({ locals, request }) => {
+	const user = await requireAuth(locals, request);
 	return { user };
 };
 
@@ -20,14 +20,17 @@ export const actions: Actions = {
 		const log = requestLogger({ locals });
 		assertSameOrigin(request);
 
-		const user = await requireAuth(locals);
+		const user = await requireAuth(locals, request);
 
 		const { success, reset } = await apiLimiter.limit(`user:${user.id}`);
 		if (!success) {
+			const retryAfter = Math.max(1, Math.ceil((reset - Date.now()) / 1000));
 			log.warn('Rate limit hit on example create action', { userId: user.id });
+			// Form actions: use fail() for enhance UX. Retry-After headers apply on JSON API 429s
+			// (chat/hooks); form posts expose retryAfter in the action data instead.
 			return fail(429, {
-				error: 'Too many requests. Please wait before trying again.',
-				retryAfter: Math.ceil((reset - Date.now()) / 1000),
+				error: 'Too many requests',
+				retryAfter,
 			});
 		}
 

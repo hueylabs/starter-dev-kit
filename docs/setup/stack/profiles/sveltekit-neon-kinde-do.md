@@ -46,25 +46,19 @@ Brief `stack_profile: sveltekit-neon-kinde-do`.
 
 ---
 
-## App bootstrap (lean)
+## App bootstrap (full)
+
+This profile ships a **full** security baseline pack (`maturity: full` in the scaffold manifest) —
+routes, auth, rate limits, tests, and CI wiring included. After kickoff writes `STACK.md`:
 
 ```bash
-cd "$APP"
-pnpm create svelte@latest .   # skeleton project, TypeScript, ESLint
-corepack enable
-npm install -g sfw
-sfw pnpm install
+pnpm bootstrap
+# or: pnpm buildproject
 ```
 
-Security baseline ships in the scaffold pack — see [`snippets/sveltekit-neon-kinde-do.md`](../snippets/sveltekit-neon-kinde-do.md). Use **Route Scaffolder** + **Kinde Auth Specialist** agents per P0.
+Then copy `.env.example` → `.env`, fill secrets, and run `pnpm install` in the app root.
 
-Merge from kit repo as needed:
-
-- `.env.example` → `.env` (placeholders)
-- Scaffold `.gitignore` → app `.gitignore` (if not present)
-- Kit `scripts/ci/` → app `scripts/ci/` (optional PR hints; bootstrap copies when missing)
-
-Run `pnpm approve-builds` after lockfile changes. See [socket-firewall.md](../../guides/socket-firewall.md).
+Use **Route Scaffolder** + **Kinde Auth Specialist** agents per P0 feature.
 
 ---
 
@@ -95,3 +89,22 @@ Runbook: [project-kickoff §6](../../guides/project-kickoff.md#6-third-party-ser
 | Auth | Kinde Auth Specialist |
 | Infra | DigitalOcean Infrastructure |
 | Multi-tenant DB | Row Level Security |
+| Scaling / capacity | Scaling Architect |
+
+---
+
+## Scaling
+
+Universal: [`scaling.mdc`](../../../../.cursor/rules/scaling.mdc) · Playbook: [`docs/operations/scaling.md`](../../../operations/scaling.md)
+
+| Concern | Implementation |
+|---------|----------------|
+| **DB pooling** | Neon `-pooler` hostname in `DATABASE_URL`; one Drizzle pool per process |
+| **Horizontal scale** | DO App Platform `instance_count`; autoscaling or documented CPU/latency triggers |
+| **Stateless tier** | Upstash for rate limits + app cache; no in-memory shared state — G-SCALE-001 |
+| **CDN / uploads** | DigitalOcean Spaces + CDN — off app origin |
+| **Async work** | QStash or pg-boss via **Background Jobs** agent |
+| **Stage 3 reads** | Neon read replica; writes to primary only |
+| **Load testing** | k6 on staging before launch and stage transitions — G-SCALE-003 |
+
+Bundled rule: `stacks/sveltekit-neon-kinde-do.mdc` §16.

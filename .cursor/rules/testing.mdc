@@ -8,7 +8,7 @@ alwaysApply: false
 
 > Canonical testing rules. See also `builder-ethos.mdc` for completeness expectations.
 
-**Precedence:** When using this template, `testing.mdc` and `builder-ethos.mdc` override a personal Cursor user rule that defers tests — see [`AGENTS.md`](../../AGENTS.md#testing-policy-template-vs-cursor-user-rules).
+**Precedence:** When using this template, `testing.mdc` and `builder-ethos.mdc` override a personal Cursor user rule that defers tests — see [`AGENTS.md`](../../AGENTS.md).
 
 ## Coverage targets
 

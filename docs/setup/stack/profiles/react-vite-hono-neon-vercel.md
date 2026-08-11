@@ -82,3 +82,20 @@ Generate `stacks/react-vite-hono-neon-vercel.mdc` during stack-definition.
 
 - Hono routes are your trust boundary — auth + validation on every mutation — G-VAL-001
 - Edge vs Node runtime: confirm Drizzle/Neon driver matches Vercel runtime choice in threat model
+
+---
+
+## Scaling
+
+Universal: [`scaling.mdc`](../../../../.cursor/rules/scaling.mdc) · Playbook: [`docs/operations/scaling.md`](../../../operations/scaling.md)
+
+| Concern | Implementation |
+|---------|----------------|
+| **DB pooling** | Neon `-pooler` required for serverless Hono; Node runtime preferred for Drizzle at scale |
+| **Horizontal scale** | Single Vercel catch-all `api/index.ts` scales as one function — monitor concurrency |
+| **Stateless tier** | Upstash middleware in Hono stack — G-SCALE-001 |
+| **CDN** | Vercel static for SPA; API responses use `Cache-Control` only when safe |
+| **Async work** | QStash from Hono routes; idempotency keys on POST |
+| **Edge caveat** | Edge runtime limits DB drivers — document pooler + runtime in threat model |
+| **Stage 3 reads** | Neon read replica; read-only Hono routes use replica client |
+| **Load testing** | k6 on `/api/*` staging — G-SCALE-003 |

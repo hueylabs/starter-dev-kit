@@ -8,8 +8,30 @@ export function assignRequestId(event: RequestEvent): string {
 	return id;
 }
 
-/** Child logger with requestId when present. */
-export function requestLogger(event: Pick<RequestEvent, 'locals'>) {
+type LogBindings = Record<string, unknown>;
+
+type AppLogger = {
+	info: (message: string, bindings?: LogBindings) => void;
+	warn: (message: string, bindings?: LogBindings) => void;
+	error: (message: string, bindings?: LogBindings) => void;
+	debug: (message: string, bindings?: LogBindings) => void;
+};
+
+function wrap(base: typeof logger): AppLogger {
+	return {
+		info: (message, bindings) =>
+			bindings ? base.info(bindings, message) : base.info(message),
+		warn: (message, bindings) =>
+			bindings ? base.warn(bindings, message) : base.warn(message),
+		error: (message, bindings) =>
+			bindings ? base.error(bindings, message) : base.error(message),
+		debug: (message, bindings) =>
+			bindings ? base.debug(bindings, message) : base.debug(message),
+	};
+}
+
+/** Child logger with requestId when present — message-first API for app code. */
+export function requestLogger(event: Pick<RequestEvent, 'locals'>): AppLogger {
 	const requestId = event.locals.requestId;
-	return requestId ? logger.child({ requestId }) : logger;
+	return wrap(requestId ? logger.child({ requestId }) : logger);
 }

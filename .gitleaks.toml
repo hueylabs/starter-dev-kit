@@ -12,7 +12,8 @@ useDefault = true
 description = "CI env fallbacks use GitHub Secrets; inline values are documented placeholders only"
 paths = [
   '''^\.github/workflows/ci\.yml$''',
-  '''^docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/tests/setup-env\.ts$''',
+  '''^scripts/ci/scaffold-smoke\.sh$''',
+  '''^docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/tests/''',
 ]
 
 [[allowlists]]

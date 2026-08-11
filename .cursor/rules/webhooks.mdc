@@ -1,0 +1,73 @@
+---
+description: Webhook security — signature verification, replay protection, idempotency, fast 2xx
+globs:
+  - "**/webhooks/**"
+  - "**/api/webhooks/**"
+  - "**/routes/api/**/webhook*"
+  - "**/+server.ts"
+alwaysApply: false
+---
+
+# Webhook Security
+## Stack-agnostic baseline (implementation: `STACK.md` + Payments & Billing agent)
+
+For vendor-specific signature formats (Stripe, Kinde, Resend, GitHub), read
+`docs/setup/artifacts/STACK.md` and the matching profile snippets.
+Agent: **Payments & Billing Specialist** for Stripe; **Route Scaffolder** for wiring.
+Guardrails: [`docs/setup/kickoff/guardrails.md`](../../docs/setup/kickoff/guardrails.md) G-WEBHOOK-*.
+
+---
+
+## 0. CORE PRINCIPLE
+
+**Treat every inbound webhook as untrusted until cryptographically verified.**
+
+Webhooks arrive from the public internet. Attackers can replay, forge, or flood them. Verify first, process second, respond fast.
+
+---
+
+## 1. SIGNATURE VERIFICATION
+
+- Verify the provider signature **before** parsing JSON or executing business logic — a forged body must never reach your services layer.
+- Use the vendor SDK or documented HMAC algorithm — do not roll custom crypto.
+- Read the **raw request body** for verification — re-serialized JSON breaks signatures.
+- Reject with `400` on invalid signature — not `401`/`403` (those imply auth semantics; invalid webhook is malformed input).
+
+---
+
+## 2. REPLAY PROTECTION
+
+- Enforce timestamp tolerance where the provider supports it (e.g. Stripe `t` header ±5 minutes) — stale events may be replays.
+- Store processed event IDs and reject duplicates with `200` — idempotent success, not an error — because providers retry on non-2xx.
+
+---
+
+## 3. IDEMPOTENT HANDLERS
+
+- Every webhook handler must be safe to run twice — use `event.id` (or equivalent) as an idempotency key in the database.
+- Check "already processed" **before** side effects (charges, emails, subscription state changes).
+- Use database transactions when updating multiple tables from one event.
+
+---
+
+## 4. RESPONSE DISCIPLINE
+
+- Return `2xx` quickly after validation and enqueue — heavy work belongs in a background job or async step.
+- Return `429` with `Retry-After` if overloaded — never `401`/`403` for rate limits (leaks information per `security-core.mdc` §9).
+- Never log full webhook payloads — they often contain PII or secrets; log `event.id` and `event.type` only.
+
+---
+
+## 5. ENDPOINT HARDENING
+
+- Webhook routes are public — rate limit them (shared store when horizontally scaled).
+- Disable CSRF for webhook routes only where the framework requires it — signature verification is the auth mechanism.
+- Validate event types against an allowlist — ignore unknown types with `200` if the provider sends them.
+
+---
+
+## 6. SECRETS
+
+- Webhook signing secrets (`STRIPE_WEBHOOK_SECRET`, etc.) are **private** — server env only, validated at startup.
+- Use separate webhook endpoints and secrets per environment (staging vs production).
+- Rotate immediately if a secret appears in logs, errors, or git.

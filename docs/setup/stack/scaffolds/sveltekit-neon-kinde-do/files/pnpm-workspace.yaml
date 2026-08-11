@@ -6,6 +6,18 @@ packages:
 # Minutes before a newly published version may be installed (1440 = 1 day)
 minimumReleaseAge: 1440
 
+# pnpm >=10.something / v11 no longer reads `pnpm.overrides` from package.json —
+# this is the canonical location now.
+overrides:
+  vite: $vite
+  # ^0.25.0 fixes the esbuild dev-server CORS CVE (GHSA-67mh-4wv8-2f99) while staying
+  # within the range vite@6 itself depends on (esbuild@0.28+ breaks its bundled transforms).
+  esbuild: '^0.25.0'
+  # >=0.7.0 fixes a cookie-name/path/domain validation CVE (GHSA-pxg6-pf52-xh8x).
+  # Pinned below 2.0.0: cookie@2 renamed `parse`/`serialize` to `parseCookie`/`stringifySetCookie`,
+  # which breaks @sveltejs/kit's `cookie: ^0.6.0` dependency (it still imports the old names).
+  cookie: '>=0.7.0 <2.0.0'
+
 # Urgent CVE bumps: allow specific packages before the age threshold (uncomment and tune)
 # minimumReleaseAgeExclude:
 #   - 'lodash'

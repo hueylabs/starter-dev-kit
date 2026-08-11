@@ -76,3 +76,21 @@ Generate `stacks/react-vite-supabase-vercel.mdc` during stack-definition.
 
 - RLS is defence-in-depth, not a substitute for app-level checks on complex mutations
 - Session refresh handled by Supabase client; still validate user id server-side on Edge paths — G-AUTH-001
+- Auth agent: [**Supabase Auth Specialist**](../../../../.cursor/agents/supabase-auth.md)
+
+---
+
+## Scaling
+
+Universal: [`scaling.mdc`](../../../../.cursor/rules/scaling.mdc) · Playbook: [`docs/operations/scaling.md`](../../../operations/scaling.md)
+
+| Concern | Implementation |
+|---------|----------------|
+| **DB pooling** | Supabase **Supavisor** transaction mode for Edge Functions / serverless API routes |
+| **Horizontal scale** | Vercel static SPA + scaled Edge Functions for mutations |
+| **Stateless tier** | Upstash on Edge/API for public forms — G-SCALE-001; RLS via anon client |
+| **CDN** | Vercel for SPA assets; Supabase Storage CDN for user files |
+| **RLS at scale** | Index `auth.uid()` policy columns; paginate all list queries |
+| **Async work** | Supabase Edge Functions or QStash for exports and webhooks |
+| **Read scaling** | Supabase read replicas (Pro plan) for analytics-heavy Edge routes |
+| **Load testing** | k6 on Edge/API routes — G-SCALE-003 |
