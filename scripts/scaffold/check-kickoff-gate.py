@@ -90,8 +90,8 @@ def check_scaffold_gate(kit_root: Path, profile: str) -> list[str]:
         return []
 
     errors: list[str] = []
-    brief_path = kit_root / "docs/setup/artifacts/project-brief/project-brief.md"
-    stack_path = kit_root / "docs/setup/artifacts/STACK.md"
+    brief_path = kit_root / "docs/setup/_artifacts/project-brief/project-brief.md"
+    stack_path = kit_root / "docs/setup/_artifacts/STACK.md"
 
     if not stack_path.is_file():
         errors.append(
@@ -120,9 +120,9 @@ def check_build_gate(kit_root: Path, profile: str) -> list[str]:
         return []
 
     errors: list[str] = []
-    brief_path = kit_root / "docs/setup/artifacts/project-brief/project-brief.md"
-    manifest_path = kit_root / "docs/setup/artifacts/kickoff-manifest.yaml"
-    tm_dir = kit_root / "docs/setup/artifacts/threat-models"
+    brief_path = kit_root / "docs/setup/_artifacts/project-brief/project-brief.md"
+    manifest_path = kit_root / "docs/setup/_artifacts/kickoff-manifest.yaml"
+    tm_dir = kit_root / "docs/setup/_artifacts/threat-models"
 
     if not brief_path.is_file():
         errors.append(
@@ -135,17 +135,17 @@ def check_build_gate(kit_root: Path, profile: str) -> list[str]:
                 f"brief status is '{status or 'unknown'}'; required 'active' before BUILD"
             )
 
-    stack_path = kit_root / "docs/setup/artifacts/STACK.md"
+    stack_path = kit_root / "docs/setup/_artifacts/STACK.md"
     if not stack_path.is_file():
         errors.append(
             f"missing STACK.md: {stack_path} (run stack-definition kickoff skill)"
         )
 
-    rate_limits_path = kit_root / "docs/setup/artifacts/rate-limits.yaml"
+    rate_limits_path = kit_root / "docs/setup/_artifacts/rate-limits.yaml"
     if not rate_limits_path.is_file():
         errors.append(
             f"missing rate-limits.yaml: {rate_limits_path} "
-            "(copy docs/setup/stack/rate-limits.yaml.example and fill in tiers per feature). "
+            "(copy docs/setup/_resources/stack/rate-limits.yaml.example and fill in tiers per feature). "
             "Gate checks file presence + headers only — not coverage quality."
         )
 

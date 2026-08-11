@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bootstrap app structure from docs/setup/artifacts/STACK.md profile manifest.
+# Bootstrap app structure from docs/setup/_artifacts/STACK.md profile manifest.
 # Usage:
 #   bash scripts/bootstrap-app.sh [--dry-run] [--force] [--profile SLUG] [--app-root PATH]
 set -eu
@@ -34,7 +34,7 @@ Usage: scripts/bootstrap-app.sh [options]
   --skip-github-security Skip GitHub security auto-apply (Step 5b instructions still print)
   -h, --help             Show this help
 
-Requires docs/setup/artifacts/STACK.md unless --profile is set.
+Requires docs/setup/_artifacts/STACK.md unless --profile is set.
 
 Kickoff gate (scaffold mode): STACK.md + project brief with status draft or active.
 Full MVE (build_ready, threat models, rate-limits) is required before feature BUILD — not for skeleton generation.

@@ -11,7 +11,7 @@ OpenAI SDK · Anthropic SDK · Upstash Redis (quotas) · Zod · Kinde auth · Op
 
 ## Before writing code
 
-1. Copy `docs/setup/artifacts/threat-models/_template.md` → `docs/setup/artifacts/threat-models/<feature>.md` (or extend `example-llm-chat.md`).
+1. Copy `docs/setup/_artifacts/threat-models/_template.md` → `docs/setup/_artifacts/threat-models/<feature>.md` (or extend `example-llm-chat.md`).
 2. Confirm which models are allowlisted in `llm/models.ts`.
 3. Choose stream vs non-stream for the UX.
 

@@ -1,12 +1,21 @@
 # Start here — new project setup
 
-Follow the steps below **in order**. Each step tells you what to do, how to do it, and how you know you are done.
+**Plan the app first.** Pick how you run kickoff:
 
-**Command reference:** When you need copy-paste terminal commands, use [STARTER-KIT-COMMANDS.md](../../STARTER-KIT-COMMANDS.md) alongside this guide.
+| Channel | Guide |
+|---------|--------|
+| **Claude.ai** — chat / Project; you save files | [claude/](claude/) |
+| **ChatGPT** — Custom GPT or Project; you save files | [chatgpt/](chatgpt/) |
+| **AI IDE** — Cursor or Claude Code | [code/](code/) |
 
-**Weekend path:** Want a local app running fast on the default full scaffold? [guides/weekend-path.md](guides/weekend-path.md) · **Stuck?** [faq.md](faq.md)
+Claude.ai, ChatGPT, and Claude Code do **not** require cloning the kit before the interview. Cursor usually starts from a kit clone.
 
-**Big picture:** get tools → get the kit → plan your app (kickoff) → scaffold → secure GitHub → build features → ship.
+**Done when (scaffold):** `STACK.md` + brief `draft` or `active` under your **project root**.  
+**Done when (feature BUILD):** brief `active`, manifest `build_ready`, threat model per P0, `rate-limits.yaml`, BUILD plan.
+
+Then follow Steps 1–7 below for tools, scaffold, GitHub, and ship (skip ahead if kickoff already wrote artifacts).
+
+**Command reference:** [STARTER-KIT-COMMANDS.md](../../STARTER-KIT-COMMANDS.md) · **Weekend path:** [_resources/guides/weekend-path.md](_resources/guides/weekend-path.md) · **Stuck?** [_resources/faq.md](_resources/faq.md) · **Full runbook:** [_resources/guides/project-kickoff.md](_resources/guides/project-kickoff.md)
 
 ### What’s in the kit (you do not pick these by hand)
 
@@ -19,20 +28,18 @@ When you run `pnpm buildproject` (Step 5), the kit copies two folders into your 
 | **7 slash commands** | `.cursor/commands/` | One-keystroke workflows — `/kickoff`, `/new-feature`, `/pre-launch-audit`, etc. |
 | **Stack profile** | `.cursor/rules/stacks/` | Extra rules for *your* stack (from `STACK.md`) — auth SDK, rate limits, hosting |
 
-**You do not need to read all 38 agents or 24 rules on Day 1.** Step 4 uses **Project Kickoff**; Step 6 uses a short agent list per feature. Full catalogs: [AGENTS.md](../../AGENTS.md) · [Rules quick reference](../../README.md#cursor-rules--quick-reference) · [Slash commands](../../STARTER-KIT-COMMANDS.md#slash-commands-cursor-chat).
+**You do not need to read all 38 agents or 24 rules on Day 1.** Kickoff uses your chosen channel; Step 6 uses a short agent list per feature. Full catalogs: [AGENTS.md](../../AGENTS.md) · [Rules quick reference](../../README.md#cursor-rules--quick-reference) · [Slash commands](../../STARTER-KIT-COMMANDS.md#slash-commands-cursor-chat).
 
 | Step | Task | You are done when… |
 |------|------|---------------------|
 | [1](#step-1-install-your-tools) | Install your tools | `node -v` and `pnpm -v` work |
-| [2](#step-2-get-the-starter-kit) | Get the starter kit | You have a `starter-dev-kit` folder on disk |
-| [3](#step-3-open-the-folder-in-cursor) | Open the folder in Cursor | You see the project files in the sidebar |
+| [2](#step-2-get-the-starter-kit) | Get the starter kit | You have a `starter-dev-kit` folder on disk (Cursor path; optional for Claude Code until scaffold) |
+| [3](#step-3-open-the-folder-in-cursor) | Open the folder in Cursor | You see the project files in the sidebar (Cursor path) |
 | [4](#step-4-plan-your-app-kickoff) | Plan your app (kickoff) | Kickoff checklist passes (see Step 4) |
 | [5](#step-5-create-your-app-skeleton) | Create your app skeleton | `pnpm buildproject` finishes without errors |
 | [5b](#step-5b-secure-your-github-repo) | Secure your GitHub repo | `pnpm verify:github-security` passes |
 | [6](#step-6-build-your-features) | Build your features | P0 features work locally |
 | [7](#step-7-ship-when-ready) | Ship when ready | Pre-launch checklist complete |
-
-**Using Claude instead of Cursor for kickoff?** [kickoff-orchestrator](kickoff/skills/kickoff-orchestrator/SKILL.md) · **Full runbook:** [guides/project-kickoff.md](guides/project-kickoff.md)
 
 ---
 
@@ -45,9 +52,9 @@ When you run `pnpm buildproject` (Step 5), the kit copies two folders into your 
 | **Node.js** (v20+) | Runs setup commands and your app’s dev server |
 | **pnpm** | Installs libraries and runs `buildproject` |
 | **Git** | Saves your code; used to download the kit |
-| **Cursor** | AI editor where kickoff and BUILD happen |
+| **Cursor** *or* **Claude Code** | AI where kickoff and BUILD happen (ChatGPT for interview only) |
 
-You do **not** need to pick a database, auth provider, or hosting yet — kickoff (Step 4) helps with that.
+You do **not** need to pick a database, auth provider, or hosting yet — kickoff helps with that. If you use Claude Code or ChatGPT for kickoff, install Cursor only if that is your BUILD editor.
 
 ### 1a. Install Node.js
 
@@ -137,28 +144,29 @@ You now have a folder named **`starter-dev-kit`**. That folder *is* the kit — 
 
 ## Step 4: Plan your app (kickoff)
 
-**Goal:** Answer *what* you are building before any app code exists. Kickoff saves planning files under **`docs/setup/artifacts/`** — see [artifacts/README.md](artifacts/README.md) for what each file does and when to edit it.
+**Goal:** Answer *what* you are building before any app code exists. Kickoff saves planning files under **`docs/setup/_artifacts/`** — see [_artifacts/README.md](_artifacts/README.md).
 
-### What to do
+**Preferred entry:** pick a channel at the [top of this page](#start-here--new-project-setup) — [claude/](claude/), [chatgpt/](chatgpt/), or [code/](code/).
 
-1. In Cursor, open the **Project Kickoff** agent  
-   — or paste [cursor-kickoff.md](kickoff/prompts/cursor-kickoff.md) into chat
+### What to do (Cursor path)
+
+1. In Cursor, open the **Project Kickoff** agent, run `/kickoff`, or paste [code/cursor/cursor-kickoff.md](code/cursor/cursor-kickoff.md) into chat
 2. Answer the agent’s questions (product idea, users, MVP features, tech preferences)
-3. Review the files it creates under `docs/setup/artifacts/`
+3. Review the files it creates under `docs/setup/_artifacts/`
 4. When you agree with the plan, set the brief to **`status: active`** (the agent usually does this with you)
 
-**Prefer Claude?** Use the [kickoff-orchestrator](kickoff/skills/kickoff-orchestrator/SKILL.md) skill instead — same outputs.
+**Claude Code:** [code/claude-code/](code/claude-code/) · **Claude.ai:** [claude/](claude/) · **ChatGPT:** [chatgpt/](chatgpt/)
 
 ### What kickoff creates
 
 | File | What it is |
 |------|------------|
-| `artifacts/project-brief/project-brief.md` | Your living spec — goals, users, features |
-| `artifacts/STACK.md` | Your stack — framework, database, auth, hosting |
-| `artifacts/kickoff-manifest.yaml` | Checklist that kickoff is complete |
-| `artifacts/rate-limits.yaml` | API abuse limits |
-| `artifacts/threat-models/<name>.md` | Security notes per must-have feature |
-| `artifacts/plans/<project>-build-plan.md` | Order to build features in Step 6 |
+| `_artifacts/project-brief/project-brief.md` | Your living spec — goals, users, features |
+| `_artifacts/STACK.md` | Your stack — framework, database, auth, hosting |
+| `_artifacts/kickoff-manifest.yaml` | Checklist that kickoff is complete |
+| `_artifacts/rate-limits.yaml` | API abuse limits |
+| `_artifacts/threat-models/<name>.md` | Security notes per must-have feature |
+| `_artifacts/plans/<project>-build-plan.md` | Order to build features in Step 6 |
 
 You do not write these from scratch — kickoff generates them; you review and approve.
 
@@ -185,7 +193,7 @@ You can bootstrap with a draft brief + STACK. Complete threat models, rate-limit
 
 **P0** = must-have for your first release (MVP). **P1/P2** = later.
 
-**Example brief:** [example-team-tasks.md](artifacts/project-brief/example-team-tasks.md)
+**Example brief:** [example-team-tasks.md](_artifacts/project-brief/example-team-tasks.md)
 
 **Done with Step 4 for scaffolding when:** STACK + brief (draft or active). Continue kickoff to `build_ready` before implementing auth’d routes.
 
@@ -235,7 +243,7 @@ It lists what is missing from Step 4. Go back to kickoff, fix the gap, run `pnpm
 
 **Done with Step 5 when:** The command finishes successfully and you see app folders (e.g. `src/`) in your project.
 
-> **Full vs stub — read this.** Only **`sveltekit-neon-kinde-do`** ships a full working baseline (routes, auth, rate limits, tests already wired). Every other catalog profile is a **lean/stub** scaffold: framework CLI + security rules/docs, but **you still wire auth, DB, and routes yourself**. Want `pnpm dev` with a real baseline this weekend? Choose `sveltekit-neon-kinde-do` at kickoff — [weekend-path.md](guides/weekend-path.md) · [profiles/README.md](stack/profiles/README.md). `buildproject` also prints a stub warning when the chosen profile is not `maturity: full`.
+> **Full vs stub — read this.** Only **`sveltekit-neon-kinde-do`** ships a full working baseline (routes, auth, rate limits, tests already wired). Every other catalog profile is a **lean/stub** scaffold: framework CLI + security rules/docs, but **you still wire auth, DB, and routes yourself**. Want `pnpm dev` with a real baseline this weekend? Choose `sveltekit-neon-kinde-do` at kickoff — [weekend-path.md](_resources/guides/weekend-path.md) · [profiles/README.md](_resources/stack/profiles/README.md). `buildproject` also prints a stub warning when the chosen profile is not `maturity: full`.
 
 `buildproject` prints **Step 5b** instructions when bootstrap completes.
 
@@ -289,7 +297,7 @@ pnpm verify:github-security
 - Branch protection on `main` — PR required, admin bypass off, CI checks enforced
 - **App profile** checks: `Secret Scan (Gitleaks)`, `Analyze`, `Quality Gates`, `Supply Chain`, `Build`
 
-Full guide: [guides/github-repo-security-setup.md](guides/github-repo-security-setup.md)
+Full guide: [guides/github-repo-security-setup.md](_resources/guides/github-repo-security-setup.md)
 
 **Done with Step 5b when:** `pnpm verify:github-security` passes. Then go to Step 6.
 
@@ -301,7 +309,7 @@ Full guide: [guides/github-repo-security-setup.md](guides/github-repo-security-s
 
 ### What to do
 
-1. Open your generated plan: `docs/setup/artifacts/plans/<project>-build-plan.md`
+1. Open your generated plan: `docs/setup/_artifacts/plans/<project>-build-plan.md`
 2. For **each P0 feature**, use Cursor agents in this order:
 
 | Order | Agent | What it does |
@@ -320,12 +328,12 @@ Full guide: [guides/github-repo-security-setup.md](guides/github-repo-security-s
 
 **How:** Open an agent from Cursor’s agent picker, name the P0 feature, and point it at your brief and threat model paths.
 
-Step 6 uses **11 agents per feature** (the security-first path). The kit has **38 agents** total — use others when needed (e.g. **Component Library Builder** for UI, **Penetration Tester** before launch). Full list: [AGENTS.md](../../AGENTS.md) · [`.cursor/agents/README.md`](../../.cursor/agents/README.md) · Guardrails: [kickoff/guardrails.md](kickoff/guardrails.md)
+Step 6 uses **11 agents per feature** (the security-first path). The kit has **38 agents** total — use others when needed (e.g. **Component Library Builder** for UI, **Penetration Tester** before launch). Full list: [AGENTS.md](../../AGENTS.md) · [`.cursor/agents/README.md`](../../.cursor/agents/README.md) · Guardrails: [source/guardrails.md](_resources/source/guardrails.md)
 
 ### Also do in parallel (does not block Step 6)
 
-- [Vendor accounts](guides/project-kickoff.md#6-third-party-services) — Neon, Kinde, Vercel, etc. per `STACK.md`
-- [Dev preflight](guides/dev-security-preflight.md) — local security checks once code exists
+- [Vendor accounts](_resources/guides/project-kickoff.md#6-third-party-services) — Neon, Kinde, Vercel, etc. per `STACK.md`
+- [Dev preflight](_resources/guides/dev-security-preflight.md) — local security checks once code exists
 
 **Done with Step 6 when:** P0 features run locally (`pnpm dev` or whatever your stack uses) and tests pass.
 
@@ -335,7 +343,7 @@ Step 6 uses **11 agents per feature** (the security-first path). The kit has **3
 
 **Goal:** Pass security and launch checks before real users.
 
-Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--public-launch) in the full runbook. **Default:** run [**Pre-Launch Tri-Audit**](../../.cursor/agents/pre-launch-tri-audit.md) on staging and file `docs/audits/pre-launch-YYYY-MM-DD.md` ([template](../audits/_template.md)). Use [**Penetration Tester**](../../.cursor/agents/penetration-tester.md) alone only when you need security-only review.
+Use the [pre-launch checklist](_resources/guides/project-kickoff.md#10-before-first-user--public-launch) in the full runbook. **Default:** run [**Pre-Launch Tri-Audit**](../../.cursor/agents/pre-launch-tri-audit.md) on staging and file `docs/audits/pre-launch-YYYY-MM-DD.md` ([template](../audits/_template.md)). Use [**Penetration Tester**](../../.cursor/agents/penetration-tester.md) alone only when you need security-only review.
 
 **Done with Step 7 when:** Staging is deployed, tri-audit (or pentest) is complete, and you are ready for production.
 
@@ -361,7 +369,7 @@ Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--p
 |------|----------------|
 | **Governance kit** | Rules, agents, and docs that steer AI-assisted development safely |
 | **Kickoff** | Planning chat before app code — Step 4 |
-| **Artifacts** | Files kickoff generates under `artifacts/` |
+| **Artifacts** | Files kickoff generates under `_artifacts/` |
 | **Profile / stack** | Preset combo of framework + database + auth + hosting (e.g. SvelteKit + Neon + Kinde). Picks scaffold pack, env vars, and stack-specific rules. |
 | **Scaffold** | Empty starter app created by Step 5 (`pnpm buildproject`) — not your features yet |
 | **Snippet** | Copy-paste security patterns for your stack; agents use them when scaffolding routes |
@@ -379,12 +387,12 @@ Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--p
 | **`D-xxx`** | Decision ID in the brief — a binding choice (e.g. D-003: use Kinde for auth) |
 | **`Q-xxx`** | Open question — unresolved; if `Blocks: yes`, must resolve before BUILD on that scope |
 | **`A-xxx`** | Assumption — believed true but not verified |
-| **`G-xxx`** | Guardrail ID — security rule the kit enforces (see [guardrails.md](kickoff/guardrails.md)) |
+| **`G-xxx`** | Guardrail ID — security rule the kit enforces (see [guardrails.md](_resources/source/guardrails.md)) |
 | **Guardrails** | Security rules referenced by ID; traceable across brief, agents, and CI |
 | **IDOR** | Insecure Direct Object Reference — accessing someone else's data by guessing an ID without an ownership check |
 | **RLS** | Row Level Security — database policies that restrict which rows a role can see or change (defence-in-depth with app authz) |
 | **ADR** | Architecture Decision Record — dated doc in `docs/decisions/` for a significant technical choice; link from brief `D-xxx` rows |
-| **sfw** | Socket Firewall — CLI that wraps package installs to block malware/supply-chain risk (`sfw pnpm add`); see [guides/socket-firewall.md](guides/socket-firewall.md) |
+| **sfw** | Socket Firewall — CLI that wraps package installs to block malware/supply-chain risk (`sfw pnpm add`); see [guides/socket-firewall.md](_resources/guides/socket-firewall.md) |
 | **RTO / RPO** | Recovery Time Objective (how fast to restore) / Recovery Point Objective (how much data loss is acceptable) |
 | **Slash command** | One-keystroke Cursor workflow in `.cursor/commands/` — type `/` in chat (e.g. `/kickoff`, `/new-feature`) |
 | **Idempotency** | Safe to run twice — duplicate webhook or retry must not double-charge or duplicate side effects |
@@ -395,29 +403,25 @@ Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--p
 
 ```
 docs/setup/
-├── README.md              ← you are here
-├── kickoff/               ← kickoff prompts and skills
-├── stack/                 ← stack examples and profile catalog
-├── artifacts/             ← YOUR generated files (Step 4)
-│   ├── project-brief/
-│   ├── threat-models/
-│   ├── plans/
-│   ├── STACK.md
-│   ├── kickoff-manifest.yaml
-│   └── rate-limits.yaml
-└── guides/                ← longer how-to docs (incl. weekend-path.md)
+├── README.md              ← you are here — pick a channel
+├── claude/                ← Claude.ai
+├── chatgpt/               ← ChatGPT
+├── code/                  ← Cursor + Claude Code
+├── _artifacts/            ← YOUR generated kickoff files
+└── _resources/            ← everything else (guides, stack, FAQ, source)
 ```
 
-Also: [faq.md](faq.md) — FAQ and troubleshooting when stuck.
-| Folder | Purpose |
-|--------|---------|
-| [kickoff/](kickoff/) | Guardrails, bundle contract, Claude skills, Cursor prompt |
-| [stack/](stack/) | Profile catalog, `STACK.md.example`, rate-limit template |
-| [artifacts/](artifacts/) | Generated brief, STACK, manifest, threat models, plans |
-| [guides/](guides/) | GitHub, vendors, preflight, sync, full kickoff checklist, weekend path |
-| [faq.md](faq.md) | FAQ and troubleshooting when stuck |
+| Path | Purpose |
+|------|---------|
+| [claude/](claude/) | Claude.ai kickoff |
+| [chatgpt/](chatgpt/) | ChatGPT kickoff |
+| [code/](code/) | AI IDEs (Cursor + Claude Code plugin) |
+| [_artifacts/](_artifacts/) | Brief, STACK, manifest, threat models, plans (outputs) |
+| [_resources/](_resources/) | Guides, stack profiles/scaffolds, FAQ — not a start channel |
 
-Kickoff contract: [kickoff-output-bundle.md](kickoff/kickoff-output-bundle.md) · Stack profiles: [stack/profiles/README.md](stack/profiles/README.md)
+**Maintainers:** [_resources/source/](_resources/source/) · [_resources/maintaining-distributions.md](_resources/maintaining-distributions.md)
+
+Kickoff contract: [_resources/source/kickoff-output-bundle.md](_resources/source/kickoff-output-bundle.md) · Stack profiles: [_resources/stack/profiles/README.md](_resources/stack/profiles/README.md)
 
 ### Maintainer / advanced
 
@@ -426,8 +430,9 @@ Kickoff contract: [kickoff-output-bundle.md](kickoff/kickoff-output-bundle.md) �
 | Scaffold only (kit already copied) | `pnpm bootstrap` |
 | Preview scaffold without kickoff | `pnpm buildproject -- --dry-run --skip-kickoff-gate --app /path/to/app` |
 | Rules/docs only, no app | `governance-only` profile — skip scaffold |
-| Sync kit updates later | [guides/starterkit-sync.md](guides/starterkit-sync.md) |
-| App bootstrap agent | [app-bootstrap](kickoff/skills/app-bootstrap/SKILL.md) |
+| Sync kit updates later | [_resources/guides/starterkit-sync.md](_resources/guides/starterkit-sync.md) |
+| Sync channel packs | [_resources/maintaining-distributions.md](_resources/maintaining-distributions.md) |
+| App bootstrap skill | [_resources/source/skills/app-bootstrap/SKILL.md](_resources/source/skills/app-bootstrap/SKILL.md) |
 
 ### What's next
 
@@ -436,4 +441,4 @@ Kickoff contract: [kickoff-output-bundle.md](kickoff/kickoff-output-bundle.md) �
 | All documentation | [docs/README.md](../README.md) |
 | Kit overview | [README.md](../../README.md) |
 | Agents | [AGENTS.md](../../AGENTS.md) |
-| Full kickoff runbook | [guides/project-kickoff.md](guides/project-kickoff.md) |
+| Full kickoff runbook | [guides/project-kickoff.md](_resources/guides/project-kickoff.md) |

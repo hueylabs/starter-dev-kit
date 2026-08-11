@@ -7,12 +7,12 @@
 #   scripts/setup/github-repo-security.sh --dry-run    # print planned changes
 #
 # Requires: gh CLI (brew install gh), gh auth login, repo admin on the target repo.
-# Docs: docs/setup/guides/github-repo-security-setup.md
+# Docs: docs/setup/_resources/guides/github-repo-security-setup.md
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-DOCS="docs/setup/guides/github-repo-security-setup.md"
+DOCS="docs/setup/_resources/guides/github-repo-security-setup.md"
 
 MODE="apply"
 DRY_RUN=0

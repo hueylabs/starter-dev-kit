@@ -26,9 +26,9 @@ die() {
 print_kickoff_next_steps() {
   echo "" >&2
   echo "Next steps before buildproject can run (scaffold gate):" >&2
-  echo "  1. Kickoff — docs/setup/kickoff/prompts/cursor-kickoff.md" >&2
+  echo "  1. Kickoff — docs/setup/code/cursor/cursor-kickoff.md" >&2
   echo "     (or Project Kickoff agent / kickoff-orchestrator skill)" >&2
-  echo "  2. Create docs/setup/artifacts/STACK.md (stack-definition)" >&2
+  echo "  2. Create docs/setup/_artifacts/STACK.md (stack-definition)" >&2
   echo "  3. Create project-brief.md with status: draft OR active" >&2
   echo "  Full MVE (build_ready + P0 threat models) is for feature BUILD, not scaffold." >&2
   echo "  Checklist: docs/setup/README.md Step 4–5" >&2
@@ -86,7 +86,7 @@ fi
 APP_ROOT="$(cd "$APP_ROOT" && pwd)"
 
 is_kit_repo() {
-  [[ -d "$1/docs/setup/stack/scaffolds" ]]
+  [[ -d "$1/docs/setup/_resources/stack/scaffolds" ]]
 }
 
 install_kit() {
@@ -146,7 +146,7 @@ PKG
 
 # ── Install ───────────────────────────────────────────────────────────────────
 if [[ "$SKIP_INSTALL" -eq 0 ]]; then
-  if is_kit_repo "$APP_ROOT" && [[ -f "$APP_ROOT/docs/setup/artifacts/STACK.md" || -f "$APP_ROOT/docs/setup/artifacts/project-brief/project-brief.md" ]]; then
+  if is_kit_repo "$APP_ROOT" && [[ -f "$APP_ROOT/docs/setup/_artifacts/STACK.md" || -f "$APP_ROOT/docs/setup/_artifacts/project-brief/project-brief.md" ]]; then
     echo "Governance kit already present in $APP_ROOT (use --skip-install to silence)"
   elif is_kit_repo "$KIT_REPO" && [[ "$APP_ROOT" != "$KIT_REPO" ]]; then
     install_kit "$KIT_REPO" "$APP_ROOT"
@@ -157,10 +157,10 @@ if [[ "$SKIP_INSTALL" -eq 0 ]]; then
   fi
 fi
 
-[[ -d "$APP_ROOT/docs/setup/stack/scaffolds" ]] || die "missing scaffolds in $APP_ROOT — install governance kit first"
+[[ -d "$APP_ROOT/docs/setup/_resources/stack/scaffolds" ]] || die "missing scaffolds in $APP_ROOT — install governance kit first"
 
 # ── Kickoff gate ──────────────────────────────────────────────────────────────
-STACK_FILE="$APP_ROOT/docs/setup/artifacts/STACK.md"
+STACK_FILE="$APP_ROOT/docs/setup/_artifacts/STACK.md"
 if [[ ! -f "$STACK_FILE" ]]; then
   echo "buildproject blocked — kickoff not complete:" >&2
   echo "  - missing STACK.md: $STACK_FILE" >&2

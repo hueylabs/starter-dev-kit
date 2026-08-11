@@ -21,7 +21,7 @@ Before reviewing, confirm scope. If unclear, ask **one question** (`builder-etho
 
 - **Read-only** — do not modify data, send emails, complete real purchases, or incur API costs.
 - Use test accounts or anonymous paths only; never real customer data.
-- Review `docs/setup/artifacts/project-brief/project-brief.md` for P0 scope and monetization model.
+- Review `docs/setup/_artifacts/project-brief/project-brief.md` for P0 scope and monetization model.
 - If no staging URL: audit from codebase (routes, components, copy, error pages) and note what requires manual browser verification.
 
 ## Methodology

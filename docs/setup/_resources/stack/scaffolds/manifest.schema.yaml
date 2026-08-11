@@ -1,0 +1,55 @@
+# Profile scaffold manifest schema (reference for authors and stack-definition skill)
+version: 1
+
+required:
+  - profile
+
+fields:
+  profile:
+    type: string
+    description: Kebab-case slug matching STACK.md profile and profiles/<slug>.md
+  snippets:
+    type: string
+    description: Path to docs/setup/_resources/stack/snippets/<profile>.md
+  maturity:
+    type: string
+    enum: [full, lean]
+    optional: true
+    description: full = production security baseline pack; lean = stub / DIY from snippets
+  framework_cli:
+    type: array
+    items: string
+    optional: true
+    description: Argv list executed with subprocess (shell=False). Omit when files/ is complete.
+  skip_if_src_exists:
+    type: boolean
+    default: true
+    description: Refuse bootstrap when src/ exists unless --force
+  required_after_copy:
+    type: array
+    items: string
+    description: Paths that must exist after files/ copy or generation fails closed
+  mkdir:
+    type: array
+    items: string
+    description: Directories to create relative to APP root
+  dependencies:
+    type: array
+    items: string
+  dev_dependencies:
+    type: array
+    items: string
+  copy_kit:
+    type: array
+    description: Copy paths from kit repo root into APP
+    items:
+      - from: string  # relative to kit root
+        to: string    # relative to APP root
+  post_bootstrap:
+    type: array
+    items: string
+    description: Human-readable next steps printed after apply
+
+# files/ subdirectory beside manifest.yaml is copied recursively into APP root
+# (after framework_cli, before pnpm add). Use for security stubs and configs.
+# package.json is merged (scripts preserved) rather than blindly overwritten.

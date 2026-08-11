@@ -39,6 +39,15 @@ jobs:
             echo "full_app=false" >> "$GITHUB_OUTPUT"
           fi
 
+  # ── Kickoff distributions (Claude plugin + ChatGPT knowledge must match canonical sources)
+  kickoff-distributions:
+    name: Kickoff distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Check sync
+        run: bash scripts/sync-kickoff-distributions.sh --check
+
   # ── Secret scan (full git history — no API key required) ───────────────────
   secret-scan:
     name: Secret Scan (Gitleaks)

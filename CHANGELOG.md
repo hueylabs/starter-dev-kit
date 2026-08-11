@@ -4,12 +4,26 @@ All notable changes to this template package are documented here.
 
 ## [Unreleased]
 
+- **Setup `_resources/` / `_artifacts/`** — guides, stack, FAQ, maintaining-distributions, and `source` live under `docs/setup/_resources/`; kickoff outputs under `docs/setup/_artifacts/`; `docs/setup/` root is the channel picker (`claude/` / `chatgpt/` / `code/`) only
+
+### Added
+- **Setup channel folders** — user-facing `docs/setup/claude/`, `chatgpt/`, `code/` (Cursor + Claude Code plugin); maintainer-only `docs/setup/_resources/source/`; removed `docs/setup/start/` and root `plugins/`
+- **Kickoff distributions (primary start path)** — Claude Code plugin under `docs/setup/code/claude-code/`, ChatGPT + Claude.ai packs, configurable project root; `start-project` GitHub scaffold handoff
+- **Sync gate** — `scripts/sync-kickoff-distributions.sh` (`pnpm sync:kickoff-distributions` / `pnpm check:kickoff-distributions`); CI job `Kickoff distributions`; [maintaining-distributions.md](docs/setup/_resources/maintaining-distributions.md)
+- **Distribution sources** — `docs/setup/_resources/source/distributions/` (`security-challenge.md`, `agents-build-steps.md`)
+
+### Changed
+- **docs/setup/README.md** — channel picker first (Claude / ChatGPT / Code); `source/` maintainers only
+- **STARTHERE / docs hub / AGENTS / root README** — point at `docs/setup/` channels; Claude.ai and ChatGPT do not require cloning before interview
+- **Restored ChatGPT kickoff** — under `docs/setup/chatgpt/`
+- **Canonical skills** — live under `docs/setup/_resources/source/skills/` (not a user start path)
+
 ### Security
 - **drizzle-orm ≥ 0.45.2** — bump scaffold pins (`sveltekit-neon-kinde-do` package.json + DO/Vercel manifests) for CVE-2026-39356 / GHSA-gpj5-g38j-94v9 (SQL injection via identifier escaping); `drizzle-kit` → `^0.31.0`
 
-### Added
-- **Weekend path** — `docs/setup/guides/weekend-path.md` (default full scaffold → `pnpm dev`; defer MVE); linked from `STARTHERE.md`, setup README, docs hub
-- **FAQ / troubleshooting** — `docs/setup/faq.md` (scaffold vs BUILD gates, stub profiles, Cursor agent picker, error → fix matrix)
+### Added (earlier unreleased)
+- **Weekend path** — `docs/setup/_resources/guides/weekend-path.md` (default full scaffold → `pnpm dev`; defer MVE); linked from `STARTHERE.md`, setup README, docs hub
+- **FAQ / troubleshooting** — `docs/setup/_resources/faq.md` (scaffold vs BUILD gates, stub profiles, Cursor agent picker, error → fix matrix)
 - **Minimum agent path** — `AGENTS.md` + `/new-feature` document light path (Threat → Route → Test → Auditor) vs full 0–11
 - **Glossary** — RLS, ADR, `sfw` in setup README glossary
 - **Cursor slash commands** — `.cursor/commands/` (`/kickoff`, `/new-feature`, `/pre-launch-audit`, `/release-check`, `/sync-kit`, `/incident`, `/retro`); documented in `STARTER-KIT-COMMANDS.md`
@@ -18,38 +32,38 @@ All notable changes to this template package are documented here.
 - **Incident Responder** — drives incident-response and disaster-recovery runbooks; `/incident` command
 - **Rules:** `webhooks.mdc` (G-WEBHOOK-*), `privacy.mdc` (G-PRIV-*), `docs-style.mdc` (plain-English what/why/when)
 - **REFLECT process** — `docs/operations/retro-and-rules-feedback.md`; linked from `builder-ethos.mdc`
-- **Example artifacts** — `docs/decisions/001-kinde-auth.md`, `docs/setup/stack/kickoff-manifest.yaml.example`, bundled `scripts/load/smoke.js` (k6)
+- **Example artifacts** — `docs/decisions/001-kinde-auth.md`, `docs/setup/_resources/stack/kickoff-manifest.yaml.example`, bundled `scripts/load/smoke.js` (k6)
 - **Cursor hooks** — `.cursor/hooks.json` secret-leak guard (Gitleaks on git commit/push/add)
 - **Pre-Launch Tri-Audit agents** — `pre-launch-tri-audit`, `legal-compliance-auditor`, `competitor-critic`; `docs/audits/_template.md`; default pre-launch gate in `AGENTS.md` and `release-checklist.mdc` §2b
 - **Scaling support** — `scaling-architect` agent, `.cursor/rules/scaling.mdc`, `docs/operations/scaling.md`; stack profile §16 extension
 - **`STARTER-KIT-COMMANDS.md`** — plain-English command reference for new builders
 - **`scripts/setup/`** — `github-repo-security.sh`, `post-scaffold.sh`; `pnpm setup:github-security` and `pnpm verify:github-security`
 - **`.gitleaksignore`** — historical fingerprint allowlist for full-history scans
-- **`.cursor/rules/README.md`** and **`docs/setup/artifacts/README.md`** — rules and kickoff artifact indexes
+- **`.cursor/rules/README.md`** and **`docs/setup/_artifacts/README.md`** — rules and kickoff artifact indexes
 - **`pnpm buildproject`** — one command to install governance kit (`--app`), verify **scaffold** gate (`STACK.md` + brief `draft`\|`active`), and bootstrap; full MVE is for feature BUILD
 - **Bootstrap / BUILD kickoff gates** — `scripts/scaffold/check-kickoff-gate.py --mode scaffold` (skeleton) vs `--mode build` (brief `active`, manifest `build_ready`, P0 threat models, rate-limits); `--skip-kickoff-gate` for maintainer dry-runs only
-- **Profile-driven scaffolds** — `docs/setup/stack/scaffolds/` + `snippets/` per catalog profile; `scripts/bootstrap-app.sh` + `pnpm bootstrap`; `scaffolds/_template/` for custom profiles; `scripts/scaffold-init-profile.sh` for maintainers
+- **Profile-driven scaffolds** — `docs/setup/_resources/stack/scaffolds/` + `snippets/` per catalog profile; `scripts/bootstrap-app.sh` + `pnpm bootstrap`; `scaffolds/_template/` for custom profiles; `scripts/scaffold-init-profile.sh` for maintainers
 - **app-bootstrap kickoff skill** — materialize app skeleton after scaffold gate; stack-definition writes `scaffold.manifest` / `scaffold.snippets` in `STACK.md`
-- **Stack profiles catalog** — [`docs/setup/stack/profiles/`](docs/setup/stack/profiles/README.md) with lean `governance-only` plus SvelteKit, Next.js, and React (Router 7 / Vite SPA / Hono API) combos; bundled `governance-only.mdc`
-- **Guardrail-first kickoff** — `docs/setup/` hub with `guardrails.md`, `kickoff-output-bundle.md`, MVE manifest gate, six kickoff skills, and [`docs/setup/kickoff/prompts/cursor-kickoff.md`](docs/setup/kickoff/prompts/cursor-kickoff.md)
-- **Stack-agnostic framing** — living `docs/setup/artifacts/STACK.md`; `_profile-template.mdc`; Security Challenge Protocol across skills
+- **Stack profiles catalog** — [`docs/setup/_resources/stack/profiles/`](docs/setup/_resources/stack/profiles/README.md) with lean `governance-only` plus SvelteKit, Next.js, and React (Router 7 / Vite SPA / Hono API) combos; bundled `governance-only.mdc`
+- **Guardrail-first kickoff** — `docs/setup/` hub with `guardrails.md`, `kickoff-output-bundle.md`, MVE manifest gate, six kickoff skills, and [`docs/setup/code/cursor/cursor-kickoff.md`](docs/setup/code/cursor/cursor-kickoff.md)
+- **Stack-agnostic framing** — living `docs/setup/_artifacts/STACK.md`; `_profile-template.mdc`; Security Challenge Protocol across skills
 - [`docs/setup/README.md`](docs/setup/README.md) — greenfield setup guide with post-copy layout table (files that change path during install)
 - **Gitleaks CI secret scan** — `.gitleaks.toml` + `secret-scan` job in `.github/workflows/ci.yml`
 - **Project kickoff brief** — template, example, `project-kickoff.mdc`, **Project Kickoff** agent
 - [`docs/decisions/README.md`](docs/decisions/README.md) — ADR folder
 
-### Changed
+### Changed (earlier unreleased)
 - **Claude kickoff skills aligned with kit contract** — orchestrator early scaffold (B′) after STACK + draft brief; BUILD plan phase after `build_ready` (`plans/<slug>-build-plan.md`); skills README + pipeline-state + validator handoff + bundle Tier 5b; section-interview guardrail IDs fixed (`G-PRIV-*` not `G-DATA`)
 - **Scaffold vs BUILD gate docs synced to code** — artifacts README, kickoff prompt/command, project-kickoff guide, brief checklist, scaffolds README, `build-project.sh` next-steps/help, app-bootstrap + kickoff-orchestrator skills, CHANGELOG historical gate wording; scaffold = STACK + brief draft|active; full MVE before feature BUILD only
 - **Full vs stub warnings louder** — setup Step 5 callout, profiles README Day-1 note, `apply-manifest.py` stub stderr, post-scaffold tip
 - **Removed `templates/`** — SvelteKit reference app migrated to `scaffolds/sveltekit-neon-kinde-do/files/`; kit `package.json` no longer proxies `pnpm dev/test` to templates; CI quality gates skip when no app `src/` at root
 - **`_snippets.mdc`** — thin index routing to profile snippets + scaffold packs via `STACK.md`
-- **Removed `prompts/`** — legacy Custom GPT / npm-publish scratch notes; kickoff lives in `docs/setup/kickoff/skills/` and `docs/setup/kickoff/prompts/`
+- **Removed `prompts/`** — legacy Custom GPT / npm-publish scratch notes; kickoff lives in `docs/setup/_resources/source/skills/` and `docs/setup/_resources/source/prompts/`
 - **Documentation hub** — [`docs/README.md`](docs/README.md) indexes all docs; [`docs/operations/README.md`](docs/operations/README.md) for ongoing ops
-- **Runbook naming** — `docs/setup/runbooks/` → `docs/setup/guides/` (setup checklists); `docs/runbooks/` → `docs/operations/runbooks/` (incident, DR)
+- **Runbook naming** — `docs/setup/runbooks/` → `docs/setup/_resources/guides/` (setup checklists); `docs/runbooks/` → `docs/operations/runbooks/` (incident, DR)
 - **Root README** — Documentation section slimmed; points to `docs/README.md`
-- **`docs/setup/` reorganized** — `kickoff/`, `stack/`, `artifacts/`, `guides/`; generated files under `docs/setup/artifacts/`
-- **Removed Custom GPT references** — kickoff via [`docs/setup/kickoff/skills/`](docs/setup/kickoff/skills/README.md) (Claude) plus Cursor prompt/agent
+- **`docs/setup/` reorganized** — `kickoff/`, `stack/`, `artifacts/`, `guides/`; generated files under `docs/setup/_artifacts/`
+- **Removed Custom GPT references** — kickoff via [`docs/setup/_resources/source/skills/`](docs/setup/_resources/source/skills/README.md) (Claude) plus Cursor prompt/agent
 - **Removed npm publish** — workflow, pack scripts, `.npmignore`, and registry packaging config (git clone only)
 - **Single install path** — removed Path A/B; governance kit install + optional `templates/` reference app
 - **Canonical paths** — brief, threat models, manifest, rate limits under `docs/setup/` (no fill/move)
@@ -59,7 +73,7 @@ All notable changes to this template package are documented here.
 - **README** — clone-and-develop section for GitHub; package tree reflects `docs/setup/` layout
 - **Setup docs audit** — aligned Path A/B copy commands; fixed kickoff TOC anchors (§9, §11); AGENTS steps 0–11 wording; `project-kickoff.mdc` STACK links
 - **README + project-scaffold** — package tree matches repo layout; scaffold documents template pack vs BUILD
-- **Plain-language setup instructions** — [`docs/setup/README.md`](docs/setup/README.md) and [`project-kickoff.md`](docs/setup/guides/project-kickoff.md) rewritten for fill-in/move/GUI-first flow; glossary and “Without Terminal” alternatives; entry points (`README`, `AGENTS`, kickoff agent/rules) and tier-3 doc headers aligned
+- **Plain-language setup instructions** — [`docs/setup/README.md`](docs/setup/README.md) and [`project-kickoff.md`](docs/setup/_resources/guides/project-kickoff.md) rewritten for fill-in/move/GUI-first flow; glossary and “Without Terminal” alternatives; entry points (`README`, `AGENTS`, kickoff agent/rules) and tier-3 doc headers aligned
 
 - **Socket CLI CI docs** — README clarifies supply-chain job skips Socket CLI scan with a warning when `SOCKET_SECURITY_API_KEY` is unset (recommended, not blocking)
 - **Bootstrap/sync scripts** — `apply-manifest.py` copies `scripts/setup/`; `sync-starterkit.sh` syncs `docs/audits/` and `scripts/setup/`; `check-kickoff-gate.py` minimal YAML fallback without PyYAML
@@ -71,9 +85,9 @@ All notable changes to this template package are documented here.
 
 ### Added
 
-- **Security split (stack portability)** — `security-core.mdc` (always on, agnostic MUSTs); `stacks/sveltekit-neon-kinde-do.mdc` (default implementation); `stacks/README.md`; [`docs/setup/stack/STACK.md.example`](docs/setup/stack/STACK.md.example)
+- **Security split (stack portability)** — `security-core.mdc` (always on, agnostic MUSTs); `stacks/sveltekit-neon-kinde-do.mdc` (default implementation); `stacks/README.md`; [`docs/setup/_resources/stack/STACK.md.example`](docs/setup/_resources/stack/STACK.md.example)
 - README **install bundles** (rules-only vs full) and `STACK.md` copy step
-- **Dev security preflight** — `pnpm dev` runs static route audit, `tests/security/`, and HTTP smoke on server listen ([`docs/setup/guides/dev-security-preflight.md`](docs/setup/guides/dev-security-preflight.md))
+- **Dev security preflight** — `pnpm dev` runs static route audit, `tests/security/`, and HTTP smoke on server listen ([`docs/setup/_resources/guides/dev-security-preflight.md`](docs/setup/_resources/guides/dev-security-preflight.md))
 - `templates/scripts/dev-preflight.mjs`, `security-static-audit.mjs`, `dev-server-security-check.mjs`, `vite-security-preflight.mjs`
 - `templates/src/routes/health/+server.ts`, `templates/vite.config.example.ts`, `templates/tests/security/preflight.test.ts`
 - **Penetration Tester** agent ([`.cursor/agents/penetration-tester.md`](.cursor/agents/penetration-tester.md)) — authorized red-team review with exploit steps, fixes, and verification (complements Security Auditor)
@@ -88,7 +102,7 @@ All notable changes to this template package are documented here.
 - Agent catalog: 29 agents (was 28); README, release checklist, and security testing gates updated for split rules
 - **Rules/agents audit** — `contactLimiter` / `magicLinkLimiter` in snippets and templates; aligned rate-limiter, route-scaffolder; unified workflows (`AGENTS.md` canonical, pentest pre-release); PR pentest checkbox; narrowed `api-envelope` glob; `background-jobs` Zod example; `isomorphic-dompurify` in `package.json.example`
 - [`docs/operations/pr-security-gates.md`](docs/operations/pr-security-gates.md) — manual vs CI gates; optional `check-security-docs-hint.sh` (warn on PR; `STRICT_SECURITY_DOCS=1` to fail)
-- [`example-user-profile.md`](docs/setup/artifacts/threat-models/example-user-profile.md) — `[x]` controls aligned to golden-path route; `AGENTS.md` testing precedence vs Cursor user rules
+- [`example-user-profile.md`](docs/setup/_artifacts/threat-models/example-user-profile.md) — `[x]` controls aligned to golden-path route; `AGENTS.md` testing precedence vs Cursor user rules
 
 ## [1.5.2] — 2026-05-19
 
@@ -110,7 +124,7 @@ All notable changes to this template package are documented here.
 ### Added
 
 - **Socket Firewall Free** (`sfw`) at install time: CI uses [`socketdev/action`](https://github.com/SocketDev/action) (`mode: firewall`) + `sfw pnpm install` in `ci.yml`, `supply-chain-scheduled.yml`, and `codeql.yml`
-- [`docs/setup/guides/socket-firewall.md`](docs/setup/guides/socket-firewall.md) — local `sfw pnpm add` / optional shell alias
+- [`docs/setup/_resources/guides/socket-firewall.md`](docs/setup/_resources/guides/socket-firewall.md) — local `sfw pnpm add` / optional shell alias
 
 ### Changed
 
@@ -189,7 +203,7 @@ All notable changes to this template package are documented here.
 - Global API rate limiting + Kinde locals population in `hooks.server.ts`
 - Optional Sentry init; CSP nonce via `%sveltekit.nonce%`; staging `X-Robots-Tag`
 - Golden route: `src/routes/(app)/example/+page.server.ts`
-- `docs/setup/artifacts/threat-models/example-user-profile.md`, root and `templates/.gitignore`
+- `docs/setup/_artifacts/threat-models/example-user-profile.md`, root and `templates/.gitignore`
 - Runtime security dependencies in `package.json.example`
 
 ### Changed
@@ -227,7 +241,7 @@ All notable changes to this template package are documented here.
 - `.github/`: CI workflow, Dependabot, secret scanning config
 - `docs/privacy/gdpr-lifecycle.md`, `docs/operations/runbooks/incident-response.md`, `docs/operations/runbooks/disaster-recovery.md`
 - `.env.example`, `LICENSE`, `AGENTS.md`, PR template, `CODEOWNERS`, `.cursorignore`
-- `docs/setup/artifacts/threat-models/_template.md`, `docs/api/_template.md`
+- `docs/setup/_artifacts/threat-models/_template.md`, `docs/api/_template.md`
 
 ### Changed
 

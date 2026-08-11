@@ -20,7 +20,7 @@ alwaysApply: false
 ## Dependencies
 
 - Fewer is better; review supply chain before adding (**Dependency Reviewer** agent).
-- Pin majors; `pnpm audit` + OSV before release; `pnpm approve-builds`; see active stack profile (`docs/setup/artifacts/STACK.md` → `.cursor/rules/stacks/<profile>.mdc`) §11.
+- Pin majors; `pnpm audit` + OSV before release; `pnpm approve-builds`; see active stack profile (`docs/setup/_artifacts/STACK.md` → `.cursor/rules/stacks/<profile>.mdc`) §11.
 
 ## Comments
 

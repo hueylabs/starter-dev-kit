@@ -4,11 +4,11 @@ Security-first dev kit for **any stack**.
 
 > **New here?**
 >
-> - **Building an app?** [STARTHERE.md](STARTHERE.md) → [docs/setup/README.md](docs/setup/README.md) (Steps 1–7) → [STARTER-KIT-COMMANDS.md](STARTER-KIT-COMMANDS.md) (commands) → [AGENTS.md](AGENTS.md) (features)
-> - **Maintaining the kit?** [CONTRIBUTING.md](CONTRIBUTING.md)
+> - **Building an app?** [STARTHERE.md](STARTHERE.md) → **[docs/setup/README.md](docs/setup/README.md)** (pick Claude / ChatGPT / Code) → [AGENTS.md](AGENTS.md)
+> - **Maintaining the kit?** [CONTRIBUTING.md](CONTRIBUTING.md) · [Keep kickoff packs in sync](docs/setup/_resources/maintaining-distributions.md)
 > - **Deep reference** (rules, CI, supply chain): keep reading below
 
-**All docs → [docs/README.md](docs/README.md)** · **Kickoff:** [Claude skills](docs/setup/kickoff/skills/README.md) · [Cursor prompt](docs/setup/kickoff/prompts/cursor-kickoff.md) · **Profiles:** [stack/profiles](docs/setup/stack/profiles/README.md)
+**All docs → [docs/README.md](docs/README.md)** · **Start kickoff:** [docs/setup/](docs/setup/README.md) · **Profiles:** [stack/profiles](docs/setup/_resources/stack/profiles/README.md)
 
 **Template version:** 1.6.0 (see [CHANGELOG.md](CHANGELOG.md))
 
@@ -18,18 +18,18 @@ Security-first dev kit for **any stack**.
 
 ## What's In This Package
 
-**Layout:** Governance and docs at **repo root**; profile scaffolds under **`docs/setup/stack/scaffolds/`** (bootstrap via `pnpm bootstrap`). See [project-scaffold.mdc](.cursor/rules/project-scaffold.mdc).
+**Layout:** Governance and docs at **repo root**; profile scaffolds under **`docs/setup/_resources/stack/scaffolds/`** (bootstrap via `pnpm bootstrap`). See [project-scaffold.mdc](.cursor/rules/project-scaffold.mdc).
 
 ```
 .cursor/rules/          ← AI coding rules (24 rule files + stack profiles)
 .cursor/agents/         ← 38 specialized agents
 .github/                ← CI, CodeQL, Dependabot, issue + PR templates
-docs/setup/stack/
+docs/setup/_resources/stack/
   scaffolds/            ← Per-profile manifest + files/ (bootstrap source)
   snippets/             ← Canonical patterns per profile
-scripts/                ← bootstrap-app.sh, Gitleaks, CI hints (scripts/ci/)
+scripts/                ← bootstrap-app.sh, sync-kickoff-distributions.sh, CI hints
 docs/                   ← See docs/README.md
-  setup/                  ← Greenfield (kickoff, stack, artifacts, guides)
+  setup/                  ← Greenfield: pick channel (claude/ chatgpt/ code/) + artifacts/; extras in resources/
   operations/             ← Ongoing ops + runbooks (incident, DR)
   decisions/              ← ADR folder (link from brief D-xxx rows)
   pentest-reports/        ← Pre-release pentest report template
@@ -39,7 +39,7 @@ docs/                   ← See docs/README.md
 .gitleaks.toml          ← Gitleaks allowlists + CI secret scan config
 package.json            ← Orchestrator only (`pnpm bootstrap`); not deployable
 AGENTS.md               ← Agent index (security-first workflow)
-docs/setup/README.md     ← New project setup (install, kickoff, BUILD)
+docs/setup/README.md     ← Start here — pick Claude / ChatGPT / Code
 SECURITY.md             ← Responsible disclosure policy
 CHANGELOG.md            ← Template release history
 CONTRIBUTING.md         ← Maintainer contribution notes
@@ -50,11 +50,20 @@ LICENSE                 ← MIT
 
 ---
 
-## Claude kickoff skills (in repo)
+## Kickoff channels (primary)
 
-Automated kickoff: [`docs/setup/kickoff/skills/`](docs/setup/kickoff/skills/README.md) — copy into a Claude Project or `.cursor/skills/`, then run **kickoff-orchestrator**. Same outputs and MVE gate as the Cursor paste prompt.
+**Start here:** [docs/setup/README.md](docs/setup/README.md)
 
-**Also in Cursor:** [docs/setup/kickoff/prompts/cursor-kickoff.md](docs/setup/kickoff/prompts/cursor-kickoff.md) · **Project Kickoff** agent · [docs/setup/README.md](docs/setup/README.md)
+| Channel | Entry |
+|---------|--------|
+| **Claude.ai** | [docs/setup/claude/](docs/setup/claude/) |
+| **ChatGPT** | [docs/setup/chatgpt/](docs/setup/chatgpt/) |
+| **Claude Code** | [docs/setup/code/claude-code/](docs/setup/code/claude-code/) |
+| **Cursor** | [docs/setup/code/cursor/](docs/setup/code/cursor/) — `/kickoff`, agent, or paste prompt |
+
+Canonical skill logic (maintainers): [`docs/setup/_resources/source/skills/`](docs/setup/_resources/source/skills/README.md). After template changes: `pnpm sync:kickoff-distributions`.
+
+Full setup story: [docs/setup/README.md](docs/setup/README.md)
 
 ---
 
@@ -67,7 +76,7 @@ Automated kickoff: [`docs/setup/kickoff/skills/`](docs/setup/kickoff/skills/READ
 | **Builder Ethos** | `builder-ethos.mdc` | Always | Completeness, search, confusion protocol, sprints |
 | **Security core** | `security-core.mdc` | Always | Stack-agnostic auth, validation, secrets, STRIDE |
 | **Security index** | `security.mdc` | Always | Points to core + active `STACK.md` profile |
-| **Project kickoff** | `project-kickoff.mdc` | Always | `docs/setup/artifacts/project-brief/project-brief.md`, binding `D-xxx`, THINK gate before BUILD |
+| **Project kickoff** | `project-kickoff.mdc` | Always | `docs/setup/_artifacts/project-brief/project-brief.md`, binding `D-xxx`, THINK gate before BUILD |
 | **Stack profile** | `stacks/sveltekit-neon-kinde-do.mdc` | `src/**` | Kinde, `$env`, Upstash limits, pnpm supply chain |
 | **Coding Standards** | `coding-standards.mdc` | TS/Svelte | Index + philosophy → links to focused rules |
 | **TypeScript** | `typescript.mdc` | TS/Svelte | Strict mode, types, functions, async |
@@ -90,7 +99,7 @@ Automated kickoff: [`docs/setup/kickoff/skills/`](docs/setup/kickoff/skills/READ
 | **Release Checklist** | `release-checklist.mdc` | On demand | Pre-launch / release gates |
 | **Project Scaffold** | `project-scaffold.mdc` | On demand | Bootstrap checklist |
 
-Greenfield install (governance kit, kickoff, `docs/setup/artifacts/STACK.md`): [docs/setup/README.md](docs/setup/README.md).
+Greenfield install (governance kit, kickoff, `docs/setup/_artifacts/STACK.md`): [docs/setup/README.md](docs/setup/README.md).
 
 ---
 
@@ -109,7 +118,7 @@ Split for portability (v1.6):
 
 - **`security-core.mdc`** — universal MUSTs (server-side auth, IDOR checks, validation, secrets classification, headers, CSRF principles, STRIDE gates)
 - **`stacks/sveltekit-neon-kinde-do.mdc`** — default implementation: Kinde, SvelteKit `$env`, Drizzle/Neon RLS, Upstash rate-limit table, pnpm/Socket supply chain, DO Spaces
-- **`docs/setup/artifacts/STACK.md`** — user-defined stack profile (`docs/setup/stack/STACK.md.example`)
+- **`docs/setup/_artifacts/STACK.md`** — user-defined stack profile (`docs/setup/_resources/stack/STACK.md.example`)
 
 Legacy `security.mdc §N` references map to **core §N** (universal) or **stack §N** (Kinde, limits, pnpm).
 
@@ -117,9 +126,9 @@ Legacy `security.mdc §N` references map to **core §N** (universal) or **stack 
 
 `coding-standards.mdc` is an **index**. Details live in focused rules: `typescript.mdc`, `sveltekit-patterns.mdc`, `logging-errors.mdc`, `database.mdc`, `git-and-pr.mdc`, `performance-deps.mdc`. Copy-paste code lives in `_snippets.mdc`.
 
-### Profile scaffolds (`docs/setup/stack/scaffolds/`)
+### Profile scaffolds (`docs/setup/_resources/stack/scaffolds/`)
 
-After kickoff, run `pnpm bootstrap` (or `bash scripts/bootstrap-app.sh`). Full reference pack: [`sveltekit-neon-kinde-do`](docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/). The shipped `src/` scaffold includes:
+After kickoff, run `pnpm bootstrap` (or `bash scripts/bootstrap-app.sh`). Full reference pack: [`sveltekit-neon-kinde-do`](docs/setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/files/). The shipped `src/` scaffold includes:
 
 | Area | Files |
 |------|--------|
@@ -171,15 +180,15 @@ Ten-section gate for production deployments. Two modes: pre-launch (all sections
 
 ### Project Scaffold
 New project bootstrap in one rule. Includes:
-- Full required folder structure with every file annotated (`docs/setup/artifacts/project-brief/project-brief.md`, `docs/setup/`, `docs/decisions/`)
+- Full required folder structure with every file annotated (`docs/setup/_artifacts/project-brief/project-brief.md`, `docs/setup/`, `docs/decisions/`)
 - Required file contents for hooks, env, auth, errors, logger, ratelimit, LLM module
-- Day 0 steps → [docs/setup/README.md](docs/setup/README.md) and [`docs/setup/guides/project-kickoff.md`](docs/setup/guides/project-kickoff.md)
+- Day 0 steps → [docs/setup/README.md](docs/setup/README.md) and [`docs/setup/_resources/guides/project-kickoff.md`](docs/setup/_resources/guides/project-kickoff.md)
 
 ### Project kickoff (brief + rule)
-Always-on rule and **Project Kickoff** agent for `docs/setup/artifacts/project-brief/project-brief.md`:
+Always-on rule and **Project Kickoff** agent for `docs/setup/_artifacts/project-brief/project-brief.md`:
 - **Decisions registry** (`D-xxx`), **Open questions** (`Q-xxx`), **Assumptions** (`A-xxx`) — queryable in Cursor
 - THINK before PLAN; brief scope gates BUILD; stack choices link to `STACK.md` and ADRs under `docs/decisions/`
-- Kickoff writes to `docs/setup/artifacts/project-brief/project-brief.md` via [Claude skills](docs/setup/kickoff/skills/README.md) or Cursor · Example: [`example-team-tasks.md`](docs/setup/artifacts/project-brief/example-team-tasks.md)
+- Kickoff writes to `docs/setup/_artifacts/project-brief/project-brief.md` via [Claude skills](docs/setup/_resources/source/skills/README.md) or Cursor · Example: [`example-team-tasks.md`](docs/setup/_artifacts/project-brief/example-team-tasks.md)
 - Install + kickoff: [docs/setup/README.md](docs/setup/README.md)
 
 ---
@@ -196,7 +205,7 @@ Use when the app calls **LLM APIs** (chat, agents, RAG). Provider and UX mode (s
 - **Cost controls** — `LLM_DAILY_TOKEN_CAP` per user (Upstash Redis), `LLM_REQUEST_MAX_TOKENS`, `LLM_KILL_SWITCH`
 - **Safety** — basic injection checks + optional [LLM Guard](https://github.com/protectai/llm-guard) sidecar via `LLM_GUARD_URL`
 - **Rule & agent** — [`llm.mdc`](.cursor/rules/llm.mdc), **LLM Security Specialist** in [`.cursor/agents/llm-security.md`](.cursor/agents/llm-security.md)
-- **Threat model example** — [`docs/setup/artifacts/threat-models/example-llm-chat.md`](docs/setup/artifacts/threat-models/example-llm-chat.md)
+- **Threat model example** — [`docs/setup/_artifacts/threat-models/example-llm-chat.md`](docs/setup/_artifacts/threat-models/example-llm-chat.md)
 
 ### Environment variables
 
@@ -240,7 +249,7 @@ Streaming: set `"stream": true` — response is `text/event-stream` with `data: 
 
 ### Workflow with agents
 
-1. **Threat Modeller** — copy [`docs/setup/artifacts/threat-models/_template.md`](docs/setup/artifacts/threat-models/_template.md) for the feature (see LLM example above).
+1. **Threat Modeller** — copy [`docs/setup/_artifacts/threat-models/_template.md`](docs/setup/_artifacts/threat-models/_template.md) for the feature (see LLM example above).
 2. **LLM Security Specialist** — models, quotas, RAG/tools, streaming.
 3. **Route Scaffolder** — never call OpenAI/Anthropic outside `llm/chat.ts`.
 4. **Security Auditor** — verify threat-model controls and no prompt logging in production.
@@ -258,7 +267,7 @@ You can omit `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` until needed. Remove or prot
 ### Dependabot (`.github/dependabot.yml`)
 Raises automated PRs for security patches weekly. Covers npm/pnpm dependencies, GitHub Actions, and Docker. Groups SvelteKit, Kinde, and Neon ecosystem updates to reduce PR noise. Never auto-bumps major versions.
 
-**One-time setup required:** `pnpm setup:github-security` after first push — [GitHub repo security setup](docs/setup/guides/github-repo-security-setup.md) (secret scanning, push protection, branch protection on `main`).
+**One-time setup required:** `pnpm setup:github-security` after first push — [GitHub repo security setup](docs/setup/_resources/guides/github-repo-security-setup.md) (secret scanning, push protection, branch protection on `main`).
 
 Enable in GitHub → Settings → Security → Code security and analysis:
 - ✅ Dependabot alerts
@@ -284,7 +293,7 @@ Works on **private repos** without GitHub Advanced Security. Total cost: **$0/mo
 
 | Layer | What runs |
 |-------|-----------|
-| **Install-time** | [Socket Firewall Free](https://docs.socket.dev/docs/socket-firewall-free) (`sfw`) — blocks confirmed malware at registry fetch; **no API key** ([guide](docs/setup/guides/socket-firewall.md)) |
+| **Install-time** | [Socket Firewall Free](https://docs.socket.dev/docs/socket-firewall-free) (`sfw`) — blocks confirmed malware at registry fetch; **no API key** ([guide](docs/setup/_resources/guides/socket-firewall.md)) |
 | CVEs | `pnpm audit` + [OSV-Scanner](https://github.com/google/osv-scanner-action) on every PR |
 | Scheduled | Weekly audit + OSV on `main` ([`supply-chain-scheduled.yml`](.github/workflows/supply-chain-scheduled.yml)) |
 | Post-install | [Socket CLI](https://docs.socket.dev/) (`socketcli`) — **recommended** on PRs/pushes to `main` when `SOCKET_SECURITY_API_KEY` is set; CI skips with a warning if absent |
@@ -295,7 +304,7 @@ Works on **private repos** without GitHub Advanced Security. Total cost: **$0/mo
 **Setup (consumer app):**
 
 1. Bootstrap app (`pnpm bootstrap`) — copies `pnpm-workspace.yaml`, `.npmrc`, and `scripts/` from profile scaffold.
-2. Install [Socket Firewall](https://docs.socket.dev/docs/socket-firewall-free): `npm install -g sfw`. Use **`sfw pnpm install`** and **`sfw pnpm add <pkg>`** locally (see [`docs/setup/guides/socket-firewall.md`](docs/setup/guides/socket-firewall.md)).
+2. Install [Socket Firewall](https://docs.socket.dev/docs/socket-firewall-free): `npm install -g sfw`. Use **`sfw pnpm install`** and **`sfw pnpm add <pkg>`** locally (see [`docs/setup/_resources/guides/socket-firewall.md`](docs/setup/_resources/guides/socket-firewall.md)).
 3. After install, run `pnpm approve-builds` and commit lockfile + workspace config together.
 4. Create a free Socket account → [API key for CI](https://docs.socket.dev/docs/create-socket-api-key-for-cicd) → GitHub secret **`SOCKET_SECURITY_API_KEY`** (supply-chain job runs Socket CLI when set; otherwise CI logs a warning and continues).
 5. Local: `pnpm audit`, `pnpm run audit:osv` (optional [osv-scanner](https://google.github.io/osv-scanner/) CLI).
@@ -330,7 +339,7 @@ Runs on every PR and push to main when a consumer app is detected (`pnpm-lock.ya
 
 ### Dev server security preflight
 
-When you run `pnpm dev` in a bootstrapped app (see [`docs/setup/guides/dev-security-preflight.md`](docs/setup/guides/dev-security-preflight.md)):
+When you run `pnpm dev` in a bootstrapped app (see [`docs/setup/_resources/guides/dev-security-preflight.md`](docs/setup/_resources/guides/dev-security-preflight.md)):
 
 1. **Before Vite starts** — static route audit (CSRF, `{@html}`, API auth, env Zod) + Vitest `tests/security/`
 2. **When the server listens** — `GET /health`, security headers on `/`, unauthenticated chat API returns 401
@@ -381,7 +390,7 @@ When publishing or updating this template:
 
 **38 agents** in `.cursor/agents/`. Quick index: [AGENTS.md](AGENTS.md) · full catalog: [.cursor/agents/README.md](.cursor/agents/README.md) · slash commands: [STARTER-KIT-COMMANDS.md](STARTER-KIT-COMMANDS.md#slash-commands-cursor-chat).
 
-**New project:** [docs/setup/README.md](docs/setup/README.md) → [full setup guide](docs/setup/guides/project-kickoff.md).
+**New project:** [docs/setup/README.md](docs/setup/README.md) → [full setup guide](docs/setup/_resources/guides/project-kickoff.md).
 
 **New feature:** requires **active** brief + per-feature threat model; [AGENTS.md](AGENTS.md) steps 0–11 before BUILD. Extended steps: [.cursor/agents/README.md](.cursor/agents/README.md#recommended-workflow-for-a-new-feature).
 
@@ -398,12 +407,12 @@ Full index: **[docs/README.md](docs/README.md)**
 | Area | Entry |
 |------|--------|
 | New project | [docs/setup/README.md](docs/setup/README.md) |
-| Setup checklist | [docs/setup/guides/project-kickoff.md](docs/setup/guides/project-kickoff.md) |
+| Setup checklist | [docs/setup/_resources/guides/project-kickoff.md](docs/setup/_resources/guides/project-kickoff.md) |
 | Ongoing ops | [docs/operations/README.md](docs/operations/README.md) |
 | Agents workflow | [AGENTS.md](AGENTS.md) |
 | Security disclosure | [SECURITY.md](SECURITY.md) |
 
-Kickoff writes the living brief directly to `docs/setup/artifacts/project-brief/project-brief.md` (template: [`_template.md`](docs/setup/artifacts/project-brief/_template.md)). Threat models, pentest reports, GDPR, and incident runbooks are indexed in [docs/README.md](docs/README.md).
+Kickoff writes the living brief directly to `docs/setup/_artifacts/project-brief/project-brief.md` (template: [`_template.md`](docs/setup/_artifacts/project-brief/_template.md)). Threat models, pentest reports, GDPR, and incident runbooks are indexed in [docs/README.md](docs/README.md).
 
 ---
 
@@ -444,7 +453,7 @@ pnpm audit:secrets              # optional — full-history Gitleaks (CI parity)
 ```
 
 - **Gitleaks** must be on `PATH` for commits — the pre-commit hook runs `gitleaks protect --staged` ([`scripts/run-gitleaks.sh`](scripts/run-gitleaks.sh)).
-- **Socket Firewall** (`sfw`) is recommended when bootstrapping app deps — see [`docs/setup/guides/socket-firewall.md`](docs/setup/guides/socket-firewall.md).
+- **Socket Firewall** (`sfw`) is recommended when bootstrapping app deps — see [`docs/setup/_resources/guides/socket-firewall.md`](docs/setup/_resources/guides/socket-firewall.md).
 - Maintainer notes: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---

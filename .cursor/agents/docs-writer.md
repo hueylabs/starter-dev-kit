@@ -56,7 +56,7 @@ Creates a new post.
 
 ### 2. Project brief
 
-Living requirements doc at `docs/setup/artifacts/project-brief/project-brief.md` (copy from [`docs/setup/artifacts/project-brief/_template.md`](../../docs/setup/artifacts/project-brief/_template.md)).
+Living requirements doc at `docs/setup/_artifacts/project-brief/project-brief.md` (copy from [`docs/setup/_artifacts/project-brief/_template.md`](../../docs/setup/_artifacts/project-brief/_template.md)).
 
 **Purpose:** Product scope, personas, functional requirements, and a **Decisions registry** (`D-xxx`) agents must not contradict. **Open questions** (`Q-xxx`) track unresolved items; `Blocks: yes` stops BUILD until resolved.
 
@@ -64,7 +64,7 @@ Living requirements doc at `docs/setup/artifacts/project-brief/project-brief.md`
 
 **Query:** Answer "what did we decide about X?" from the Decisions registry first, citing `D-xxx`.
 
-Example: [`docs/setup/artifacts/project-brief/example-team-tasks.md`](../../docs/setup/artifacts/project-brief/example-team-tasks.md)
+Example: [`docs/setup/_artifacts/project-brief/example-team-tasks.md`](../../docs/setup/_artifacts/project-brief/example-team-tasks.md)
 
 ---
 

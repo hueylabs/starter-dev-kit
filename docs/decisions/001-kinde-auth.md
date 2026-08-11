@@ -58,7 +58,7 @@ Alternatives considered:
 **Follow-up:**
 
 - [ ] Add `syncUserFromKinde()` on first login ([Kinde Auth Specialist](../../.cursor/agents/kinde-auth.md))
-- [ ] Threat model: `docs/setup/artifacts/threat-models/user-auth.md`
+- [ ] Threat model: `docs/setup/_artifacts/threat-models/user-auth.md`
 - [ ] Env vars in `.env.example`: `KINDE_*` (server-only — no `PUBLIC_KINDE_*`; see env.ts Zod schema)
 - [ ] E2E: unauthenticated redirect, admin gate, OAuth callback
 
@@ -66,6 +66,6 @@ Alternatives considered:
 
 ## Links
 
-- Brief decision: D-001 in [example-team-tasks.md](../setup/artifacts/project-brief/example-team-tasks.md)
-- Stack: [sveltekit-neon-kinde-do profile](../setup/stack/profiles/sveltekit-neon-kinde-do.md)
+- Brief decision: D-001 in [example-team-tasks.md](../setup/_artifacts/project-brief/example-team-tasks.md)
+- Stack: [sveltekit-neon-kinde-do profile](../setup/_resources/stack/profiles/sveltekit-neon-kinde-do.md)
 - Agent: [Kinde Auth Specialist](../../.cursor/agents/kinde-auth.md)

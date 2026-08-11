@@ -1,0 +1,11 @@
+{
+  "name": "starter-dev-kickoff",
+  "version": "1.6.0",
+  "description": "Starter Dev Kit kickoff — brief, stack, rate limits, threat models, MVE, BUILD plan, and GitHub scaffold handoff. No local kit clone required for the interview.",
+  "author": {
+    "name": "Huey Labs"
+  },
+  "homepage": "https://github.com/hueylabs/starter-dev-kit/tree/main/docs/setup/code/claude-code",
+  "repository": "https://github.com/hueylabs/starter-dev-kit",
+  "license": "MIT"
+}

@@ -1,0 +1,20 @@
+version: 1
+profile: react-vite-hono-neon-vercel
+snippets: docs/setup/_resources/stack/snippets/react-vite-hono-neon-vercel.md
+framework_cli: "pnpm create vite@latest . --template react-ts"
+skip_if_src_exists: true
+mkdir:
+  - src/lib/server
+  - api
+  - tests/security
+dependencies:
+  - zod
+  - hono
+  - "@hono/node-server"
+  - "@clerk/backend"
+  - drizzle-orm
+  - "@neondatabase/serverless"
+dev_dependencies:
+  - drizzle-kit
+post_bootstrap:
+  - "Mount Hono under api/ per snippets"

@@ -10,8 +10,8 @@ alwaysApply: false
 
 # Stack profile: sveltekit-neon-kinde-do
 
-Active when [`docs/setup/artifacts/STACK.md`](../../../docs/setup/stack/STACK.md.example) `profile` is `sveltekit-neon-kinde-do`.
-Universal MUSTs: `security-core.mdc`. **Canonical snippets:** `docs/setup/stack/snippets/sveltekit-neon-kinde-do.md`. **Scaffold:** `docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/`.
+Active when [`docs/setup/_artifacts/STACK.md`](../../../docs/setup/_resources/stack/STACK.md.example) `profile` is `sveltekit-neon-kinde-do`.
+Universal MUSTs: `security-core.mdc`. **Canonical snippets:** `docs/setup/_resources/stack/snippets/sveltekit-neon-kinde-do.md`. **Scaffold:** `docs/setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/files/`.
 
 ---
 
@@ -151,7 +151,7 @@ Zero-cost supply-chain stack (private repos, no GHAS required):
 
 **Layer 0 — Install-time**
 
-- Socket Firewall Free (`sfw pnpm install` / `sfw pnpm add`); CI `socketdev/action` + `sfw pnpm install --frozen-lockfile` — [`docs/setup/guides/socket-firewall.md`](../../../docs/setup/guides/socket-firewall.md)
+- Socket Firewall Free (`sfw pnpm install` / `sfw pnpm add`); CI `socketdev/action` + `sfw pnpm install --frozen-lockfile` — [`docs/setup/_resources/guides/socket-firewall.md`](../../../docs/setup/_resources/guides/socket-firewall.md)
 
 **Layer 3 — Post-install**
 

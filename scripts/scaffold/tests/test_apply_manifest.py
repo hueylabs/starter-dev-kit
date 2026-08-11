@@ -29,7 +29,7 @@ class ApplyManifestTests(unittest.TestCase):
 
     def test_load_real_do_manifest(self) -> None:
         kit = ROOT.parents[1]
-        path = kit / "docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/manifest.yaml"
+        path = kit / "docs/setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/manifest.yaml"
         m = self.mod.load_manifest(path)
         self.mod.validate_manifest(m, Path("/tmp/app-test"))
         self.assertEqual(m["profile"], "sveltekit-neon-kinde-do")

@@ -5,7 +5,7 @@
 > **When:** During total outage or data loss; proactively verify Neon PITR and restore tests **before launch**.  
 > **Why:** **RTO** = how fast you must restore; **RPO** = how much data loss is acceptable — define these before you need them.
 
-> **Reference profile:** Neon, DigitalOcean, Kinde steps below — substitute per [`docs/setup/artifacts/STACK.md`](../../setup/artifacts/STACK.md).  
+> **Reference profile:** Neon, DigitalOcean, Kinde steps below — substitute per [`docs/setup/_artifacts/STACK.md`](../../setup/_artifacts/STACK.md).  
 > **Breach vs outage?** Secret compromise → [incident-response.md](incident-response.md) §3a; region outage → this runbook.
 
 > **Cursor assist:** Open **Incident Responder** agent or `/incident` — it routes between incident-response and this runbook based on severity.

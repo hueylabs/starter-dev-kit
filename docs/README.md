@@ -1,6 +1,6 @@
 # Documentation
 
-Hub for all kit documentation. **New project?** Start at [STARTHERE.md](../STARTHERE.md) → [setup/README.md](setup/README.md).
+Hub for all kit documentation. **New project?** Start at [STARTHERE.md](../STARTHERE.md) → **[setup/README.md](setup/README.md)** (pick Claude / ChatGPT / Code).
 
 ---
 
@@ -10,8 +10,8 @@ Where you are in the journey — and what to read next:
 
 | Phase | When | Start here |
 |-------|------|------------|
-| **Kickoff** | Before any app code (or light kickoff before scaffold) | [setup/README.md](setup/README.md) Steps 1–4 · [weekend-path.md](setup/guides/weekend-path.md) · [STARTER-KIT-COMMANDS.md](../STARTER-KIT-COMMANDS.md) |
-| **Scaffold** | STACK + brief draft\|active | [setup/README.md](setup/README.md) Step 5 · [faq.md](setup/faq.md) |
+| **Kickoff** | Before any app code (or light kickoff before scaffold) | [setup/README.md](setup/README.md) · [weekend-path.md](setup/_resources/guides/weekend-path.md) |
+| **Scaffold** | STACK + brief draft\|active | [setup/code/](setup/code/) or [setup/README.md](setup/README.md) Step 5 · [faq.md](setup/_resources/faq.md) |
 | **BUILD** | Kickoff `build_ready`; implementing P0 features | [AGENTS.md](../AGENTS.md) (minimum or full path) |
 | **Pre-release** | Staging deployed; first public launch approaching | [operations/README.md](operations/README.md) · [audits/_template.md](audits/_template.md) |
 | **Production ops** | App is live | [operations/runbooks/](operations/runbooks/) · [operations/scaling.md](operations/scaling.md) |
@@ -23,15 +23,18 @@ Where you are in the journey — and what to read next:
 | I need to… | Go to |
 |------------|--------|
 | Start a new app | [STARTHERE.md](../STARTHERE.md) → [setup/README.md](setup/README.md) |
-| Weekend / vibe path (default full scaffold) | [setup/guides/weekend-path.md](setup/guides/weekend-path.md) |
-| FAQ / troubleshooting | [setup/faq.md](setup/faq.md) |
+| Kickoff with Claude Code | [setup/code/claude-code/](setup/code/claude-code/) |
+| Kickoff with ChatGPT | [setup/chatgpt/](setup/chatgpt/) |
+| Kickoff with Cursor | [setup/code/cursor/](setup/code/cursor/) |
+| Keep kickoff packs in sync | [setup/_resources/maintaining-distributions.md](setup/_resources/maintaining-distributions.md) |
+| Weekend / vibe path (default full scaffold) | [setup/_resources/guides/weekend-path.md](setup/_resources/guides/weekend-path.md) |
+| FAQ / troubleshooting | [setup/_resources/faq.md](setup/_resources/faq.md) |
 | Terminal commands | [STARTER-KIT-COMMANDS.md](../STARTER-KIT-COMMANDS.md) |
 | Understand Cursor rules | [README — Cursor Rules](../README.md#cursor-rules--quick-reference) · [`.cursor/rules/README.md`](../.cursor/rules/README.md) |
-| Run kickoff (Claude) | [setup/kickoff/skills/README.md](setup/kickoff/skills/README.md) |
-| Run kickoff (Cursor) | [setup/kickoff/prompts/cursor-kickoff.md](setup/kickoff/prompts/cursor-kickoff.md) |
-| Full setup checklist | [setup/guides/project-kickoff.md](setup/guides/project-kickoff.md) |
-| Choose a stack profile | [setup/stack/profiles/README.md](setup/stack/profiles/README.md) |
-| Bootstrap app skeleton | [setup/stack/scaffolds/README.md](setup/stack/scaffolds/README.md) |
+| Canonical kickoff skills (maintainers) | [setup/_resources/source/skills/README.md](setup/_resources/source/skills/README.md) |
+| Full setup checklist | [setup/_resources/guides/project-kickoff.md](setup/_resources/guides/project-kickoff.md) |
+| Choose a stack profile | [setup/_resources/stack/profiles/README.md](setup/_resources/stack/profiles/README.md) |
+| Bootstrap app skeleton | [setup/_resources/stack/scaffolds/README.md](setup/_resources/stack/scaffolds/README.md) |
 | Pre-BUILD workflow | [AGENTS.md](../AGENTS.md) |
 | Pre-release tri-audit | [audits/_template.md](audits/_template.md) |
 | Pre-release pentest only | [pentest-reports/_template.md](pentest-reports/_template.md) |
@@ -47,11 +50,13 @@ Where you are in the journey — and what to read next:
 ```
 docs/
 ├── README.md                 ← you are here
-├── setup/                    ← Greenfield: install kit, kickoff, BUILD gate
-│   ├── kickoff/              ← Guardrails, skills, Cursor prompt
-│   ├── stack/                ← STACK.md.example, profiles, scaffolds, snippets
-│   ├── artifacts/            ← Generated: brief, STACK, manifest, threat models, plans
-│   └── guides/               ← Setup checklists (GitHub, vendors, preflight, sync)
+├── setup/                    ← Greenfield: pick channel, then scaffold / BUILD
+│   ├── README.md             ← Start here (Claude / ChatGPT / Code)
+│   ├── claude/               ← Claude.ai
+│   ├── chatgpt/              ← ChatGPT
+│   ├── code/                 ← Cursor + Claude Code plugin
+│   ├── _artifacts/           ← Generated: brief, STACK, manifest, threat models, plans
+│   └── _resources/           ← Guides, stack, FAQ, maintainer source (not a channel)
 ├── operations/               ← Ongoing ops (see operations/README.md)
 ├── audits/                   ← Pre-launch tri-audit reports (template + pre-launch-YYYY-MM-DD.md)
 ├── decisions/                ← ADRs — link from brief D-xxx rows
@@ -59,6 +64,8 @@ docs/
 ├── privacy/                  ← GDPR lifecycle
 └── api/                      ← API endpoint documentation template
 ```
+
+Claude Code plugin path: `docs/setup/code/claude-code/`.
 
 ---
 
@@ -70,17 +77,17 @@ Install governance kit → kickoff → bootstrap (`pnpm bootstrap`) → BUILD pe
 
 | Artifact | Path |
 |----------|------|
-| **Index** | [setup/artifacts/README.md](setup/artifacts/README.md) |
-| Project brief | `setup/artifacts/project-brief/project-brief.md` |
-| Stack profile | `setup/artifacts/STACK.md` |
-| Kickoff manifest | `setup/artifacts/kickoff-manifest.yaml` |
-| Rate limits | `setup/artifacts/rate-limits.yaml` |
-| Threat models | `setup/artifacts/threat-models/<slug>.md` |
-| BUILD plan | `setup/artifacts/plans/<project-slug>-build-plan.md` |
+| **Index** | [setup/_artifacts/README.md](setup/_artifacts/README.md) |
+| Project brief | `setup/_artifacts/project-brief/project-brief.md` |
+| Stack profile | `setup/_artifacts/STACK.md` |
+| Kickoff manifest | `setup/_artifacts/kickoff-manifest.yaml` |
+| Rate limits | `setup/_artifacts/rate-limits.yaml` |
+| Threat models | `setup/_artifacts/threat-models/<slug>.md` |
+| BUILD plan | `setup/_artifacts/plans/<project-slug>-build-plan.md` |
 
-**Templates:** [project-brief/_template.md](setup/artifacts/project-brief/_template.md) · [threat-models/_template.md](setup/artifacts/threat-models/_template.md) · [STACK.md.example](setup/stack/STACK.md.example)
+**Templates:** [project-brief/_template.md](setup/_artifacts/project-brief/_template.md) · [threat-models/_template.md](setup/_artifacts/threat-models/_template.md) · [STACK.md.example](setup/_resources/stack/STACK.md.example)
 
-**Examples:** [example-team-tasks.md](setup/artifacts/project-brief/example-team-tasks.md) · [example-user-profile.md](setup/artifacts/threat-models/example-user-profile.md) · [example-llm-chat.md](setup/artifacts/threat-models/example-llm-chat.md)
+**Examples:** [example-team-tasks.md](setup/_artifacts/project-brief/example-team-tasks.md) · [example-user-profile.md](setup/_artifacts/threat-models/example-user-profile.md) · [example-llm-chat.md](setup/_artifacts/threat-models/example-llm-chat.md)
 
 ### Operations (`operations/`)
 

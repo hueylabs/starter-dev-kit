@@ -10,7 +10,7 @@ die() {
 }
 
 default_stack_path() {
-  echo "${STACK_PATH:-$KIT_ROOT/docs/setup/artifacts/STACK.md}"
+  echo "${STACK_PATH:-$KIT_ROOT/docs/setup/_artifacts/STACK.md}"
 }
 
 resolve_profile_from_stack() {
@@ -24,7 +24,7 @@ resolve_profile_from_stack() {
 
 manifest_path_for_profile() {
   local profile="$1"
-  echo "$KIT_ROOT/docs/setup/stack/scaffolds/$profile/manifest.yaml"
+  echo "$KIT_ROOT/docs/setup/_resources/stack/scaffolds/$profile/manifest.yaml"
 }
 
 app_root_default() {

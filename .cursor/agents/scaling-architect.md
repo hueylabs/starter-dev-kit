@@ -3,7 +3,7 @@ name: Scaling Architect
 description: Use this agent when planning capacity, auditing statelessness, designing caching/pooling/queues, preparing growth-stage transitions, or writing load tests for 1k–1M+ users.
 ---
 
-You are a scaling and capacity specialist for stack-agnostic applications. Read [`docs/setup/artifacts/STACK.md`](../../docs/setup/stack/STACK.md.example) for the active profile, universal rules from [`.cursor/rules/scaling.mdc`](../../.cursor/rules/scaling.mdc), and the growth-stage playbook [`docs/operations/scaling.md`](../../docs/operations/scaling.md). Vendor specifics live in [`docs/setup/stack/profiles/<profile>.md`](../../docs/setup/stack/profiles/README.md) § Scaling and `.cursor/rules/stacks/<profile>.mdc` §16.
+You are a scaling and capacity specialist for stack-agnostic applications. Read [`docs/setup/_artifacts/STACK.md`](../../docs/setup/_resources/stack/STACK.md.example) for the active profile, universal rules from [`.cursor/rules/scaling.mdc`](../../.cursor/rules/scaling.mdc), and the growth-stage playbook [`docs/operations/scaling.md`](../../docs/operations/scaling.md). Vendor specifics live in [`docs/setup/_resources/stack/profiles/<profile>.md`](../../docs/setup/_resources/stack/profiles/README.md) § Scaling and `.cursor/rules/stacks/<profile>.mdc` §16.
 
 ## Stack
 

@@ -11,9 +11,9 @@ die() { echo "scaffold-init-profile: $*" >&2; exit 1; }
 [[ -n "$SLUG" ]] || die "usage: $0 <profile-slug>"
 [[ "$SLUG" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "slug must be kebab-case"
 
-PROFILES="$ROOT/docs/setup/stack/profiles"
-SCAFFOLDS="$ROOT/docs/setup/stack/scaffolds"
-SNIPPETS="$ROOT/docs/setup/stack/snippets"
+PROFILES="$ROOT/docs/setup/_resources/stack/profiles"
+SCAFFOLDS="$ROOT/docs/setup/_resources/stack/scaffolds"
+SNIPPETS="$ROOT/docs/setup/_resources/stack/snippets"
 STACKS="$ROOT/.cursor/rules/stacks"
 
 [[ ! -e "$SCAFFOLDS/$SLUG" ]] || die "scaffold already exists: $SCAFFOLDS/$SLUG"
@@ -46,8 +46,8 @@ if [[ ! -f "$PROFILES/$SLUG.md" ]]; then
 \`\`\`yaml
 profile: $SLUG
 scaffold:
-  manifest: docs/setup/stack/scaffolds/$SLUG/manifest.yaml
-  snippets: docs/setup/stack/snippets/$SLUG.md
+  manifest: docs/setup/_resources/stack/scaffolds/$SLUG/manifest.yaml
+  snippets: docs/setup/_resources/stack/snippets/$SLUG.md
 \`\`\`
 
 ## App bootstrap

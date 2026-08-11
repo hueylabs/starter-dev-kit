@@ -1,0 +1,17 @@
+version: 1
+profile: react-vite-clerk-vercel
+snippets: docs/setup/_resources/stack/snippets/react-vite-clerk-vercel.md
+framework_cli: "pnpm create vite@latest . --template react-ts"
+skip_if_src_exists: true
+mkdir:
+  - src/lib/server
+  - api
+  - tests/security
+dependencies:
+  - zod
+  - react-router-dom
+  - "@clerk/clerk-react"
+dev_dependencies:
+  - "@vercel/node"
+post_bootstrap:
+  - "Add Vercel /api routes for server auth if needed"

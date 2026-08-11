@@ -1,0 +1,11 @@
+version: 1
+profile: governance-only
+snippets: docs/setup/_resources/stack/snippets/governance-only.md
+framework_cli: ""
+skip_if_src_exists: false
+mkdir: []
+dependencies: []
+dev_dependencies: []
+post_bootstrap:
+  - "Governance-only — no app scaffold. Run kickoff; switch profile when ready to bootstrap an app."
+  - "pnpm install at kit root (Husky + Gitleaks) if maintaining this repo."

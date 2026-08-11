@@ -11,10 +11,10 @@ alwaysApply: false
 
 | Context | `src/`, `tests/`, `scripts/` | Governance (`docs/`, `.cursor/`, `.github/`) |
 |---------|------------------------------|-----------------------------------------------|
-| **This kit repo** | Under `docs/setup/stack/scaffolds/<profile>/files/` (not deployable from root) | At repo root |
+| **This kit repo** | Under `docs/setup/_resources/stack/scaffolds/<profile>/files/` (not deployable from root) | At repo root |
 | **Your app** | At app root after `pnpm bootstrap` | At app root after governance kit install |
 
-Stack is **user-defined** in `docs/setup/artifacts/STACK.md`. The tree below is the **reference app target** for `sveltekit-neon-kinde-do`. Items marked *scaffold pack* ship in `scaffolds/sveltekit-neon-kinde-do/files/`; *BUILD* rows are added during feature work.
+Stack is **user-defined** in `docs/setup/_artifacts/STACK.md`. The tree below is the **reference app target** for `sveltekit-neon-kinde-do`. Items marked *scaffold pack* ship in `scaffolds/sveltekit-neon-kinde-do/files/`; *BUILD* rows are added during feature work.
 
 ---
 
@@ -157,22 +157,22 @@ Copy canonical implementations from **`_snippets.mdc`**:
 | `src/lib/server/hashIp.ts` | IP hashing for logs |
 | `src/lib/server/origin.ts` | `assertSameOrigin` |
 
-Run `pnpm bootstrap` or copy from `docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/` (see [`scaffolds/README.md`](../../docs/setup/stack/scaffolds/README.md)).
+Run `pnpm bootstrap` or copy from `docs/setup/_resources/stack/scaffolds/sveltekit-neon-kinde-do/files/` (see [`scaffolds/README.md`](../../docs/setup/_resources/stack/scaffolds/README.md)).
 
 ---
 
 ## NEW PROJECT BOOTSTRAP CHECKLIST
 
-**Canonical runbook:** [`docs/setup/guides/project-kickoff.md`](../../docs/setup/guides/project-kickoff.md) — install (§3), kickoff (§2), GitHub (§5), vendors (§6), pre-launch (§10). Use this section for folder/file reference only.
+**Canonical runbook:** [`docs/setup/_resources/guides/project-kickoff.md`](../../docs/setup/_resources/guides/project-kickoff.md) — install (§3), kickoff (§2), GitHub (§5), vendors (§6), pre-launch (§10). Use this section for folder/file reference only.
 
 | Phase | Kickoff section |
 |-------|-----------------|
-| Install governance kit | [§3](../../docs/setup/guides/project-kickoff.md#3-install-governance-kit) |
-| Kickoff — brief + STACK + manifest | [§2](../../docs/setup/guides/project-kickoff.md#2-project-brief--think) |
-| App bootstrap | [§4](../../docs/setup/guides/project-kickoff.md#4-app-bootstrap-after-kickoff) · [profiles](../../docs/setup/stack/profiles/README.md) |
-| GitHub security | [§5](../../docs/setup/guides/project-kickoff.md#5-github-repository-security) |
-| Vendors per STACK.md | [§6](../../docs/setup/guides/project-kickoff.md#6-third-party-services) |
-| `pnpm dev` preflight | [§7](../../docs/setup/guides/project-kickoff.md#7-local-development-verification) |
-| Agents before BUILD | [§8](../../docs/setup/guides/project-kickoff.md#8-cursor-agents-and-feature-workflow) |
-| Staging + CI green | [§9](../../docs/setup/guides/project-kickoff.md#9-staging-deploy-and-ci-green) |
-| Before first user | [§10](../../docs/setup/guides/project-kickoff.md#10-before-first-user--public-launch) |
+| Install governance kit | [§3](../../docs/setup/_resources/guides/project-kickoff.md#3-install-governance-kit) |
+| Kickoff — brief + STACK + manifest | [§2](../../docs/setup/_resources/guides/project-kickoff.md#2-project-brief--think) |
+| App bootstrap | [§4](../../docs/setup/_resources/guides/project-kickoff.md#4-app-bootstrap-after-kickoff) · [profiles](../../docs/setup/_resources/stack/profiles/README.md) |
+| GitHub security | [§5](../../docs/setup/_resources/guides/project-kickoff.md#5-github-repository-security) |
+| Vendors per STACK.md | [§6](../../docs/setup/_resources/guides/project-kickoff.md#6-third-party-services) |
+| `pnpm dev` preflight | [§7](../../docs/setup/_resources/guides/project-kickoff.md#7-local-development-verification) |
+| Agents before BUILD | [§8](../../docs/setup/_resources/guides/project-kickoff.md#8-cursor-agents-and-feature-workflow) |
+| Staging + CI green | [§9](../../docs/setup/_resources/guides/project-kickoff.md#9-staging-deploy-and-ci-green) |
+| Before first user | [§10](../../docs/setup/_resources/guides/project-kickoff.md#10-before-first-user--public-launch) |

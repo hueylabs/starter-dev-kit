@@ -18,9 +18,9 @@
 | **Glob (contextual)** | When editing matching files | `typescript.mdc` on `.ts`, stack profile on `src/**` |
 | **On demand** | When you or the AI invoke them | `release-checklist.mdc`, `project-scaffold.mdc` |
 
-**Stack profile:** Read `docs/setup/artifacts/STACK.md` → matching file in [`stacks/`](stacks/README.md) (default: `sveltekit-neon-kinde-do.mdc`).
+**Stack profile:** Read `docs/setup/_artifacts/STACK.md` → matching file in [`stacks/`](stacks/README.md) (default: `sveltekit-neon-kinde-do.mdc`).
 
-**Code patterns:** [`_snippets.mdc`](_snippets.mdc) routes to profile snippets under `docs/setup/stack/snippets/`.
+**Code patterns:** [`_snippets.mdc`](_snippets.mdc) routes to profile snippets under `docs/setup/_resources/stack/snippets/`.
 
 ---
 
@@ -81,4 +81,4 @@ Vendor-specific implementation of security-core (auth SDK, rate limits, `$env`, 
 
 - [AGENTS.md](../../AGENTS.md) — specialized task helpers (you invoke on purpose)
 - [`.cursor/agents/README.md`](../agents/README.md) — full agent catalog
-- [docs/setup/kickoff/guardrails.md](../../docs/setup/kickoff/guardrails.md) — security rule IDs (`G-xxx`)
+- [docs/setup/_resources/source/guardrails.md](../../docs/setup/_resources/source/guardrails.md) — security rule IDs (`G-xxx`)

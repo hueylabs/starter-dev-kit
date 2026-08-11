@@ -14,7 +14,7 @@ alwaysApply: false
 
 Living policy: [`docs/privacy/gdpr-lifecycle.md`](../../docs/privacy/gdpr-lifecycle.md).
 Agent: **Data Privacy & GDPR** for export, deletion, consent flows.
-Reinforces: `security-core.mdc` §12 (logging). Guardrails: G-PRIV-* in [`guardrails.md`](../../docs/setup/kickoff/guardrails.md).
+Reinforces: `security-core.mdc` §12 (logging). Guardrails: G-PRIV-* in [`guardrails.md`](../../docs/setup/_resources/source/guardrails.md).
 
 ---
 

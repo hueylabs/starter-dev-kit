@@ -16,9 +16,11 @@
   "scripts": {
     "prepare": "bash scripts/prepare-husky.sh",
     "audit:secrets": "bash scripts/run-gitleaks.sh detect",
-    "help": "printf '%s\\n' 'Governance kit — not deployable.' 'New app: docs/setup/README.md → kickoff → pnpm buildproject' 'Also: pnpm bootstrap (bootstrap only, same gate).' 'GitHub: pnpm setup:github-security (after first push).'",
+    "help": "printf '%s\\n' 'Governance kit — not deployable.' 'Start: docs/setup/README.md (claude/ chatgpt/ code/)' 'New app: kickoff → pnpm buildproject' 'Also: pnpm bootstrap (bootstrap only, same gate).' 'GitHub: pnpm setup:github-security (after first push).'",
     "buildproject": "bash scripts/build-project.sh",
     "bootstrap": "bash scripts/bootstrap-app.sh",
+    "sync:kickoff-distributions": "bash scripts/sync-kickoff-distributions.sh",
+    "check:kickoff-distributions": "bash scripts/sync-kickoff-distributions.sh --check",
     "setup:github-security": "bash scripts/setup/github-repo-security.sh",
     "verify:github-security": "bash scripts/ci/verify-github-secret-scanning.sh"
   },

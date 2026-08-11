@@ -16,7 +16,7 @@
 |-----|------|
 | [builder-ethos.mdc](../../.cursor/rules/builder-ethos.mdc) § REFLECT | Mandates the phase after SHIP |
 | [quarterly-rules-review.md](quarterly-rules-review.md) | Aggregates retro outcomes each quarter |
-| [guardrails.md](../setup/kickoff/guardrails.md) | Destination for new G-* security guardrails |
+| [guardrails.md](../setup/_resources/source/guardrails.md) | Destination for new G-* security guardrails |
 | [docs/decisions/README.md](../decisions/README.md) | Destination for architectural ADRs |
 
 **Quick invoke:** `/retro` in Cursor chat.
