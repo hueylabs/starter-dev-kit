@@ -1,15 +1,15 @@
 # Default owners for review
-* @your-org/engineering
+* @hueylabs/engineering
 
 # Security-sensitive paths — require security-aware review
-/.cursor/rules/security-core.mdc @your-org/security
-/.cursor/rules/security.mdc @your-org/security
-/.cursor/rules/stacks/ @your-org/security
-/.cursor/rules/staging-parity.mdc @your-org/security
-/.cursor/rules/_snippets.mdc @your-org/security
-/docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/src/lib/server/auth.ts @your-org/security
-/docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/src/hooks.server.ts @your-org/security
-/docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/src/lib/server/ratelimit.ts @your-org/security
-/docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/src/lib/server/env.ts @your-org/security
-/.github/workflows/ @your-org/security
-/docs/setup/artifacts/threat-models/ @your-org/security
+/.cursor/rules/security-core.mdc @hueylabs/security
+/.cursor/rules/security.mdc @hueylabs/security
+/.cursor/rules/stacks/ @hueylabs/security
+/.cursor/rules/staging-parity.mdc @hueylabs/security
+/.cursor/rules/_snippets.mdc @hueylabs/security
+/docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/src/lib/server/auth.ts @hueylabs/security
+/docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/src/hooks.server.ts @hueylabs/security
+/docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/src/lib/server/ratelimit.ts @hueylabs/security
+/docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/src/lib/server/env.ts @hueylabs/security
+/.github/workflows/ @hueylabs/security
+/docs/setup/artifacts/threat-models/ @hueylabs/security
