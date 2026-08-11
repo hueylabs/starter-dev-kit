@@ -4,6 +4,9 @@ All notable changes to this template package are documented here.
 
 ## [Unreleased]
 
+### Security
+- **drizzle-orm ≥ 0.45.2** — bump scaffold pins (`sveltekit-neon-kinde-do` package.json + DO/Vercel manifests) for CVE-2026-39356 / GHSA-gpj5-g38j-94v9 (SQL injection via identifier escaping); `drizzle-kit` → `^0.31.0`
+
 ### Added
 - **Weekend path** — `docs/setup/guides/weekend-path.md` (default full scaffold → `pnpm dev`; defer MVE); linked from `STARTHERE.md`, setup README, docs hub
 - **FAQ / troubleshooting** — `docs/setup/faq.md` (scaffold vs BUILD gates, stub profiles, Cursor agent picker, error → fix matrix)
