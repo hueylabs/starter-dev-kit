@@ -10,8 +10,9 @@ Where you are in the journey — and what to read next:
 
 | Phase | When | Start here |
 |-------|------|------------|
-| **Kickoff** | Before any app code | [setup/README.md](setup/README.md) Steps 1–4 · [STARTER-KIT-COMMANDS.md](../STARTER-KIT-COMMANDS.md) |
-| **BUILD** | Kickoff `build_ready`; implementing P0 features | [AGENTS.md](../AGENTS.md) steps 0–11 |
+| **Kickoff** | Before any app code (or light kickoff before scaffold) | [setup/README.md](setup/README.md) Steps 1–4 · [weekend-path.md](setup/guides/weekend-path.md) · [STARTER-KIT-COMMANDS.md](../STARTER-KIT-COMMANDS.md) |
+| **Scaffold** | STACK + brief draft\|active | [setup/README.md](setup/README.md) Step 5 · [faq.md](setup/faq.md) |
+| **BUILD** | Kickoff `build_ready`; implementing P0 features | [AGENTS.md](../AGENTS.md) (minimum or full path) |
 | **Pre-release** | Staging deployed; first public launch approaching | [operations/README.md](operations/README.md) · [audits/_template.md](audits/_template.md) |
 | **Production ops** | App is live | [operations/runbooks/](operations/runbooks/) · [operations/scaling.md](operations/scaling.md) |
 
@@ -22,6 +23,8 @@ Where you are in the journey — and what to read next:
 | I need to… | Go to |
 |------------|--------|
 | Start a new app | [STARTHERE.md](../STARTHERE.md) → [setup/README.md](setup/README.md) |
+| Weekend / vibe path (default full scaffold) | [setup/guides/weekend-path.md](setup/guides/weekend-path.md) |
+| FAQ / troubleshooting | [setup/faq.md](setup/faq.md) |
 | Terminal commands | [STARTER-KIT-COMMANDS.md](../STARTER-KIT-COMMANDS.md) |
 | Understand Cursor rules | [README — Cursor Rules](../README.md#cursor-rules--quick-reference) · [`.cursor/rules/README.md`](../.cursor/rules/README.md) |
 | Run kickoff (Claude) | [setup/kickoff/skills/README.md](setup/kickoff/skills/README.md) |

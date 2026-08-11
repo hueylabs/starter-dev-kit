@@ -4,6 +4,8 @@ This guide explains **every command you need to build an app** with the Starter 
 
 **Building your first app?** Read [docs/setup/README.md](docs/setup/README.md) Steps 1–4 for the story, then use this file for commands.
 
+**Weekend path:** [docs/setup/guides/weekend-path.md](docs/setup/guides/weekend-path.md) · **Stuck?** [docs/setup/faq.md](docs/setup/faq.md)
+
 ---
 
 ## How to use this guide
@@ -171,14 +173,19 @@ Then in Cursor: **File → Open Folder…** → select `starter-dev-kit`.
 1. Open the **Project Kickoff** agent in Cursor, **or**
 2. Paste the contents of [docs/setup/kickoff/prompts/cursor-kickoff.md](docs/setup/kickoff/prompts/cursor-kickoff.md) into chat.
 
-**Why:** `buildproject` refuses to run until kickoff files exist. Planning first prevents building the wrong thing.
+**Why:** `buildproject` refuses to run until STACK + a brief exist. Planning first prevents building the wrong thing. Full MVE (`build_ready`) is required before protected features, not before the skeleton.
 
-**You are done when:**
+**Enough to scaffold (`pnpm buildproject`) when:**
 
-- `docs/setup/artifacts/project-brief/project-brief.md` has `status: active`
+- `docs/setup/artifacts/STACK.md` exists (your tech stack choice)
+- `docs/setup/artifacts/project-brief/project-brief.md` has `status: draft` **or** `active`
+
+**Ready for feature BUILD when:**
+
+- Brief has `status: active`
 - `docs/setup/artifacts/kickoff-manifest.yaml` has `status: build_ready`
 - Each must-have (P0) feature has a threat model file
-- `docs/setup/artifacts/STACK.md` exists (your tech stack choice)
+- `docs/setup/artifacts/rate-limits.yaml` exists
 
 Details: [docs/setup/README.md — Step 4](docs/setup/README.md#step-4-plan-your-app-kickoff).
 
@@ -186,7 +193,7 @@ Details: [docs/setup/README.md — Step 4](docs/setup/README.md#step-4-plan-your
 
 ## Phase 3 — Create your app skeleton
 
-**When:** Kickoff is complete (Phase 2).
+**When:** STACK + brief draft\|active exist (Phase 2 scaffold gate).
 
 **Where:** Kit folder, or app folder if the kit is already copied there.
 
@@ -395,8 +402,8 @@ Guide: [starterkit-sync.md](docs/setup/guides/starterkit-sync.md).
 
 | Command | What it does | When to use |
 |---------|--------------|-------------|
-| `/kickoff` | Project kickoff interview → living artifacts | Before first `pnpm buildproject` |
-| `/new-feature` | AGENTS.md steps 0–11 security-first BUILD | Each P0 feature after `build_ready` |
+| `/kickoff` | Project kickoff interview → living artifacts | Before first `pnpm buildproject` (STACK + draft brief enough to scaffold) |
+| `/new-feature` | Security-first BUILD — minimum or full agent path | Each P0 feature after `build_ready` |
 | `/pre-launch-audit` | Pre-Launch Tri-Audit on staging | Before first public launch |
 | `/release-check` | Release checklist + PR security gates | Before production merge |
 | `/sync-kit` | Pull upstream kit governance | After app is shipped; kit updates |

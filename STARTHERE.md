@@ -11,13 +11,18 @@ Follow this order:
 1. **Setup story (Steps 1–7)** — [docs/setup/README.md](docs/setup/README.md)  
    What to do, in order, and how you know each step is done.
 
-2. **Commands (what to type)** — [STARTER-KIT-COMMANDS.md](STARTER-KIT-COMMANDS.md)  
+2. **Want a running app this weekend?** — [docs/setup/guides/weekend-path.md](docs/setup/guides/weekend-path.md)  
+   Default full scaffold only; defer full MVE until protected features.
+
+3. **Commands (what to type)** — [STARTER-KIT-COMMANDS.md](STARTER-KIT-COMMANDS.md)  
    Plain-English terminal reference when you need copy-paste commands.
 
-3. **Building features** — [AGENTS.md](AGENTS.md)  
-   Which Cursor agent to open for schema, routes, tests, and security review (after kickoff is `build_ready`).
+4. **Building features** — [AGENTS.md](AGENTS.md)  
+   Which Cursor agent to open for schema, routes, tests, and security review (after kickoff is `build_ready` for protected features).
 
-**Kickoff options:** [Cursor prompt](docs/setup/kickoff/prompts/cursor-kickoff.md) · [Project Kickoff agent](.cursor/agents/project-kickoff.md) · [Claude skills](docs/setup/kickoff/skills/README.md)
+5. **Stuck?** — [docs/setup/faq.md](docs/setup/faq.md)
+
+**Kickoff options:** [Cursor prompt](docs/setup/kickoff/prompts/cursor-kickoff.md) · [Project Kickoff agent](.cursor/agents/project-kickoff.md) · [Claude skills](docs/setup/kickoff/skills/README.md) · `/kickoff`
 
 ---
 

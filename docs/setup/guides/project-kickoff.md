@@ -50,10 +50,10 @@ Use the [**Project Kickoff**](../../../.cursor/agents/project-kickoff.md) agent 
 
 ### Done when
 
-- Project brief is **active** and P0 scope is listed.
-- Governance kit installed ([§3](#3-install-governance-kit)).
-- `kickoff-manifest.yaml` → `build_ready` when using full kickoff gate.
-- GitHub security and vendor accounts per `docs/setup/artifacts/STACK.md` (parallel, not blocking local BUILD).
+- Project brief exists (`draft` or `active`) and P0 scope is listed (or in progress).
+- Governance kit installed ([§3](#3-install-governance-kit)); scaffold via `pnpm buildproject` when STACK + brief exist.
+- `kickoff-manifest.yaml` → `build_ready` before implementing protected features (full kickoff MVE).
+- GitHub security and vendor accounts per `docs/setup/artifacts/STACK.md` (parallel, not blocking local scaffold).
 - For each P0 feature: threat model filed before BUILD ([`project-kickoff.mdc`](../../../.cursor/rules/project-kickoff.mdc)).
 - Before launch: [§10](#10-before-first-user--public-launch) gates passed.
 
@@ -68,16 +68,16 @@ Use the [**Project Kickoff**](../../../.cursor/agents/project-kickoff.md) agent 
 ```mermaid
 flowchart TD
   start[Start] --> kickoff[Cursor prompt or skills]
-  kickoff --> active[brief active + threat models]
-  active --> ready[manifest build_ready]
-  ready --> buildproject[pnpm buildproject]
-  buildproject --> build[AGENTS.md BUILD]
+  kickoff --> draft[STACK + brief draft or active]
+  draft --> buildproject[pnpm buildproject scaffold]
+  buildproject --> mve[brief active + threat models + build_ready]
+  mve --> build[AGENTS.md feature BUILD]
   kickoff --> parallel[GitHub + vendors parallel]
   parallel --> build
   build --> ship[Pre-Launch Tri-Audit or pentest-only]
 ```
 
-**Order:** Kickoff can overlap vendor setup. **Do not bootstrap or BUILD** until brief is `active`, manifest `build_ready`, and per-P0 threat models exist (`pnpm bootstrap` enforces the same gate).
+**Order:** Kickoff can overlap vendor setup. **Scaffold** (`pnpm buildproject`) needs only `STACK.md` + brief `draft`\|`active`. **Feature BUILD** needs brief `active`, manifest `build_ready`, and per-P0 threat models (`check-kickoff-gate.py --mode build`).
 
 ---
 
@@ -130,7 +130,7 @@ npm install -g sfw
 5. [ ] `docs/setup/artifacts/STACK.md` — `stack_profile` in brief matches `profile`.
 6. [ ] `kickoff-manifest.yaml` → `status: build_ready`.
 7. [ ] Threat model per **P0** in `docs/setup/artifacts/threat-models/<feature>.md`.
-8. [ ] Optional: `docs/setup/artifacts/plans/<project>-build-plan.md` (Cursor kickoff).
+8. [ ] `docs/setup/artifacts/plans/<project>-build-plan.md` after `build_ready` (Claude orchestrator or Cursor kickoff).
 
 ### Querying decisions
 
@@ -233,8 +233,8 @@ Docs: [GitHub code security](https://docs.github.com/en/code-security/getting-st
 | Variable | Purpose |
 |----------|---------|
 | `APP_DOMAIN` | Staging header check, E2E, ZAP (job skipped if empty) |
-| `PUBLIC_KINDE_CLIENT_ID` | Client build |
-| `PUBLIC_KINDE_ISSUER_URL` | Client build |
+| `KINDE_CLIENT_ID` | Build/check (server-only — never `PUBLIC_` prefixed) |
+| `KINDE_ISSUER_URL` | Build/check (server-only — never `PUBLIC_` prefixed) |
 
 ### Optional variables
 
@@ -261,7 +261,7 @@ Per `docs/setup/artifacts/STACK.md`. Example below for `sveltekit-neon-kinde-do`
 |------|------|
 | Create applications (staging + production) | [Kinde dashboard](https://app.kinde.com/) |
 | SvelteKit SDK | [Kinde SvelteKit SDK](https://docs.kinde.com/developer-tools/sdks/backend/sveltekit-sdk/) |
-| Env vars | [`.env.example`](../../../.env.example) — `PUBLIC_KINDE_*`, `KINDE_CLIENT_SECRET`, redirect URLs |
+| Env vars | [`.env.example`](../../../.env.example) — `KINDE_CLIENT_ID`, `KINDE_ISSUER_URL`, `KINDE_CLIENT_SECRET`, redirect URLs (all server-only, no `PUBLIC_` prefix) |
 | Agent help | [**Kinde Auth Specialist**](../../../.cursor/agents/kinde-auth.md) |
 
 - [ ] Callback URLs match staging/production domains

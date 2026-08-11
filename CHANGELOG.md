@@ -5,6 +5,10 @@ All notable changes to this template package are documented here.
 ## [Unreleased]
 
 ### Added
+- **Weekend path** — `docs/setup/guides/weekend-path.md` (default full scaffold → `pnpm dev`; defer MVE); linked from `STARTHERE.md`, setup README, docs hub
+- **FAQ / troubleshooting** — `docs/setup/faq.md` (scaffold vs BUILD gates, stub profiles, Cursor agent picker, error → fix matrix)
+- **Minimum agent path** — `AGENTS.md` + `/new-feature` document light path (Threat → Route → Test → Auditor) vs full 0–11
+- **Glossary** — RLS, ADR, `sfw` in setup README glossary
 - **Cursor slash commands** — `.cursor/commands/` (`/kickoff`, `/new-feature`, `/pre-launch-audit`, `/release-check`, `/sync-kit`, `/incident`, `/retro`); documented in `STARTER-KIT-COMMANDS.md`
 - **Auth specialist agents** — `clerk-auth.md`, `supabase-auth.md` (alongside Kinde); AGENTS.md step 6 routes per `STACK.md`
 - **Payments & Billing Specialist** — Stripe checkout, subscriptions, webhooks; guardrails G-PAY-*
@@ -19,10 +23,10 @@ All notable changes to this template package are documented here.
 - **`scripts/setup/`** — `github-repo-security.sh`, `post-scaffold.sh`; `pnpm setup:github-security` and `pnpm verify:github-security`
 - **`.gitleaksignore`** — historical fingerprint allowlist for full-history scans
 - **`.cursor/rules/README.md`** and **`docs/setup/artifacts/README.md`** — rules and kickoff artifact indexes
-- **`pnpm buildproject`** — one command to install governance kit (`--app`), verify kickoff gate, and bootstrap; blocked with remediation steps until brief `active`, manifest `build_ready`, and P0 threat models exist
-- **Bootstrap kickoff gate** — `scripts/scaffold/check-kickoff-gate.py` blocks `pnpm bootstrap` until brief `active`, manifest `build_ready`, and P0 threat models exist (same gate as BUILD); `--skip-kickoff-gate` for maintainer dry-runs only
+- **`pnpm buildproject`** — one command to install governance kit (`--app`), verify **scaffold** gate (`STACK.md` + brief `draft`\|`active`), and bootstrap; full MVE is for feature BUILD
+- **Bootstrap / BUILD kickoff gates** — `scripts/scaffold/check-kickoff-gate.py --mode scaffold` (skeleton) vs `--mode build` (brief `active`, manifest `build_ready`, P0 threat models, rate-limits); `--skip-kickoff-gate` for maintainer dry-runs only
 - **Profile-driven scaffolds** — `docs/setup/stack/scaffolds/` + `snippets/` per catalog profile; `scripts/bootstrap-app.sh` + `pnpm bootstrap`; `scaffolds/_template/` for custom profiles; `scripts/scaffold-init-profile.sh` for maintainers
-- **app-bootstrap kickoff skill** — materialize app skeleton after `build_ready`; stack-definition writes `scaffold.manifest` / `scaffold.snippets` in `STACK.md`
+- **app-bootstrap kickoff skill** — materialize app skeleton after scaffold gate; stack-definition writes `scaffold.manifest` / `scaffold.snippets` in `STACK.md`
 - **Stack profiles catalog** — [`docs/setup/stack/profiles/`](docs/setup/stack/profiles/README.md) with lean `governance-only` plus SvelteKit, Next.js, and React (Router 7 / Vite SPA / Hono API) combos; bundled `governance-only.mdc`
 - **Guardrail-first kickoff** — `docs/setup/` hub with `guardrails.md`, `kickoff-output-bundle.md`, MVE manifest gate, six kickoff skills, and [`docs/setup/kickoff/prompts/cursor-kickoff.md`](docs/setup/kickoff/prompts/cursor-kickoff.md)
 - **Stack-agnostic framing** — living `docs/setup/artifacts/STACK.md`; `_profile-template.mdc`; Security Challenge Protocol across skills
@@ -32,6 +36,9 @@ All notable changes to this template package are documented here.
 - [`docs/decisions/README.md`](docs/decisions/README.md) — ADR folder
 
 ### Changed
+- **Claude kickoff skills aligned with kit contract** — orchestrator early scaffold (B′) after STACK + draft brief; BUILD plan phase after `build_ready` (`plans/<slug>-build-plan.md`); skills README + pipeline-state + validator handoff + bundle Tier 5b; section-interview guardrail IDs fixed (`G-PRIV-*` not `G-DATA`)
+- **Scaffold vs BUILD gate docs synced to code** — artifacts README, kickoff prompt/command, project-kickoff guide, brief checklist, scaffolds README, `build-project.sh` next-steps/help, app-bootstrap + kickoff-orchestrator skills, CHANGELOG historical gate wording; scaffold = STACK + brief draft|active; full MVE before feature BUILD only
+- **Full vs stub warnings louder** — setup Step 5 callout, profiles README Day-1 note, `apply-manifest.py` stub stderr, post-scaffold tip
 - **Removed `templates/`** — SvelteKit reference app migrated to `scaffolds/sveltekit-neon-kinde-do/files/`; kit `package.json` no longer proxies `pnpm dev/test` to templates; CI quality gates skip when no app `src/` at root
 - **`_snippets.mdc`** — thin index routing to profile snippets + scaffold packs via `STACK.md`
 - **Removed `prompts/`** — legacy Custom GPT / npm-publish scratch notes; kickoff lives in `docs/setup/kickoff/skills/` and `docs/setup/kickoff/prompts/`

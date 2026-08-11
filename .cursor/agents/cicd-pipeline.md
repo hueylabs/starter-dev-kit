@@ -92,8 +92,8 @@ E2E_TEST_USER_PASSWORD     # Kinde test user password
 **GitHub Variables** (non-secret, visible in logs):
 ```
 APP_DOMAIN                 # e.g. yourapp.com
-PUBLIC_KINDE_CLIENT_ID     # Safe to expose
-PUBLIC_KINDE_ISSUER_URL    # Safe to expose
+KINDE_CLIENT_ID            # Server-only in the app; non-secret enough for a CI variable — never PUBLIC_-prefixed
+KINDE_ISSUER_URL           # Server-only in the app; non-secret enough for a CI variable — never PUBLIC_-prefixed
 ```
 
 ## pnpm Scripts Required

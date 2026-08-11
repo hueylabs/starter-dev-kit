@@ -46,25 +46,19 @@ Brief `stack_profile: sveltekit-neon-kinde-do`.
 
 ---
 
-## App bootstrap (lean)
+## App bootstrap (full)
+
+This profile ships a **full** security baseline pack (`maturity: full` in the scaffold manifest) —
+routes, auth, rate limits, tests, and CI wiring included. After kickoff writes `STACK.md`:
 
 ```bash
-cd "$APP"
-pnpm create svelte@latest .   # skeleton project, TypeScript, ESLint
-corepack enable
-npm install -g sfw
-sfw pnpm install
+pnpm bootstrap
+# or: pnpm buildproject
 ```
 
-Security baseline ships in the scaffold pack — see [`snippets/sveltekit-neon-kinde-do.md`](../snippets/sveltekit-neon-kinde-do.md). Use **Route Scaffolder** + **Kinde Auth Specialist** agents per P0.
+Then copy `.env.example` → `.env`, fill secrets, and run `pnpm install` in the app root.
 
-Merge from kit repo as needed:
-
-- `.env.example` → `.env` (placeholders)
-- Scaffold `.gitignore` → app `.gitignore` (if not present)
-- Kit `scripts/ci/` → app `scripts/ci/` (optional PR hints; bootstrap copies when missing)
-
-Run `pnpm approve-builds` after lockfile changes. See [socket-firewall.md](../../guides/socket-firewall.md).
+Use **Route Scaffolder** + **Kinde Auth Specialist** agents per P0 feature.
 
 ---
 

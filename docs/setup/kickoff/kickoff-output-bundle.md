@@ -17,7 +17,7 @@ Contract for Claude skills, Cursor kickoff prompt, and **Project Kickoff** agent
 | Custom stack profile rule | `.cursor/rules/stacks/<profile>.mdc` (if no bundled profile) |
 | Env placeholders | `.env.example` (project root delta) |
 
-**Templates:** [`project-brief/_template.md`](../artifacts/project-brief/_template.md) · [`threat-models/_template.md`](../artifacts/threat-models/_template.md) · [`STACK.md.example`](../stack/STACK.md.example)
+**Templates:** [`project-brief/_template.md`](../artifacts/project-brief/_template.md) · [`threat-models/_template.md`](../artifacts/threat-models/_template.md) · [`plans/_template.md`](../artifacts/plans/_template.md) · [`STACK.md.example`](../stack/STACK.md.example)
 
 ---
 
@@ -30,6 +30,7 @@ Contract for Claude skills, Cursor kickoff prompt, and **Project Kickoff** agent
 | 3 | `threat-models/<slug>.md` per P0 | Threat Modeller skill |
 | 4 | `rate-limits.yaml` | Rate Limit Config skill |
 | 5 | `kickoff-manifest.yaml` | Guardrail Validator / Orchestrator |
+| 5b | `plans/<project-slug>-build-plan.md` | Orchestrator / Cursor kickoff **after** `build_ready` (not an MVE input) |
 
 ## Tier B — When needed
 
@@ -37,7 +38,7 @@ Contract for Claude skills, Cursor kickoff prompt, and **Project Kickoff** agent
 |---|------|------|
 | 6 | `.cursor/rules/stacks/<profile>.mdc` | User stack has no bundled profile |
 | 7 | `.env.example` delta | New vendors / env vars |
-| 8 | App bootstrap run | `pnpm bootstrap` after gate passes (governance-only skips; deferred only with owner + date) |
+| 8 | App bootstrap run | After **scaffold** gate (STACK + brief `draft`\|`active`); may run before full MVE — `pnpm bootstrap` / `pnpm buildproject` (governance-only skips) |
 
 ## Tier C — After bootstrap, before BUILD
 

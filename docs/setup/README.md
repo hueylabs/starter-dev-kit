@@ -4,6 +4,8 @@ Follow the steps below **in order**. Each step tells you what to do, how to do i
 
 **Command reference:** When you need copy-paste terminal commands, use [STARTER-KIT-COMMANDS.md](../../STARTER-KIT-COMMANDS.md) alongside this guide.
 
+**Weekend path:** Want a local app running fast on the default full scaffold? [guides/weekend-path.md](guides/weekend-path.md) · **Stuck?** [faq.md](faq.md)
+
 **Big picture:** get tools → get the kit → plan your app (kickoff) → scaffold → secure GitHub → build features → ship.
 
 ### What’s in the kit (you do not pick these by hand)
@@ -160,26 +162,38 @@ You now have a folder named **`starter-dev-kit`**. That folder *is* the kit — 
 
 You do not write these from scratch — kickoff generates them; you review and approve.
 
-### Done when (all must be true)
+### Done when — scaffold (Step 5) vs feature BUILD (Step 6)
+
+**Enough to create the skeleton (Step 5):**
+
+| Check | Meaning |
+|-------|---------|
+| `STACK.md` exists | Tech stack / profile chosen |
+| Brief exists with `status: draft` **or** `active` | You have started product planning |
+
+You can bootstrap with a draft brief + STACK. Complete threat models, rate-limits, and `build_ready` before the first protected feature.
+
+**Required before feature BUILD (Step 6 / AGENTS 0–11):**
 
 | Check | Meaning |
 |-------|---------|
 | Brief → `status: active` | Plan is finalized |
-| Manifest → `status: build_ready` | All required kickoff files exist |
-| Threat model for **each P0 feature** | One security doc per must-have MVP feature |
+| Manifest → `status: build_ready` | Full kickoff MVE passed |
+| Threat model for **each P0 feature** | STRIDE headers present (Category, Mitigation, Residual) — gate checks headers, not prose quality |
+| `rate-limits.yaml` exists | Copy from example and fill tiers (gate checks file presence) |
 | `STACK.md` exists | Tech stack is chosen |
 
 **P0** = must-have for your first release (MVP). **P1/P2** = later.
 
 **Example brief:** [example-team-tasks.md](artifacts/project-brief/example-team-tasks.md)
 
-**Done with Step 4 when:** All four checks above pass. Then go to Step 5.
+**Done with Step 4 for scaffolding when:** STACK + brief (draft or active). Continue kickoff to `build_ready` before implementing auth’d routes.
 
 ---
 
 ## Step 5: Create your app skeleton
 
-**Goal:** Run **one command** that copies the governance kit (rules, agents, docs) and creates your empty app structure — **only if Step 4 is complete**.
+**Goal:** Run **one command** that copies the governance kit (rules, agents, docs) and creates your empty app structure — after STACK + a draft/active brief exist.
 
 **Command details:** [STARTER-KIT-COMMANDS.md — Phase 3](../../STARTER-KIT-COMMANDS.md#phase-3--create-your-app-skeleton)
 
@@ -206,8 +220,10 @@ Then **File → Open Folder…** → open **my-saas** for Step 6.
 ### What this command does
 
 1. Copies **`.cursor/`** (38 agents + 24 rules + 7 commands), **`.github/`**, **`docs/`**, **`scripts/`**, and other governance files
-2. Checks kickoff is complete — **stops with a to-do list if not**
+2. Checks the **scaffold** kickoff gate (STACK + brief draft|active) — **stops if missing**
 3. Creates your app skeleton from the profile in `STACK.md`
+
+Complete threat models, `rate-limits.yaml`, and manifest `build_ready` before implementing protected features (BUILD gate).
 
 After this, Cursor’s AI in your project already follows the rules; you invoke agents from the agent picker when a task needs a specialist.
 
@@ -218,6 +234,8 @@ After this, Cursor’s AI in your project already follows the rules; you invoke 
 It lists what is missing from Step 4. Go back to kickoff, fix the gap, run `pnpm buildproject` again.
 
 **Done with Step 5 when:** The command finishes successfully and you see app folders (e.g. `src/`) in your project.
+
+> **Full vs stub — read this.** Only **`sveltekit-neon-kinde-do`** ships a full working baseline (routes, auth, rate limits, tests already wired). Every other catalog profile is a **lean/stub** scaffold: framework CLI + security rules/docs, but **you still wire auth, DB, and routes yourself**. Want `pnpm dev` with a real baseline this weekend? Choose `sveltekit-neon-kinde-do` at kickoff — [weekend-path.md](guides/weekend-path.md) · [profiles/README.md](stack/profiles/README.md). `buildproject` also prints a stub warning when the chosen profile is not `maturity: full`.
 
 `buildproject` prints **Step 5b** instructions when bootstrap completes.
 
@@ -350,8 +368,8 @@ Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--p
 | **Step 5b** | GitHub repo security — `pnpm setup:github-security` after push |
 | **P0 / P1 / P2** | Feature priority — P0 = MVP must-haves |
 | **`active` (brief)** | Brief is reviewed and binding — decisions in the registry are locked unless you explicitly change them |
-| **`build_ready` (manifest)** | All planning gates passed — safe to run `pnpm buildproject`. Order: brief **active** → threat models per P0 → manifest **build_ready** |
-| **Manifest** | `kickoff-manifest.yaml` — tracks kickoff progress and must say `build_ready` before Step 5 |
+| **`build_ready` (manifest)** | Full planning gates passed — safe to implement protected features (Step 6). Scaffold (Step 5) only needs STACK + brief draft\|active |
+| **Manifest** | `kickoff-manifest.yaml` — tracks kickoff progress; set `build_ready` before feature BUILD |
 | **MVE** | Minimum Viable Evidence — checklist that must pass before manifest can be `build_ready` |
 | **Threat model** | Security doc per major feature (STRIDE analysis) |
 | **STRIDE** | Threat categories: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure, **D**enial of service, **E**levation of privilege |
@@ -364,6 +382,9 @@ Use the [pre-launch checklist](guides/project-kickoff.md#10-before-first-user--p
 | **`G-xxx`** | Guardrail ID — security rule the kit enforces (see [guardrails.md](kickoff/guardrails.md)) |
 | **Guardrails** | Security rules referenced by ID; traceable across brief, agents, and CI |
 | **IDOR** | Insecure Direct Object Reference — accessing someone else's data by guessing an ID without an ownership check |
+| **RLS** | Row Level Security — database policies that restrict which rows a role can see or change (defence-in-depth with app authz) |
+| **ADR** | Architecture Decision Record — dated doc in `docs/decisions/` for a significant technical choice; link from brief `D-xxx` rows |
+| **sfw** | Socket Firewall — CLI that wraps package installs to block malware/supply-chain risk (`sfw pnpm add`); see [guides/socket-firewall.md](guides/socket-firewall.md) |
 | **RTO / RPO** | Recovery Time Objective (how fast to restore) / Recovery Point Objective (how much data loss is acceptable) |
 | **Slash command** | One-keystroke Cursor workflow in `.cursor/commands/` — type `/` in chat (e.g. `/kickoff`, `/new-feature`) |
 | **Idempotency** | Safe to run twice — duplicate webhook or retry must not double-charge or duplicate side effects |
@@ -384,15 +405,17 @@ docs/setup/
 │   ├── STACK.md
 │   ├── kickoff-manifest.yaml
 │   └── rate-limits.yaml
-└── guides/                ← longer how-to docs
+└── guides/                ← longer how-to docs (incl. weekend-path.md)
 ```
 
+Also: [faq.md](faq.md) — FAQ and troubleshooting when stuck.
 | Folder | Purpose |
 |--------|---------|
 | [kickoff/](kickoff/) | Guardrails, bundle contract, Claude skills, Cursor prompt |
 | [stack/](stack/) | Profile catalog, `STACK.md.example`, rate-limit template |
 | [artifacts/](artifacts/) | Generated brief, STACK, manifest, threat models, plans |
-| [guides/](guides/) | GitHub, vendors, preflight, sync, full kickoff checklist |
+| [guides/](guides/) | GitHub, vendors, preflight, sync, full kickoff checklist, weekend path |
+| [faq.md](faq.md) | FAQ and troubleshooting when stuck |
 
 Kickoff contract: [kickoff-output-bundle.md](kickoff/kickoff-output-bundle.md) · Stack profiles: [stack/profiles/README.md](stack/profiles/README.md)
 

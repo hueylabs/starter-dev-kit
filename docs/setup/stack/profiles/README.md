@@ -4,17 +4,26 @@ Pick a **profile doc** during kickoff (or before stack-definition skill). Each d
 
 **Lean default:** [`governance-only.md`](governance-only.md) — rules + docs only; you bring the app framework.
 
-| Slug | Doc | Bundled `.mdc` | Typical use |
-|------|-----|----------------|-------------|
-| `governance-only` | [governance-only.md](governance-only.md) | Yes | Kit repo maintenance; any stack; kickoff before app exists |
-| `sveltekit-neon-kinde-do` | [sveltekit-neon-kinde-do.md](sveltekit-neon-kinde-do.md) | Yes | SvelteKit + Kinde + Neon + DO + Upstash |
-| `sveltekit-neon-kinde-vercel` | [sveltekit-neon-kinde-vercel.md](sveltekit-neon-kinde-vercel.md) | Generate from template | SvelteKit on Vercel |
-| `nextjs-neon-clerk-vercel` | [nextjs-neon-clerk-vercel.md](nextjs-neon-clerk-vercel.md) | Generate from template | Next.js App Router + Clerk + Neon |
-| `nextjs-neon-supabase-vercel` | [nextjs-neon-supabase-vercel.md](nextjs-neon-supabase-vercel.md) | Generate from template | Next.js + Supabase Auth/DB |
-| `react-router-neon-clerk-vercel` | [react-router-neon-clerk-vercel.md](react-router-neon-clerk-vercel.md) | Generate from template | React Router 7 SSR + Clerk + Neon |
-| `react-vite-clerk-vercel` | [react-vite-clerk-vercel.md](react-vite-clerk-vercel.md) | Generate from template | Vite React SPA + Clerk + Vercel API |
-| `react-vite-supabase-vercel` | [react-vite-supabase-vercel.md](react-vite-supabase-vercel.md) | Generate from template | Vite React SPA + Supabase |
-| `react-vite-hono-neon-vercel` | [react-vite-hono-neon-vercel.md](react-vite-hono-neon-vercel.md) | Generate from template | Vite React SPA + Hono API + Neon |
+**Only `sveltekit-neon-kinde-do` ships a full working baseline** (87 files — routes, auth, rate
+limits, tests, CI all wired). **Day-1 / weekend builders: pick this profile** if you want
+`pnpm dev` with real routes after scaffold ([weekend-path.md](../../guides/weekend-path.md)).
+
+Every other stack profile is a **lean/stub scaffold**: it configures the framework CLI and drops in
+security rules/docs, but you still wire auth, DB, and routes yourself using the matching profile
+doc and agents. `apply-manifest.py` prints a stub warning at bootstrap time for any profile below
+`maturity: full`.
+
+| Slug | Doc | Scaffold depth | Bundled `.mdc` | Typical use |
+|------|-----|-----------------|----------------|-------------|
+| `governance-only` | [governance-only.md](governance-only.md) | Rules/docs only (no app files) | Yes | Kit repo maintenance; any stack; kickoff before app exists |
+| `sveltekit-neon-kinde-do` | [sveltekit-neon-kinde-do.md](sveltekit-neon-kinde-do.md) | **Full baseline** | Yes | SvelteKit + Kinde + Neon + DO + Upstash |
+| `sveltekit-neon-kinde-vercel` | [sveltekit-neon-kinde-vercel.md](sveltekit-neon-kinde-vercel.md) | Lean/stub | Generate from template | SvelteKit on Vercel |
+| `nextjs-neon-clerk-vercel` | [nextjs-neon-clerk-vercel.md](nextjs-neon-clerk-vercel.md) | Lean/stub | Generate from template | Next.js App Router + Clerk + Neon |
+| `nextjs-neon-supabase-vercel` | [nextjs-neon-supabase-vercel.md](nextjs-neon-supabase-vercel.md) | Lean/stub | Generate from template | Next.js + Supabase Auth/DB |
+| `react-router-neon-clerk-vercel` | [react-router-neon-clerk-vercel.md](react-router-neon-clerk-vercel.md) | Lean/stub | Generate from template | React Router 7 SSR + Clerk + Neon |
+| `react-vite-clerk-vercel` | [react-vite-clerk-vercel.md](react-vite-clerk-vercel.md) | Lean/stub | Generate from template | Vite React SPA + Clerk + Vercel API |
+| `react-vite-supabase-vercel` | [react-vite-supabase-vercel.md](react-vite-supabase-vercel.md) | Lean/stub | Generate from template | Vite React SPA + Supabase |
+| `react-vite-hono-neon-vercel` | [react-vite-hono-neon-vercel.md](react-vite-hono-neon-vercel.md) | Lean/stub | Generate from template | Vite React SPA + Hono API + Neon |
 
 ### React quick pick
 

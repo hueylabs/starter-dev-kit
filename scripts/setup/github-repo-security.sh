@@ -21,7 +21,11 @@ BRANCH="main"
 REQUIRE_CODE_OWNERS=0
 
 KIT_CHECKS=('Secret Scan (Gitleaks)' 'Analyze')
-APP_CHECKS=('Secret Scan (Gitleaks)' 'Analyze' 'Quality Gates' 'Supply Chain' 'Build')
+# 'Build' only runs in CI when detect-scaffold reports full_app=true (svelte.config.js present —
+# see .github/workflows/ci.yml). Lean/stub app profiles (no svelte.config.js) never emit that
+# check, so requiring it would make branch protection permanently red. Resolved at runtime below.
+APP_CHECKS_FULL=('Secret Scan (Gitleaks)' 'Analyze' 'Quality Gates' 'Supply Chain' 'Build')
+APP_CHECKS_LEAN=('Secret Scan (Gitleaks)' 'Analyze' 'Quality Gates' 'Supply Chain')
 
 usage() {
   cat <<EOF
@@ -115,6 +119,20 @@ resolve_profile() {
   esac
 }
 
+# Mirrors detect-scaffold's full_app detection in .github/workflows/ci.yml — CI only emits a
+# 'Build' check when a svelte.config.js/ts is present. Lean/stub app profiles never emit it.
+is_full_app() {
+  [[ -f "${REPO_ROOT}/svelte.config.js" || -f "${REPO_ROOT}/svelte.config.ts" ]]
+}
+
+resolve_app_checks() {
+  if is_full_app; then
+    printf '%s\n' "${APP_CHECKS_FULL[@]}"
+  else
+    printf '%s\n' "${APP_CHECKS_LEAN[@]}"
+  fi
+}
+
 status_label() {
   local label="$1"
   local status="$2"
@@ -190,7 +208,7 @@ verify_branch_protection() {
   fi
 
   if [[ "$profile" == "app" ]]; then
-    expected=("${APP_CHECKS[@]}")
+    mapfile -t expected < <(resolve_app_checks)
   else
     expected=("${KIT_CHECKS[@]}")
   fi
@@ -259,7 +277,7 @@ apply_branch_protection() {
   local checks_json="["
 
   if [[ "$profile" == "app" ]]; then
-    checks=("${APP_CHECKS[@]}")
+    mapfile -t checks < <(resolve_app_checks)
   else
     checks=("${KIT_CHECKS[@]}")
   fi
@@ -324,7 +342,12 @@ main() {
   fi
 
   if [[ "$profile" == "app" ]]; then
-    echo "App profile: requiring Quality Gates, Supply Chain, and Build."
+    if is_full_app; then
+      echo "App profile (full app — svelte.config.js found): requiring Quality Gates, Supply Chain, and Build."
+    else
+      echo "App profile (lean/stub scaffold — no svelte.config.js): requiring Quality Gates and Supply Chain only."
+      echo "CI never emits a 'Build' check for lean profiles — see .github/workflows/ci.yml detect-scaffold.full_app."
+    fi
     echo "Ensure CI has run at least once on ${BRANCH} or a PR so GitHub recognizes check names."
     echo ""
   else

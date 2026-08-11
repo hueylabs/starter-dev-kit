@@ -25,36 +25,36 @@ die() {
 
 print_kickoff_next_steps() {
   echo "" >&2
-  echo "Next steps before buildproject can run:" >&2
-  echo "  1. Kickoff — docs/setup/kickoff/skills/kickoff-orchestrator/SKILL.md" >&2
-  echo "     (or Cursor: docs/setup/kickoff/prompts/cursor-kickoff.md)" >&2
-  echo "  2. Set project-brief.md frontmatter status: active" >&2
-  echo "  3. Run guardrail-validator → kickoff-manifest.yaml status: build_ready" >&2
-  echo "  4. Threat model per P0 under docs/setup/artifacts/threat-models/" >&2
-  echo "  5. stack-definition → docs/setup/artifacts/STACK.md" >&2
-  echo "  Full checklist: docs/setup/README.md" >&2
+  echo "Next steps before buildproject can run (scaffold gate):" >&2
+  echo "  1. Kickoff — docs/setup/kickoff/prompts/cursor-kickoff.md" >&2
+  echo "     (or Project Kickoff agent / kickoff-orchestrator skill)" >&2
+  echo "  2. Create docs/setup/artifacts/STACK.md (stack-definition)" >&2
+  echo "  3. Create project-brief.md with status: draft OR active" >&2
+  echo "  Full MVE (build_ready + P0 threat models) is for feature BUILD, not scaffold." >&2
+  echo "  Checklist: docs/setup/README.md Step 4–5" >&2
 }
 
 usage() {
   cat <<'EOF'
 Usage: pnpm buildproject [-- options]
 
-Install governance kit, verify kickoff is complete, then bootstrap the app.
+Install governance kit, verify scaffold kickoff gate, then bootstrap the app.
 
 Options (pass after --):
   --app PATH            Target project directory (required when installing from kit repo)
   --skip-install        Skip copying kit files (project already has governance kit)
   --dry-run             Preview bootstrap without writing app files
   --force               Allow bootstrap when src/ already exists
-  --skip-kickoff-gate   Maintainer testing only — bypass MVE gate
+  --skip-kickoff-gate   Maintainer testing only — bypass scaffold gate
   --setup-github-security
                         Apply GitHub repo security when gh + remote are ready (Step 5b)
   --skip-github-security
                         Skip GitHub security auto-apply (instructions still print)
   -h, --help            Show this help
 
-Kickoff gate (default): brief status active, kickoff-manifest.yaml build_ready,
-each P0 has a threat model, STACK.md present. See docs/setup/README.md.
+Scaffold gate (default): STACK.md present + brief status draft|active.
+Full MVE (build_ready, P0 threat models, rate-limits) is required before feature
+BUILD — not for skeleton generation. See docs/setup/README.md.
 
 Examples:
   pnpm buildproject -- --app ~/projects/my-app
@@ -178,9 +178,10 @@ fi
 if [[ "$SKIP_KICKOFF_GATE" -eq 0 ]]; then
   python3 "$APP_ROOT/scripts/scaffold/check-kickoff-gate.py" \
     --kit-root "$APP_ROOT" \
-    --profile "$PROFILE" || {
+    --profile "$PROFILE" \
+    --mode scaffold || {
     print_kickoff_next_steps
-    die "kickoff incomplete — fix the items above, then re-run pnpm buildproject"
+    die "kickoff incomplete for scaffold — need STACK.md + brief (draft|active), then re-run pnpm buildproject"
   }
 fi
 

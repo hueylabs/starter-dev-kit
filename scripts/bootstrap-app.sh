@@ -36,8 +36,9 @@ Usage: scripts/bootstrap-app.sh [options]
 
 Requires docs/setup/artifacts/STACK.md unless --profile is set.
 
-Kickoff gate (default): brief status active, kickoff-manifest.yaml build_ready,
-each P0 has a threat model. Same gate as BUILD — see docs/setup/README.md.
+Kickoff gate (scaffold mode): STACK.md + project brief with status draft or active.
+Full MVE (build_ready, threat models, rate-limits) is required before feature BUILD — not for skeleton generation.
+Same gate script: scripts/scaffold/check-kickoff-gate.py --mode build
 EOF
 }
 
@@ -70,7 +71,8 @@ MANIFEST="$(manifest_path_for_profile "$PROFILE")"
 if [[ "$SKIP_KICKOFF_GATE" -eq 0 && "$PROFILE" != "governance-only" ]]; then
   python3 "$SCRIPT_DIR/scaffold/check-kickoff-gate.py" \
     --kit-root "$KIT_ROOT" \
-    --profile "$PROFILE" || die "kickoff gate failed (see above)"
+    --profile "$PROFILE" \
+    --mode scaffold || die "scaffold kickoff gate failed (see above)"
 fi
 
 ARGS=(--kit-root "$KIT_ROOT" --app-root "$APP_ROOT" --profile "$PROFILE")

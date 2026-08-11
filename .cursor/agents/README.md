@@ -106,7 +106,9 @@ In Cursor, open the agent panel and select by name, or reference in a prompt:
 
 ## Recommended Workflow for a New Feature
 
-**Greenfield:** [docs/setup/README.md](../../docs/setup/README.md) → [Project kick-off](../../docs/setup/guides/project-kickoff.md) guide → **Project Kickoff** agent (`docs/setup/artifacts/project-brief/project-brief.md`, `status: active`) → [AGENTS.md](../../AGENTS.md) steps 0–11.
+**Greenfield:** [docs/setup/README.md](../../docs/setup/README.md) → [weekend-path.md](../../docs/setup/guides/weekend-path.md) (optional) → [Project kick-off](../../docs/setup/guides/project-kickoff.md) guide → **Project Kickoff** agent → [AGENTS.md](../../AGENTS.md).
+
+**Paths:** [AGENTS.md — Minimum agent path](../../AGENTS.md#minimum-agent-path) for low-risk UI; **full 0–11** (below) for auth, payments, multi-tenant, LLM, or new public mutations. `/new-feature` offers both.
 
 **Canonical security-first steps (before BUILD):** [AGENTS.md](../../AGENTS.md) — project brief (step 0) through Security Auditor (steps 1–11).
 

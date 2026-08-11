@@ -2,7 +2,7 @@
 
 > **What:** Bootstrap **packs** — a `manifest.yaml` plus optional `files/` tree that becomes your empty app (routes, auth stubs, tests, CI hooks).  
 > **Why:** `pnpm buildproject` copies governance kit **and** applies the scaffold matching your `STACK.md` profile — one command instead of manual setup.  
-> **When:** Step 5 (`pnpm buildproject`) after kickoff is `build_ready`. You do not run scaffolds directly unless re-bootstrapping.
+> **When:** Step 5 (`pnpm buildproject`) after STACK + brief (`draft` or `active`). You do not run scaffolds directly unless re-bootstrapping.
 
 ```
 STACK.md (profile) → manifest.yaml → files copied to app root
@@ -10,7 +10,7 @@ STACK.md (profile) → manifest.yaml → files copied to app root
 
 [`scripts/bootstrap-app.sh`](../../../../scripts/bootstrap-app.sh) reads `docs/setup/artifacts/STACK.md` and applies the matching pack. **`buildproject`** calls bootstrap internally.
 
-**Gate:** blocked until brief `status: active`, manifest `build_ready`, and each P0 has a threat model (`scripts/scaffold/check-kickoff-gate.py`).
+**Scaffold gate:** `STACK.md` + brief `status: draft` **or** `active` (`check-kickoff-gate.py --mode scaffold`). Full MVE (`build_ready`, P0 threat models, rate-limits) is required before **feature BUILD**, not before skeleton generation.
 
 ---
 

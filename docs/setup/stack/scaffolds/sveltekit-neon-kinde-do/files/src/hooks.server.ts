@@ -1,8 +1,9 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
-import { handleAuth, getKindeServerSession } from '@kinde-oss/kinde-auth-sveltekit';
+import { sessionHooks } from '@kinde-oss/kinde-auth-sveltekit';
 import * as Sentry from '@sentry/sveltekit';
 import { appVersion } from '$lib/server/app-version';
+import { resolveSessionUser } from '$lib/server/auth';
 import { env } from '$lib/server/env';
 import { hashIp } from '$lib/server/hashIp';
 import {
@@ -16,6 +17,8 @@ import { publicLimiter, apiLimiter, authLimiter } from '$lib/server/ratelimit';
 import {
 	isAuthLogoutPath,
 	isKindeCallbackPath,
+	shouldApplyAuthRateLimit,
+	shouldApplyGlobalApiRateLimit,
 	shouldLogApiClientError,
 } from '$lib/server/hooks-paths';
 
@@ -27,13 +30,20 @@ if (env.SENTRY_DSN) {
 		sendDefaultPii: false,
 		tracesSampleRate: env.NODE_ENV === 'production' ? 0.1 : 1.0,
 		beforeSend(event) {
-			return scrubSentryEvent(event);
+			return scrubSentryEvent(event) as typeof event;
 		},
 		beforeBreadcrumb(breadcrumb) {
-			return scrubSentryBreadcrumb(breadcrumb);
+			return scrubSentryBreadcrumb(breadcrumb) as typeof breadcrumb;
 		},
 	});
 }
+
+/** Initialise Kinde request session before any auth-dependent handle. */
+const kindeSessionHandle: Handle = async ({ event, resolve }) => {
+	// SDK EventHandler is slightly narrower than SvelteKit RequestEvent; runtime is correct.
+	sessionHooks({ event: event as never });
+	return resolve(event);
+};
 
 const requestIdHandle: Handle = async ({ event, resolve }) => {
 	assignRequestId(event);
@@ -41,9 +51,9 @@ const requestIdHandle: Handle = async ({ event, resolve }) => {
 };
 
 const populateLocals: Handle = async ({ event, resolve }) => {
-	const { isAuthenticated, getUser } = getKindeServerSession();
-	event.locals.isAuthenticated = await isAuthenticated();
-	event.locals.user = event.locals.isAuthenticated ? ((await getUser()) ?? null) : null;
+	const { user, isAuthenticated } = await resolveSessionUser(event);
+	event.locals.isAuthenticated = isAuthenticated;
+	event.locals.user = user;
 	return resolve(event);
 };
 
@@ -101,10 +111,7 @@ const authEventLogger: Handle = async ({ event, resolve }) => {
 
 	let logoutUserId: string | undefined;
 	if (isLogout) {
-		const { isAuthenticated, getUser } = getKindeServerSession();
-		if (await isAuthenticated()) {
-			logoutUserId = (await getUser())?.id;
-		}
+		logoutUserId = event.locals.user?.id;
 	}
 
 	const response = await resolve(event);
@@ -117,11 +124,13 @@ const authEventLogger: Handle = async ({ event, resolve }) => {
 				ipHash,
 			});
 		} else {
-			const { isAuthenticated, getUser } = getKindeServerSession();
-			if (await isAuthenticated()) {
-				const user = await getUser();
+			// Session cookies are written during callback resolve — re-read after, not before.
+			const { user } = await resolveSessionUser(event);
+			if (user) {
+				event.locals.user = user;
+				event.locals.isAuthenticated = true;
 				log.info('Auth login success', {
-					userId: user?.id,
+					userId: user.id,
 					ipHash,
 				});
 			}
@@ -160,12 +169,8 @@ function rateLimitJsonResponse(
 const rateLimitHandle: Handle = async ({ event, resolve }) => {
 	const log = requestLogger(event);
 	const path = event.url.pathname;
-	const isApiRoute = path.startsWith('/api/');
-	const isAuthRoute = path.startsWith('/api/auth/');
-	const isKindeCallback = isKindeCallbackPath(path);
-	const isSvelteKitInternal = path.startsWith('/_app/');
 
-	if (isAuthRoute && !isKindeCallback) {
+	if (shouldApplyAuthRateLimit(path)) {
 		const ip = event.getClientAddress();
 		const ipHash = hashIp(ip);
 		const { success, limit, reset } = await authLimiter.limit(`ip:${ipHash}`);
@@ -178,25 +183,22 @@ const rateLimitHandle: Handle = async ({ event, resolve }) => {
 		return resolve(event);
 	}
 
-	if (!isApiRoute || isKindeCallback || isSvelteKitInternal) {
+	if (!shouldApplyGlobalApiRateLimit(path)) {
 		return resolve(event);
 	}
 
 	const ip = event.getClientAddress();
 	const ipHash = hashIp(ip);
-	const isAuthenticated = !!event.locals.user;
-
-	const limiter = isAuthenticated ? apiLimiter : publicLimiter;
-	const identifier = isAuthenticated
-		? `user:${event.locals.user!.id}`
-		: `ip:${ipHash}`;
+	const user = event.locals.user;
+	const limiter = user ? apiLimiter : publicLimiter;
+	const identifier = user ? `user:${user.id}` : `ip:${ipHash}`;
 
 	const { success, limit, remaining, reset } = await limiter.limit(identifier);
 
 	if (!success) {
 		log.warn('Global rate limit hit', {
 			path,
-			identifier: isAuthenticated ? `user:${event.locals.user?.id}` : `ip:${ipHash}`,
+			identifier: user ? `user:${user.id}` : `ip:${ipHash}`,
 		});
 
 		return rateLimitJsonResponse(reset, limit);
@@ -210,7 +212,6 @@ const rateLimitHandle: Handle = async ({ event, resolve }) => {
 
 /**
  * CSP connect-src: extend when adding third parties (Sentry, Neon, Upstash, CDN).
- * @see templates/README.md#content-security-policy
  */
 function buildContentSecurityPolicy(nonce: string): string {
 	return [
@@ -260,9 +261,9 @@ const securityHeaders: Handle = async ({ event, resolve }) => {
 	return response;
 };
 
-// handleAuth registers /api/auth/* and validates OAuth `state` on kinde_callback (CSRF)
+// sessionHooks must run first so kindeAuthClient session methods exist
 export const handle = sequence(
-	handleAuth,
+	kindeSessionHandle,
 	requestIdHandle,
 	requestLogHandle,
 	populateLocals,

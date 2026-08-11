@@ -40,7 +40,7 @@ agents:
     - row-level-security
 ```
 
-Use **Route Scaffolder** for Clerk middleware + server session patterns until a dedicated Clerk agent exists.
+Use **Route Scaffolder** for route/action boilerplate; use [**Clerk Auth Specialist**](../../../../.cursor/agents/clerk-auth.md) for Clerk middleware, protected routes, and server session patterns.
 
 ---
 

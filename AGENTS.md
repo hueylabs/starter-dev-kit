@@ -12,13 +12,35 @@ This template includes **38 Cursor agents** in [`.cursor/agents/`](.cursor/agent
 
 **Start:** [docs/setup/README.md](docs/setup/README.md) · **All docs:** [docs/README.md](docs/README.md) · **Claude skills:** [docs/setup/kickoff/skills/README.md](docs/setup/kickoff/skills/README.md) · **Cursor kickoff:** [docs/setup/kickoff/prompts/cursor-kickoff.md](docs/setup/kickoff/prompts/cursor-kickoff.md) · **Setup guide:** [docs/setup/guides/project-kickoff.md](docs/setup/guides/project-kickoff.md)
 
-Kickoff writes to **`docs/setup/artifacts/`** — brief, `STACK.md`, threat models, `kickoff-manifest.yaml`. Use Claude skills, **Project Kickoff** agent, or Cursor prompt; set brief `status: active` when [activation checklist](docs/setup/artifacts/project-brief/_template.md#activation-checklist) is done. Do **not** bootstrap or BUILD until brief is `active`, manifest is `build_ready`, and each P0 has a threat model — `pnpm bootstrap` enforces this gate (skip for `governance-only`).
+Kickoff writes to **`docs/setup/artifacts/`** — brief, `STACK.md`, threat models, `kickoff-manifest.yaml`. Use Claude skills, **Project Kickoff** agent, or Cursor prompt.
+
+- **Scaffold (Step 5):** `STACK.md` + brief `draft` or `active` — `pnpm buildproject` / `pnpm bootstrap` use `--mode scaffold`.
+- **Feature BUILD:** brief `active`, manifest `build_ready`, each P0 has a threat model, `rate-limits.yaml` — enforce with `check-kickoff-gate.py --mode build` (skip for `governance-only`).
+
+Set brief `status: active` when [activation checklist](docs/setup/artifacts/project-brief/_template.md#activation-checklist) is done.
 
 Example: [`docs/setup/artifacts/project-brief/example-team-tasks.md`](docs/setup/artifacts/project-brief/example-team-tasks.md)
 
 ## New feature workflow (security-first, before BUILD)
 
 Requires **active** brief, **`build_ready`** manifest (when present), and per-feature threat model at `docs/setup/artifacts/threat-models/<feature>.md`.
+
+### Minimum agent path
+
+Use this for small changes that do **not** touch auth, payments, multi-tenant data, new public APIs, or LLM endpoints:
+
+| Step | Agent | Produces |
+|------|--------|----------|
+| 1 | **Threat Modeller** | Confirm or add a short threat model (skip only for pure copy/CSS with no new data flow) |
+| 4 | **Route Scaffolder** (or implement with rules) | Hardened routes if you add server endpoints |
+| 10 | **Test Writer** | Success + validation + auth failure paths for what you touched |
+| 11 | **Security Auditor** | Pre-merge pass; fix Critical/High |
+
+Invoke `/new-feature` and say you are on the **minimum path** when the feature is low-risk. Always-on rules (`security-core`, `builder-ethos`) still apply.
+
+### Full path (0–11)
+
+Use for auth, RBAC, payments, multi-tenant tables, file uploads, LLM, or any new public-facing mutation. Default for `/new-feature`.
 
 | Step | Agent | Produces |
 |------|--------|----------|
@@ -36,6 +58,8 @@ Requires **active** brief, **`build_ready`** manifest (when present), and per-fe
 | 11 | **Security Auditor** — pre-merge review + threat model checklist | Findings report; PR-ready fixes |
 
 Extended workflow: [`.cursor/agents/README.md` — Recommended workflow](.cursor/agents/README.md#recommended-workflow-for-a-new-feature).
+
+Weekend / first app: [docs/setup/guides/weekend-path.md](docs/setup/guides/weekend-path.md) · Stuck: [docs/setup/faq.md](docs/setup/faq.md).
 
 ## Pre-release (staging deployed)
 

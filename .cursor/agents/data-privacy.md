@@ -118,7 +118,7 @@ export async function deleteUserAccount(appUserId: string, kindeId: string): Pro
 
 async function deleteKindeUser(kindeId: string): Promise<void> {
   const response = await fetch(
-    `${env.PUBLIC_KINDE_ISSUER_URL}/api/v1/user?id=${encodeURIComponent(kindeId)}`,
+    `${env.KINDE_ISSUER_URL}/api/v1/user?id=${encodeURIComponent(kindeId)}`,
     {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${await getKindeManagementToken()}` },

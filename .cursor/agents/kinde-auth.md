@@ -19,7 +19,24 @@ Kinde Auth · @kinde-oss/kinde-auth-sveltekit · SvelteKit 2 · TypeScript stric
 
 ### `src/hooks.server.ts`
 
-Copy the full implementation from `_snippets.mdc` (security headers + `handleAuth`). The SDK validates OAuth `state` on `kinde_callback` when using `handleAuth`.
+Copy the full implementation from `_snippets.mdc` (security headers + `sessionHooks`). Run
+`sessionHooks({ event })` **first** in the handle `sequence` so session state exists before any
+auth-dependent handle populates `locals`. The actual OAuth flow (login, register, logout,
+`kinde_callback`) is served by the catch-all route below, not by hooks.server.ts itself.
+
+### `src/routes/api/auth/[...kindeAuth]/+server.ts`
+
+```ts
+import { handleAuth } from '@kinde-oss/kinde-auth-sveltekit';
+import type { RequestEvent } from '@sveltejs/kit';
+
+export function GET(requestEvents: RequestEvent) {
+  return handleAuth(requestEvents);
+}
+```
+
+The SDK's `handleAuth` validates OAuth `state` on `kinde_callback` — do not add a custom callback
+handler without equivalent `state` validation.
 
 ### `src/app.d.ts`
 ```ts
@@ -80,38 +97,41 @@ Kinde requires these routes to be registered in your SvelteKit app:
 /api/auth/register         — Initiates registration
 ```
 
-These are handled automatically by `handleAuth` in `hooks.server.ts` when using `@kinde-oss/kinde-auth-sveltekit`.
+These are all served by the `[...kindeAuth]` catch-all route (`handleAuth`) — not by
+`hooks.server.ts` directly.
 
 ## Required Environment Variables
 
-```env
-# Public (SvelteKit $env/static/public — safe for client build)
-PUBLIC_KINDE_CLIENT_ID=your_client_id
-PUBLIC_KINDE_ISSUER_URL=https://your-app.kinde.com
+All Kinde config is **server-only** — never prefix with `PUBLIC_`. The client never needs these
+values directly; the SDK resolves login/callback/logout URLs server-side.
 
-# Private ($env/dynamic/private — server only)
-KINDE_CLIENT_SECRET=your_client_secret
+```env
+# Server only ($env/dynamic/private — src/lib/server/env.ts Zod schema)
+KINDE_CLIENT_ID=your_client_id
+KINDE_ISSUER_URL=https://your-app.kinde.com
+KINDE_CLIENT_SECRET=your_client_secret        # omit only if KINDE_AUTH_WITH_PKCE=true
 KINDE_REDIRECT_URL=https://your-app.com/api/auth/kinde_callback
 KINDE_POST_LOGOUT_REDIRECT_URL=https://your-app.com
+KINDE_AUTH_WITH_PKCE=true                     # optional — PKCE flow instead of client secret
+KINDE_AUDIENCE=your_api_audience              # optional — required only for Bearer/API token validation
 ```
 
 Separate Kinde applications for staging and production — never share credentials.
 
 ## RBAC — Role-Based Access Control
 
-Roles are defined in the Kinde dashboard and attached to users there. In code:
+Roles and permissions are defined in the Kinde dashboard and attached to users there. Use
+`kindeAuthClient` (the same client `requireAdmin` in `src/lib/server/auth.ts` uses) rather than
+`getKindeServerSession()`, which the SvelteKit SDK does not expose:
 
 ```ts
-// Check a role
-const { getClaim } = getKindeServerSession();
-const roles = await getClaim('roles');
-const hasRole = (role: string) =>
-  roles?.value?.some((r: { key: string }) => r.key === role) ?? false;
+import { kindeAuthClient } from '@kinde-oss/kinde-auth-sveltekit';
 
-// Check a permission
-const permissions = await getClaim('permissions');
-const hasPermission = (permission: string) =>
-  permissions?.value?.includes(permission) ?? false;
+const session = request as unknown as SessionManager;
+
+// Check a permission (Kinde dashboard → your app's permissions)
+const permission = await kindeAuthClient.getPermission(session, 'admin');
+const hasPermission = permission?.isGranted ?? false;
 ```
 
 ## User Sync to Database

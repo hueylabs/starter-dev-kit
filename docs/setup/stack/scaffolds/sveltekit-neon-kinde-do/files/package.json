@@ -1,14 +1,9 @@
 {
+  "name": "app",
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "packageManager": "pnpm@10.32.0",
-  "pnpm": {
-    "overrides": {
-      "vite": "$vite",
-      "esbuild": ">=0.25.0",
-      "cookie": ">=0.7.0"
-    }
-  },
   "scripts": {
     "dev": "node scripts/dev-preflight.mjs && vite dev",
     "dev:skip-preflight": "vite dev",
@@ -26,14 +21,21 @@
     "test:a11y": "PLAYWRIGHT_A11Y=1 playwright test tests/a11y",
     "audit": "pnpm audit --audit-level=high",
     "audit:osv": "osv-scanner scan --lockfile=pnpm-lock.yaml",
-    "prepare": "husky"
+    "prepare": "node -e \"const fs=require('fs'); if (process.env.CI==='true' || !fs.existsSync('.husky')) process.exit(0); require('child_process').execSync('husky',{stdio:'inherit'})\"",
+    "bootstrap": "bash scripts/bootstrap-app.sh",
+    "buildproject": "bash scripts/build-project.sh",
+    "setup:github-security": "bash scripts/setup/github-repo-security.sh",
+    "verify:github-security": "bash scripts/ci/verify-github-secret-scanning.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.0",
-    "@kinde-oss/kinde-auth-sveltekit": "^2.0.0",
+    "@kinde-oss/kinde-auth-sveltekit": "^2.1.0",
+    "@neondatabase/serverless": "^0.10.0",
     "@sentry/sveltekit": "^8.0.0",
     "@upstash/ratelimit": "^2.0.0",
     "@upstash/redis": "^1.34.0",
+    "drizzle-orm": "^0.39.0",
+    "jose": "^5.9.0",
     "openai": "^4.77.0",
     "pino": "^9.0.0",
     "zod": "^3.24.0"
@@ -43,11 +45,14 @@
     "@commitlint/config-conventional": "^19.0.0",
     "@eslint/js": "^9.0.0",
     "@playwright/test": "^1.49.0",
+    "@sveltejs/adapter-node": "^5.2.0",
     "@sveltejs/kit": "^2.61.1",
+    "@sveltejs/vite-plugin-svelte": "^5.0.0",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
     "@vitest/coverage-v8": "^4.1.8",
     "axe-playwright": "^2.2.2",
+    "drizzle-kit": "^0.30.0",
     "eslint": "^9.0.0",
     "eslint-plugin-security": "^3.0.0",
     "eslint-plugin-svelte": "^2.0.0",

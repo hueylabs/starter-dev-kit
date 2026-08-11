@@ -1,22 +1,24 @@
 version: 1
 profile: sveltekit-neon-kinde-vercel
 snippets: docs/setup/stack/snippets/sveltekit-neon-kinde-vercel.md
-framework_cli: "pnpm create svelte@latest . --template minimal --types ts --no-add-ons --no-install"
+# Lean stub — copy patterns from sveltekit-neon-kinde-do; do not use retired create-svelte CLI.
+maturity: lean
 skip_if_src_exists: true
 mkdir:
   - src/lib/server
   - tests/security
   - scripts
 dependencies:
-  - zod
-  - "@kinde-oss/kinde-auth-sveltekit"
-  - drizzle-orm
-  - "@neondatabase/serverless"
-  - "@upstash/ratelimit"
-  - "@upstash/redis"
+  - zod@^3.24.0
+  - "@kinde-oss/kinde-auth-sveltekit@^2.1.0"
+  - drizzle-orm@^0.39.0
+  - "@neondatabase/serverless@^0.10.0"
+  - "@upstash/ratelimit@^2.0.0"
+  - "@upstash/redis@^1.34.0"
 dev_dependencies:
-  - drizzle-kit
-  - "@sveltejs/adapter-vercel"
+  - drizzle-kit@^0.30.0
+  - "@sveltejs/adapter-vercel@^5.0.0"
 post_bootstrap:
+  - "LEAN STUB: not a full security baseline — prefer sveltekit-neon-kinde-do or wire from snippets"
   - "Set adapter-vercel in svelte.config.js"
   - "Copy patterns from snippets/sveltekit-neon-kinde-vercel.md or sveltekit-neon-kinde-do scaffold"

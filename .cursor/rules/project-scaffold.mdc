@@ -149,7 +149,7 @@ Copy canonical implementations from **`_snippets.mdc`**:
 | `vite.config.ts` | Rename from `vite.config.example.ts`; include `securityPreflightPlugin()` from `scripts/vite-security-preflight.mjs` |
 | `src/app.html` | `%sveltekit.nonce%` for CSP; `%app.version%` for semver meta |
 | `src/lib/server/app-version.ts` | Semver from `package.json` (`major.minor.patch`) |
-| `src/lib/server/env.ts` | Private + `PUBLIC_KINDE_*` Zod validation |
+| `src/lib/server/env.ts` | Private Zod validation (all Kinde config is server-only) |
 | `src/lib/server/auth.ts` | `requireAuth`, `requireAdmin`, `requireApiAuth`, `getOptionalUser` |
 | `src/lib/server/ratelimit.ts` | Upstash limiters |
 | `src/lib/server/logger.ts` | Pino logger |

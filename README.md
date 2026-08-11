@@ -21,7 +21,7 @@ Security-first dev kit for **any stack**.
 **Layout:** Governance and docs at **repo root**; profile scaffolds under **`docs/setup/stack/scaffolds/`** (bootstrap via `pnpm bootstrap`). See [project-scaffold.mdc](.cursor/rules/project-scaffold.mdc).
 
 ```
-.cursor/rules/          ← AI coding rules (20 rule files + stack profiles)
+.cursor/rules/          ← AI coding rules (24 rule files + stack profiles)
 .cursor/agents/         ← 38 specialized agents
 .github/                ← CI, CodeQL, Dependabot, issue + PR templates
 docs/setup/stack/
@@ -356,8 +356,8 @@ IP_HASH_SECRET             # min 32 chars when set
 **Required GitHub variables (non-secret):**
 ```
 APP_DOMAIN                 # e.g. yourapp.com (staging header check + E2E/ZAP; job skipped when empty)
-PUBLIC_KINDE_CLIENT_ID     # Safe to expose — used in build
-PUBLIC_KINDE_ISSUER_URL    # Safe to expose — used in build
+KINDE_CLIENT_ID            # Server-only in the app — non-secret enough for a CI "variable", never PUBLIC_-prefixed
+KINDE_ISSUER_URL           # Server-only in the app — non-secret enough for a CI "variable", never PUBLIC_-prefixed
 ```
 
 **Optional GitHub variables:**

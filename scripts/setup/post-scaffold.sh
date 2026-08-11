@@ -61,6 +61,9 @@ echo "protection reports missing checks (Quality Gates, Supply Chain, Build)."
 echo ""
 echo "Guide: ${DOCS}"
 echo ""
+echo "Local-only experiment? You may defer Step 5b until you have a public/shared remote."
+echo "  Weekend path: docs/setup/guides/weekend-path.md · FAQ: docs/setup/faq.md"
+echo ""
 
 if [[ "$SKIP" -eq 1 ]]; then
   exit 0

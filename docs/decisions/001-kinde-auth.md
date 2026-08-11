@@ -27,7 +27,9 @@ Constraints:
 
 ## Decision
 
-**Use Kinde Auth** via `@kinde-oss/kinde-auth-sveltekit` with server-side `handleAuth` in `hooks.server.ts`.
+**Use Kinde Auth** via `@kinde-oss/kinde-auth-sveltekit` — `sessionHooks` initialises the session
+first in the `hooks.server.ts` handle sequence, and a `[...kindeAuth]/+server.ts` catch-all route
+delegates to the SDK's `handleAuth` for login, register, logout, and callback.
 
 Alternatives considered:
 
@@ -57,7 +59,7 @@ Alternatives considered:
 
 - [ ] Add `syncUserFromKinde()` on first login ([Kinde Auth Specialist](../../.cursor/agents/kinde-auth.md))
 - [ ] Threat model: `docs/setup/artifacts/threat-models/user-auth.md`
-- [ ] Env vars in `.env.example`: `KINDE_*`, `PUBLIC_KINDE_*`
+- [ ] Env vars in `.env.example`: `KINDE_*` (server-only — no `PUBLIC_KINDE_*`; see env.ts Zod schema)
 - [ ] E2E: unauthenticated redirect, admin gate, OAuth callback
 
 ---

@@ -61,9 +61,9 @@ Only after the root cause is confirmed, propose a targeted fix that addresses th
 
 ### Kinde: Auth not working
 1. Check `KINDE_REDIRECT_URL` matches exactly what's registered in Kinde dashboard
-2. Check `hooks.server.ts` has `handleAuth` in the sequence
+2. Check `hooks.server.ts` runs `sessionHooks` first in the sequence (before any handle that reads `locals.user`)
 3. Check `app.d.ts` has the correct `App.Locals` type
-4. Check the callback route exists (`/api/auth/kinde_callback`)
+4. Check the `[...kindeAuth]/+server.ts` catch-all route exists and delegates to `handleAuth` (serves `/api/auth/kinde_callback`, `/login`, `/logout`, `/register`)
 
 ### TypeScript: Type error you can't resolve
 1. Read the error message literally — what type is it expecting vs receiving?

@@ -9,6 +9,7 @@ node_modules/
 # Python
 __pycache__/
 *.pyc
+scripts/scaffold/.venv/
 
 # SvelteKit / Vite
 .svelte-kit/
@@ -25,6 +26,7 @@ blob-report/
 # Developer Tools
 .cursor/plans/
 .cursor/extensions/
+docs/review/
 .vscode/
 COMMANDS.md
 

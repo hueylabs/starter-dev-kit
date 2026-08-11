@@ -7,14 +7,14 @@ Shipped under `docs/setup/stack/scaffolds/sveltekit-neon-kinde-do/files/`. Mater
 ## Bootstrap (recommended)
 
 ```bash
-# After kickoff gate passes (brief active, manifest build_ready, P0 threat models)
+# After scaffold gate passes (STACK.md + brief draft|active)
 pnpm bootstrap
 
 # Maintainer preview only (bypasses gate)
 pnpm bootstrap -- --dry-run --skip-kickoff-gate --profile sveltekit-neon-kinde-do
 ```
 
-Bootstrap runs `framework_cli` (SvelteKit), copies this `files/` tree, installs manifest dependencies, and copies kit `scripts/ci/` when missing.
+Bootstrap runs `framework_cli` (SvelteKit), copies this `files/` tree, installs manifest dependencies, and copies kit `scripts/ci/` when missing. Full MVE (`build_ready`) is required before feature BUILD, not before this skeleton.
 
 ## Manual copy (fallback)
 

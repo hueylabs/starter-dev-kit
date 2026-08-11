@@ -27,7 +27,8 @@ The script:
 3. Turns on **delete branch on merge** and **allow update branch** on PRs.
 4. Configures branch protection on `main` with profile-specific required checks:
    - **Kit** (no `src/`): `Secret Scan (Gitleaks)`, `Analyze`
-   - **App** (`src/` + `package.json` after bootstrap): also `Quality Gates`, `Supply Chain`, `Build`
+   - **Full app** (`svelte.config.js` present — e.g. `sveltekit-neon-kinde-do`): also `Quality Gates`, `Supply Chain`, `Build`
+   - **Lean/stub app** (`src/` + `package.json` but no full SvelteKit scaffold): `Quality Gates`, `Supply Chain` only (CI never emits a `Build` check for lean profiles)
 
 Force a profile: `pnpm setup:github-security -- --profile kit` or `--profile app`.
 
@@ -107,7 +108,7 @@ If every `hueylabs` app repo needs the same key: **Organization** → **Settings
 
 For a private or production app repo, add `SOCKET_SECURITY_API_KEY` during [project kickoff](project-kickoff.md) (vendor checklist) and require a clean **Supply Chain** job before merge. See also [Socket Firewall](socket-firewall.md) for local `sfw pnpm add` vs CLI in CI.
 
-**Branch protection checks:** After a successful CI run on `main`, run `pnpm setup:github-security` (app profile adds `Quality Gates`, `Supply Chain`, `Build`). Code scanning shows “Needs setup” until [CodeQL](https://github.com/hueylabs/starter-dev-kit/actions/workflows/codeql.yml) completes once.
+**Branch protection checks:** After a successful CI run on `main`, run `pnpm setup:github-security`. Full apps get `Quality Gates`, `Supply Chain`, and `Build`; lean/stub scaffolds omit `Build` (see `scripts/setup/github-repo-security.sh`). Code scanning shows “Needs setup” until [CodeQL](https://github.com/hueylabs/starter-dev-kit/actions/workflows/codeql.yml) completes once.
 
 ## Organization
 

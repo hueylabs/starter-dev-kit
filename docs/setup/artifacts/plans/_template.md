@@ -1,6 +1,6 @@
 # BUILD plan: [Project Name]
 
-> **Generated** after kickoff `build_ready`. Maps P0 features to [AGENTS.md](../../../../AGENTS.md) steps 2–11. Do not substitute for threat models or the project brief.
+> **Generated** after kickoff `build_ready` (Claude **kickoff-orchestrator** or Cursor kickoff). Maps P0 features to [AGENTS.md](../../../../AGENTS.md) steps 2–11. Do not substitute for threat models or the project brief.
 
 **Manifest:** `docs/setup/artifacts/kickoff-manifest.yaml`  
 **Brief:** `docs/setup/artifacts/project-brief/project-brief.md`  

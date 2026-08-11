@@ -58,9 +58,11 @@ Always validate all required env vars at startup:
 // src/lib/server/env.ts — canonical pattern in _snippets.mdc
 import { z } from 'zod';
 import { env as privateEnv } from '$env/dynamic/private';
-import { PUBLIC_KINDE_CLIENT_ID, PUBLIC_KINDE_ISSUER_URL } from '$env/static/public';
 
-// Private secrets via $env/dynamic/private; public Kinde config via $env/static/public
+// Reference profile (sveltekit-neon-kinde-do): ALL Kinde config (KINDE_CLIENT_ID,
+// KINDE_ISSUER_URL, KINDE_CLIENT_SECRET, redirect URLs, ...) is server-only via
+// $env/dynamic/private — never PUBLIC_-prefixed. Only import from $env/static/public
+// when a value is genuinely safe to ship in the client bundle.
 // Never use process.env in application code
 ```
 

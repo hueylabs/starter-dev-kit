@@ -2,9 +2,9 @@
 
 **Who:** Developers implementing a P0 feature after kickoff is complete.
 
-**What:** Runs the AGENTS.md steps 0–11 security-first workflow for one feature — threat model first, then schema, routes, auth, rate limits, tests, and pre-merge security review.
+**What:** Runs the AGENTS.md security-first workflow for one feature — threat model first, then implementation and pre-merge security review.
 
-**When:** After `project-brief.md` is `active`, `kickoff-manifest.yaml` is `build_ready`, and a threat model exists for this feature.
+**When:** After `project-brief.md` is `active`, `kickoff-manifest.yaml` is `build_ready`, and a threat model exists for this feature (or you will create one in step 1).
 
 **Why:** Skipping the ordered agent path is how auth gaps, missing validation, and untested error paths ship to production.
 
@@ -14,16 +14,38 @@
 
 1. Read `docs/setup/artifacts/project-brief/project-brief.md` — confirm this feature is in P0 scope.
 2. Read `docs/setup/artifacts/kickoff-manifest.yaml` — confirm `status: build_ready`.
-3. Confirm `docs/setup/artifacts/threat-models/<feature-slug>.md` exists and STRIDE table is complete.
+3. Confirm `docs/setup/artifacts/threat-models/<feature-slug>.md` exists (or create it with Threat Modeller first).
 4. Read `docs/setup/artifacts/STACK.md` for the active profile and auth provider.
 
 If any gate fails, stop and resolve before BUILD. See [project-kickoff.mdc](../rules/project-kickoff.mdc).
 
 ---
 
-## Execute steps 0–11 (in order)
+## Choose a path
 
-Follow [AGENTS.md](../../AGENTS.md) — do not skip or reorder:
+| Path | When | Agents |
+|------|------|--------|
+| **Minimum** | Small UI / copy / CSS; no new auth, payments, multi-tenant data, public APIs, or LLM | Threat (if new data flow) → Route (if server) → Test Writer → Security Auditor |
+| **Full (default)** | Auth, RBAC, payments, multi-tenant, uploads, LLM, new public mutations | AGENTS.md steps 0–11 below |
+
+If unsure, use **Full**. Always-on rules still apply on Minimum.
+
+Ask the user which path if they have not said. Default to **Full** for P0 product features.
+
+---
+
+## Minimum path
+
+1. **Threat Modeller** — confirm or add threat model (skip only for pure copy/CSS with no new data flow)
+2. **Route Scaffolder** — only if adding/changing server routes or actions
+3. **Test Writer** — success, validation, auth failure for touched surfaces
+4. **Security Auditor** — fix Critical/High before merge
+
+---
+
+## Full path — steps 0–11 (in order)
+
+Follow [AGENTS.md](../../AGENTS.md) — do not skip or reorder for high-risk features:
 
 | Step | Agent | Produces |
 |------|--------|----------|

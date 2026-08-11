@@ -37,6 +37,67 @@ function read(file) {
 	return fs.readFileSync(file, 'utf8');
 }
 
+const LIMITER_PATTERN =
+	/\w*Limiter\.limit\(|apiLimiter|authLimiter|contactLimiter|publicLimiter|uploadLimiter|magicLinkLimiter/;
+
+function findMatchingIndex(content, openIndex, openChar, closeChar) {
+	let depth = 0;
+	for (let i = openIndex; i < content.length; i++) {
+		if (content[i] === openChar) depth++;
+		else if (content[i] === closeChar) {
+			depth--;
+			if (depth === 0) return i;
+		}
+	}
+	return -1;
+}
+
+function extractBalanced(content, startIndex, openChar, closeChar) {
+	const end = findMatchingIndex(content, startIndex, openChar, closeChar);
+	return end === -1 ? content.slice(startIndex) : content.slice(startIndex, end + 1);
+}
+
+/** Extracts `{ key: async (...) => { ... } }` bodies from a SvelteKit `export const actions = {...}` block. */
+function extractActionBodies(content) {
+	const actionsMatch = content.match(/export\s+const\s+actions\s*(?::\s*Actions)?\s*=\s*\{/);
+	if (!actionsMatch) return null;
+
+	const openBraceIndex = actionsMatch.index + actionsMatch[0].length - 1;
+	const actionsBlock = extractBalanced(content, openBraceIndex, '{', '}');
+
+	const bodies = {};
+	const keyRegex = /([A-Za-z0-9_$]+)\s*:\s*(?:async\s+)?(?:function\s*)?\(/g;
+	let depth = 0;
+	for (let i = 0; i < actionsBlock.length; i++) {
+		const ch = actionsBlock[i];
+		if (ch === '{') {
+			depth++;
+			continue;
+		}
+		if (ch === '}') {
+			depth--;
+			continue;
+		}
+		if (depth !== 1) continue;
+
+		keyRegex.lastIndex = i;
+		const m = keyRegex.exec(actionsBlock);
+		if (!m || m.index !== i) continue;
+
+		const parenOpen = i + m[0].length - 1;
+		const parenClose = findMatchingIndex(actionsBlock, parenOpen, '(', ')');
+		if (parenClose === -1) continue;
+
+		const bodyOpen = actionsBlock.indexOf('{', parenClose + 1);
+		if (bodyOpen === -1) continue;
+
+		const body = extractBalanced(actionsBlock, bodyOpen, '{', '}');
+		bodies[m[1]] = body;
+		i = bodyOpen + body.length - 1;
+	}
+	return bodies;
+}
+
 function isClientRouteModule(file) {
 	return (
 		(file.endsWith('+page.ts') || file.endsWith('+layout.ts')) &&
@@ -77,7 +138,21 @@ function auditRoutes() {
 		}
 
 		if (file.endsWith('+page.server.ts') && /\bactions\s*:/.test(content)) {
-			if (!/requireAuth|requireAdmin/.test(content)) {
+			const actionBodies = extractActionBodies(content);
+			if (actionBodies && Object.keys(actionBodies).length > 0) {
+				for (const [name, body] of Object.entries(actionBodies)) {
+					if (!/requireAuth|requireAdmin/.test(body)) {
+						fail('error', `Form action "${name}" missing requireAuth/requireAdmin`, r);
+					}
+					if (!LIMITER_PATTERN.test(body)) {
+						fail(
+							'error',
+							`Form action "${name}" missing a rate limiter (apiLimiter/authLimiter/contactLimiter/publicLimiter/uploadLimiter/magicLinkLimiter)`,
+							r
+						);
+					}
+				}
+			} else if (!/requireAuth|requireAdmin/.test(content)) {
 				fail('error', 'Form actions without requireAuth/requireAdmin', r);
 			}
 		}
@@ -116,8 +191,8 @@ function auditHooks() {
 	if (!/rateLimitHandle|authLimiter|apiLimiter/.test(content)) {
 		fail('error', 'hooks.server.ts missing rate limiting', 'src/hooks.server.ts');
 	}
-	if (!/handleAuth/.test(content)) {
-		fail('error', 'hooks.server.ts missing Kinde handleAuth', 'src/hooks.server.ts');
+	if (!/sessionHooks/.test(content)) {
+		fail('error', 'hooks.server.ts missing Kinde sessionHooks', 'src/hooks.server.ts');
 	}
 	if (!/requestIdHandle|assignRequestId/.test(content)) {
 		fail('error', 'hooks.server.ts missing request correlation ID', 'src/hooks.server.ts');
