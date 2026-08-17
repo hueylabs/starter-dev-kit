@@ -57,7 +57,7 @@ jobs:
         run: sfw pnpm install --frozen-lockfile
         continue-on-error: true
 
-      - uses: github/codeql-action/init@018511a1aac61b6e92783189d8c0081eb8f69932 # v3.28.13
+      - uses: github/codeql-action/init@1b549b9259bda1cb5ddde3b41741a82a2d15a841 # v3.28.13
         if: steps.scaffold.outputs.dir != ''
         with:
           languages: javascript-typescript
